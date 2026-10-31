@@ -170,6 +170,19 @@ class Cohort(ABC):
     crash.
     """
 
+    condition: str = "no-text"
+    """The mask condition :attr:`cache` was built under, and half of that cache's identity.
+
+    Declared because it is not inferable from the name and is not the same for every cohort.
+    FETAL PLANES, UCL and the five-country set all carry burnt-in annotation that names the
+    scanner, so their caches are the text-filled ones and the condition is ``no-text``. HC18
+    carries no burnt-in text at all -- measured at 0.0% contamination -- so there is no
+    text-filled variant to choose and its condition is ``none``.
+
+    The manifest keys its cache records by cohort AND condition, so a check that assumed
+    ``no-text`` for everything could not find HC18's record and refused a correct cache.
+    """
+
     plane_map: dict[str, str] = {}
     """Cohort plane names to the shared vocabulary. Unmapped names become ``other``."""
 

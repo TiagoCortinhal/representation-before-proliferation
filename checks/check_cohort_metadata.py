@@ -13,8 +13,8 @@ generations while the manifest and the experiment module both name the second.
 Four claims, per cohort:
 
     1. the registry key equals the class's own ``name``        -- so a cohort is one thing
-    2. ``cache`` equals the manifest's ``source_directory_name`` for that cohort, condition
-       ``no-text``                                            -- the manifest is the arbiter
+    2. ``cache`` equals the manifest's ``source_directory_name`` for that cohort at the
+       cohort's own declared ``condition``                    -- the manifest is the arbiter
     3. ``cache`` is not a cache the manifest records as REFUSED -- ``afr_emb`` is the unmasked
        African set and was once served silently by a raw-cache default
     4. ``directory`` exists under the data root                -- the only check available for
@@ -35,16 +35,19 @@ import json
 import sys
 from pathlib import Path
 
-CONDITION = "no-text"
-"""The text-filled condition, which is what every published number used."""
-
 
 def manifest_caches(manifest: dict) -> dict:
-    """Cohort name -> its ``no-text`` cache record, from the manifest's ``caches`` section."""
+    """(cohort, condition) -> its current cache record, from the manifest's ``caches`` section.
+
+    Keyed by BOTH, because the condition is half a cache's identity and is not the same for every
+    cohort: the three text-bearing cohorts resolve to their text-filled caches and HC18, which has
+    no burnt-in annotation, resolves to ``none``. Assuming ``no-text`` here refused HC18's correct
+    cache for want of a record that was never going to exist under that name.
+    """
     out = {}
     for record in manifest.get("caches", {}).values():
-        if record.get("condition") == CONDITION and record.get("status") == "current":
-            out[record.get("cohort")] = record
+        if record.get("status") == "current":
+            out[(record.get("cohort"), record.get("condition"))] = record
     return out
 
 
@@ -79,12 +82,15 @@ def main() -> int:
             "passed": cohort.name == name,
             "detail": "registry %r, class %r" % (name, cohort.name)}
 
-        record = pinned.get(name)
+        condition = getattr(cohort, "condition", "no-text")
+        row["condition"] = condition
+        record = pinned.get((name, condition))
         if record is None:
             row["claims"]["cache pinned in manifest"] = {
                 "passed": False,
                 "detail": "no current %r cache record for %r; manifest has %s"
-                          % (CONDITION, name, ", ".join(sorted(k for k in pinned if k)) or "none")}
+                          % (condition, name,
+                             ", ".join("%s/%s" % k for k in sorted(pinned) if k[0]) or "none")}
         else:
             expected = record.get("source_directory_name")
             row["claims"]["cache matches manifest"] = {
@@ -130,6 +136,7 @@ def main() -> int:
                                         "" if "manifest_cache" not in row
                                         else "   manifest: %s" % row["manifest_cache"]))
         print("      directory %s" % row["declared_directory"])
+        print("      condition %s" % row.get("condition"))
         for claim, got in row["claims"].items():
             mark = "SKIP" if got["passed"] is None else ("ok  " if got["passed"] else "FAIL")
             print("      %s  %-42s %s" % (mark, claim, got["detail"]))

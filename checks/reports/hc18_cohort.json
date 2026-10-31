@@ -1,0 +1,79 @@
+{
+ "check": "hc18_cohort",
+ "claims": [
+  {
+   "case": "HC18 is registered",
+   "detail": "4 datasets",
+   "passed": true
+  },
+  {
+   "case": "the registry entry is the HC18 class",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "four scale exponents, three linear and one quadratic",
+   "detail": "{'BPD': 1, 'OFD': 1, 'HC': 1, 'AREA': 2}",
+   "passed": true
+  },
+  {
+   "case": "999 frames",
+   "detail": "999",
+   "passed": true
+  },
+  {
+   "case": "806 subjects",
+   "detail": "806",
+   "passed": true
+  },
+  {
+   "case": "row order is sorted(image_name)",
+   "detail": "first: 000_HC.png, 001_HC.png, 002_HC.png",
+   "passed": true
+  },
+  {
+   "case": "plane maps Head to brain",
+   "detail": "['brain']",
+   "passed": true
+  },
+  {
+   "case": "machine is constant and declared",
+   "detail": "{'GE Voluson'}",
+   "passed": true
+  },
+  {
+   "case": "centre is constant and declared",
+   "detail": "{'Radboud UMC'}",
+   "passed": true
+  },
+  {
+   "case": "spacing is positive and finite everywhere",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "px_to_mm_rate varies per image",
+   "detail": "993 distinct over 999 frames, 0.049415..0.393280",
+   "passed": true
+  },
+  {
+   "case": "every frame path exists",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "row order equals the cache's recorded frame list",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "every encoder file has one row per frame",
+   "detail": "26 encoder files at 999 rows",
+   "passed": true
+  }
+ ],
+ "failures": [],
+ "n_claims": 14,
+ "n_failures": 0,
+ "n_skipped": 0
+}

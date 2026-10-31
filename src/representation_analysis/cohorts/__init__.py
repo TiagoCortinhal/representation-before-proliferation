@@ -11,6 +11,7 @@ from .african import African
 from .base import PLANES, Cohort, Frames, datasets
 from .brain_subplanes import CATCH_ALL, SUBPLANES, BrainSubplanes, SubplaneCells
 from .fetal_planes import POOLED_OPERATOR, FetalPlanes
+from .hc18 import HC18
 from .ucl import UCL
 
 COHORTS = datasets.entries()
@@ -35,6 +36,7 @@ __all__ = [
     "BrainSubplanes",
     "Cohort",
     "FetalPlanes",
+    "HC18",
     "Frames",
     "POOLED_OPERATOR",
     "SubplaneCells",
