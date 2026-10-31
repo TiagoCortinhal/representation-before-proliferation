@@ -69,7 +69,7 @@ from pathlib import Path
 import numpy as np
 
 from ..config import CATCH_ALL, Config
-from ..data import Cohort
+from ..data import CohortLabels
 from ..resampling import Interval, Resampler
 from ..space import ReleaseSpace
 
@@ -248,7 +248,7 @@ class Geometry:
         space = ReleaseSpace(self.config, width=width, prescale=self.prescale)
         return space.build(name, block, rows).matrix(whitened=True)
 
-    def fetal_planes(self, cohort: Cohort, cache: Path, baselines: Path | None = None,
+    def fetal_planes(self, cohort: CohortLabels, cache: Path, baselines: Path | None = None,
                      rows: np.ndarray | None = None, width: int | None = None,
                      encoders: list | None = None) -> CategorySpace:
         """The 17 scanner by plane categories, the encoders in ``cache`` and the baselines.

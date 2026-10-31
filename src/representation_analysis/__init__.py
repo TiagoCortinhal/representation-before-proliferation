@@ -26,7 +26,7 @@ plausible number rather than an exception.
 """
 
 from .config import CATCH_ALL, Config
-from .data import CONDITIONS, Cohort, FrameSource
+from .data import CONDITIONS, CohortLabels, FrameSource
 from .probes import ProbeSuite
 from .resampling import Resampler
 from .space import PRESCALINGS, ReleaseSpace, Space
@@ -37,7 +37,7 @@ __all__ = [
     "Config",
     "CATCH_ALL",
     "FrameSource",
-    "Cohort",
+    "CohortLabels",
     "CONDITIONS",
     "ReleaseSpace",
     "Space",

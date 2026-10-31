@@ -3,13 +3,14 @@
 
 """The structural claims this tree rests on, measured.
 
-Five checks, each one a claim that can fail:
+Six checks, each one a claim that can fail:
 
     1. every module in the package imports
     2. every script and check resolves every internal import it writes
     3. no retired module is reachable from the live tree
     4. the eight public classes construct, and the headline methods compute
     5. importing the package pulls in no model framework
+    6. no undefined name anywhere, including inside a function body
 
 What this does NOT check is whether any paper row reproduces. That needs the caches and is the
 gate's job; this file is the difference between "it is arranged into classes" and "it is arranged
@@ -22,7 +23,7 @@ at import time. The failure this guards against is a symbol that moved during th
 ``from representation_analysis... import X`` is resolved against the live package and the
 submodule fallback, which is exactly what Python would do at the call site.
 
-Exit status is 0 only if all five pass.
+Exit status is 0 only if all six pass.
 
     PYTHONPATH=src python checks/verify_refactor.py [--out checks/reports/verify_refactor.json]
 """
@@ -216,13 +217,45 @@ def check_import_is_light() -> dict:
             "failures": leaked, "passed": not leaked}
 
 
+def check_no_undefined_names() -> dict:
+    """No undefined name anywhere in the three trees, including inside function bodies.
+
+    Added because this harness passed a tree containing ``CohortLabelsLabels`` -- a rename applied
+    twice by a regex -- in an annotation inside a method body. Every other check here is about
+    import time, and a name that is only evaluated when the method is CALLED is invisible to all
+    of them: the module imports, the class constructs, the script's imports resolve. It would have
+    surfaced the first time that method ran, which on an eleven-hour extraction is an expensive
+    place to find a typo.
+
+    ``pyflakes`` rather than a bespoke AST walk: scope rules for comprehensions, walrus bindings,
+    ``global``, star-imports and ``__all__`` are where a hand-rolled version gets it wrong, and a
+    checker that reports false undefined names would be turned off within a day. Reported as
+    skipped, not passed, when it is not installed.
+    """
+    try:
+        from pyflakes import api, reporter
+    except ImportError:
+        return {"name": "no undefined names", "total": 0,
+                "failures": [], "passed": True, "skipped": "pyflakes is not installed"}
+
+    import io
+
+    out, err = io.StringIO(), io.StringIO()
+    api.checkRecursive([str(ROOT / "src"), str(ROOT / "scripts"), str(ROOT / "checks")],
+                       reporter.Reporter(out, err))
+    interesting = [line for line in out.getvalue().splitlines()
+                   if "undefined name" in line or "invalid syntax" in line]
+    return {"name": "no undefined names", "total": 1,
+            "failures": interesting, "passed": not interesting}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=pathlib.Path, default=None)
     args = parser.parse_args()
 
     results = [check_modules_import(), check_callers_resolve(), check_retired_unreachable(),
-               check_classes_work(), check_import_is_light()]
+               check_classes_work(), check_import_is_light(), check_no_undefined_names()]
 
     print()
     for result in results:

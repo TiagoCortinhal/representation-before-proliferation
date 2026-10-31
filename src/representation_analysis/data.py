@@ -43,24 +43,43 @@ CONDITIONS = ("none", "no-text", "sector_flat", "a_prime")
 
 
 @dataclass(frozen=True)
-class Cohort:
-    """One cohort's labels, restricted, plus the mask into the cache that produced them."""
+class CohortLabels:
+    """One cohort's labels, restricted, plus the mask into the cache that produced them.
+
+    Named ``Cohort`` until this stage, which collided with :class:`cohorts.base.Cohort` -- a
+    dataset that knows how to read its own files. Two different classes under one name, one
+    reachable as ``representation_analysis.Cohort`` and the other as
+    ``representation_analysis.cohorts.Cohort``, is a trap for exactly the person this refactor is
+    for: someone adding a dataset. This one is the LABELS, aligned to an embedding cache.
+
+    The acquisition columns are optional. FETAL PLANES carries machine, operator and the train
+    split; UCL is single-vendor and carries none of them; the five-country set has countries and
+    no device. An analysis that needs one asks through :meth:`require`, which names what is
+    missing and which cohort is missing it.
+    """
 
     name: str
     keep: np.ndarray
-    machine: np.ndarray
     plane: np.ndarray
-    operator: np.ndarray
     patient: np.ndarray
-    train: np.ndarray
-    machine_names: list
     plane_names: list
-    operator_names: list
     cells: np.ndarray
     categories: list
     category_counts: dict
     include_catch_all: bool
     min_cell: int
+
+    # Acquisition metadata, absent in cohorts that do not record it. Declared after the required
+    # fields because a dataclass cannot take a defaulted field before a bare one; every caller
+    # constructs this by keyword, so the order carries no meaning beyond that rule.
+    machine: np.ndarray | None = None
+    operator: np.ndarray | None = None
+    train: np.ndarray | None = None
+    machine_names: list | None = None
+    operator_names: list | None = None
+
+    OPTIONAL = ("machine", "operator", "train", "machine_names", "operator_names")
+    """The columns a cohort may legitimately not have."""
 
     @property
     def n_frames(self) -> int:
@@ -74,9 +93,30 @@ class Cohort:
     def n_categories(self) -> int:
         return len(self.categories)
 
+    def has(self, *fields: str) -> bool:
+        """Whether every named column is present."""
+        return all(getattr(self, name, None) is not None for name in fields)
+
+    def require(self, *fields: str) -> None:
+        """Raise unless every named column is present, naming the cohort and what is missing.
+
+        The counterpart of :meth:`cohorts.base.Frames.require`, and the reason the acquisition
+        columns may be ``None`` at all. An analysis that needs the scanner says so and gets one
+        error naming this cohort; without it the absence surfaces as ``TypeError: 'NoneType' is
+        not subscriptable`` from inside a probe, several frames into a run.
+        """
+        missing = [name for name in fields if getattr(self, name, None) is None]
+        if missing:
+            raise ValueError(
+                "cohort %s does not carry %s, so this analysis cannot run on it. Present: %s"
+                % (self.name, ", ".join(missing),
+                   ", ".join(n for n in self.OPTIONAL if self.has(n)) or "none of the optional "
+                   "columns"))
+
     @property
     def scanner(self) -> np.ndarray:
         """Machine names rather than codes, which is what every report prints."""
+        self.require("machine", "machine_names")
         return np.array([self.machine_names[m] for m in self.machine])
 
     @property
@@ -89,7 +129,8 @@ class Cohort:
                 "n_categories": self.n_categories,
                 "n_patients": int(len(np.unique(self.patient))),
                 "include_catch_all": self.include_catch_all,
-                "category_min_cell": self.min_cell}
+                "category_min_cell": self.min_cell,
+                "columns": [name for name in self.OPTIONAL if self.has(name)]}
 
 
 class FrameSource:
@@ -104,31 +145,23 @@ class FrameSource:
     # ---- labels --------------------------------------------------------------------------------
 
     def cohort(self, name: str = "FETAL_PLANES", include_catch_all: bool = False,
-               min_cell: int | None = None, labels_path: Path | None = None) -> Cohort:
-        """The label file, restricted to the paper's cohort unless the catch-all is asked for."""
-        min_cell = self.config.probes.min_cell if min_cell is None else min_cell
-        path = labels_path or (self.config.paths.cohort_cache(name).parent
-                               / "fp_emb" / "fp_labels.npz")
-        stored = np.load(path, allow_pickle=True)
-        machine_names = [str(s) for s in stored["mach_names"]]
-        plane_names = [str(s) for s in stored["plane_names"]]
-        machine = stored["machine"].astype(int)
-        keep = (np.ones(len(machine), dtype=bool) if include_catch_all
-                else machine != machine_names.index(CATCH_ALL))
+               min_cell: int | None = None, labels_path: Path | None = None) -> CohortLabels:
+        """One cohort's labels, restricted, through that cohort's own label source.
 
-        machine = machine[keep]
-        plane = stored["plane"][keep]
-        cells = np.array(["%s|%s" % (machine_names[m], plane_names[p])
-                          for m, p in zip(machine, plane)])
-        counts = {c: int((cells == c).sum()) for c in np.unique(cells)}
-        return Cohort(
-            name=name, keep=keep, machine=machine, plane=plane,
-            operator=stored["operator"][keep], patient=stored["patient"][keep],
-            train=stored["train"][keep], machine_names=machine_names,
-            plane_names=plane_names, operator_names=[str(x) for x in stored["op_names"]],
-            cells=cells, categories=sorted(c for c, n in counts.items() if n >= min_cell),
-            category_counts=counts, include_catch_all=bool(include_catch_all),
-            min_cell=int(min_cell))
+        Dispatched rather than hard-coded. This method used to resolve every cohort's labels to
+        FETAL PLANES' ``fp_labels.npz`` whatever ``name`` said, so asking for another cohort
+        returned FETAL PLANES labels wearing the other cohort's name. The dispatch is in
+        :func:`cohorts.labels.source_for`, and a cohort with no registered source gets the
+        generic frames-derived one, so a new dataset works as soon as its ``Cohort`` exists.
+
+        Deferred import: ``cohorts.labels`` imports :class:`CohortLabels` from this module, so
+        importing it at module scope here would close a cycle.
+        """
+        from .cohorts.labels import source_for
+
+        min_cell = self.config.probes.min_cell if min_cell is None else min_cell
+        return source_for(name, self.config).load(
+            include_catch_all=include_catch_all, min_cell=int(min_cell), labels_path=labels_path)
 
     # ---- cached embeddings ---------------------------------------------------------------------
 
@@ -169,7 +202,7 @@ class FrameSource:
         frames = FetalPlanes(str(root)).cache_order()
         return [str(path) for path in np.asarray(frames.paths)[keep]]
 
-    def embedding(self, name: str, cohort: Cohort, cache: Path | None = None,
+    def embedding(self, name: str, cohort: CohortLabels, cache: Path | None = None,
                   rows: np.ndarray | None = None) -> np.ndarray:
         """One encoder's vectors for this cohort's kept frames, unmodified.
 
