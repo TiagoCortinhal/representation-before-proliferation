@@ -21,7 +21,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .base import Cohort, Frames
+from .base import Cohort, Frames, datasets
 
 CSV = "African_planes_database.csv"
 
@@ -36,6 +36,7 @@ PLANE_MAP = {
 """Released plane names to the shared vocabulary, keeping thorax and cervix apart from ``other``."""
 
 
+@datasets.register()
 class African(Cohort):
     name = "AFRICAN_PLANES"
     directory = "AFRICAN_PLANES"

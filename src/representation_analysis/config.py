@@ -141,7 +141,15 @@ class Paths:
     """
 
     def cohort_root(self, cohort: str) -> Path:
-        return self.data / COHORT_DIRECTORIES[cohort]
+        """One cohort's released files, from the cohort class that reads them.
+
+        Deferred import: ``cohorts`` reaches back into this module, and resolving a path is not
+        worth a circular import at module scope. The two frozen tables this replaces are in
+        ``superseded/config_cohort_tables/`` with the five values they had wrong.
+        """
+        from .cohorts.base import datasets
+
+        return self.data / datasets.get(cohort).directory
 
     def local_frame(self, stored: str | Path) -> Path:
         """Where to read this frame on this machine, given the path the frame list records.
@@ -207,8 +215,16 @@ class Paths:
         return {path: self.local_frame(path) for path in stored}
 
     def cohort_cache(self, cohort: str) -> Path:
-        """A cohort's TEXT-FILLED cache, which is what every published number used."""
-        return self.cache / COHORT_CACHES[cohort]
+        """A cohort's TEXT-FILLED cache, which is what every published number used.
+
+        The directory name comes from the cohort class and is gated against the manifest's
+        ``caches`` record by ``checks/check_cohort_metadata.py``. One resolver now, where there
+        were three: this method, ``paths.cohort_cache`` and ``external.EXTERNAL_CACHES``, which
+        disagreed about UCL.
+        """
+        from .cohorts.base import datasets
+
+        return self.cache / datasets.get(cohort).cache
 
     def result(self, name: str) -> Path:
         """A result of the ORIGINAL tree. Reading one of these never counts towards the gate."""
@@ -236,22 +252,6 @@ class Paths:
                 "frames_rebased": self.frames is not None,
                 "FETAL_PLANES_cache": str(self.cohort_cache("FETAL_PLANES"))}
 
-
-COHORT_DIRECTORIES = {"FETAL_PLANES": "FETAL_PLANES", "AFRICAN": "AFRICAN", "UCL": "UCL"}
-
-COHORT_CACHES = {"FETAL_PLANES": "fp_emb_notext", "AFRICAN": "afr_emb_notext",
-                 "UCL": "ucl_emb_notext_v2"}
-"""The TEXT-FILLED cache each cohort resolves to, named in full and never derived.
-
-Two of these three were wrong before they were pinned: ``af_emb_notext`` and ``ucl_emb_notext``
-name directories that do not exist, so every external lookup fell through to whatever a caller
-passed instead. Round 99 found the same class of error from the other direction, a raw-cache
-default quietly serving the UNMASKED caches for both external cohorts, which is a silent change
-of input rather than a crash.
-
-A name is not enough to prevent that, because ``afr_emb`` and ``afr_emb_notext`` both exist and
-differ only in whether the burnt-in text is filled. So each cache also carries a digest over its
-own contents, and :func:`check_cache` refuses anything else."""
 
 ALLOWED_HOSTS = (
     r"^hpc-node\d+$",

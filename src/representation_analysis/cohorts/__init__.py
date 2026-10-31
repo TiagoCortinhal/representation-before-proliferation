@@ -8,18 +8,28 @@ has five countries and no device. An experiment that needs a missing column rais
 """
 
 from .african import African
-from .base import PLANES, Cohort, Frames
+from .base import PLANES, Cohort, Frames, datasets
 from .brain_subplanes import CATCH_ALL, SUBPLANES, BrainSubplanes, SubplaneCells
 from .fetal_planes import POOLED_OPERATOR, FetalPlanes
 from .ucl import UCL
 
-COHORTS = {cohort.name: cohort for cohort in (FetalPlanes, UCL, African)}
-"""Cohort classes by released name."""
+COHORTS = datasets.entries()
+"""Cohort classes by released name, a view of :data:`~.base.datasets`.
+
+Derived rather than written out. The hand-written tuple it replaces had to be edited in step with
+every new cohort, and the three central tables that were maintained the same way disagreed with
+the cohort classes about every cohort. The imports above are what populate the registry, so they
+are load-bearing and not merely re-exports.
+
+``BrainSubplanes`` is deliberately absent: it is a labelling of FETAL PLANES frames rather than a
+dataset with its own directory and ``load()``, so it is not a :class:`Cohort` and does not
+register."""
 
 __all__ = [
     "CATCH_ALL",
     "PLANES",
     "COHORTS",
+    "datasets",
     "SUBPLANES",
     "African",
     "BrainSubplanes",

@@ -62,7 +62,8 @@ def main() -> None:
     repository = Path(__file__).resolve().parents[1]
 
     # ---- 1. where a cache actually resolves ---------------------------------------------------
-    for cohort in ("FETAL_PLANES", "AFRICAN", "UCL"):
+    # AFRICAN_PLANES is the released name; the retired config table keyed it "AFRICAN".
+    for cohort in ("FETAL_PLANES", "AFRICAN_PLANES", "UCL"):
         root = config.paths.cohort_cache(cohort)
         inside = repository in root.resolve().parents or root.resolve() == repository
         print("%-14s resolves to %s" % (cohort, root))

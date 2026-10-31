@@ -15,12 +15,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from .base import Cohort, Frames
+from .base import Cohort, Frames, datasets
 
 POOLED_OPERATOR = "Other"
 """Operator label for a pool of people."""
 
 
+@datasets.register()
 class FetalPlanes(Cohort):
     name = "FETAL_PLANES"
     directory = "FETAL_PLANES_ZENODO"

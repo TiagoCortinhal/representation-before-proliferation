@@ -114,7 +114,10 @@ def main() -> None:
     # passed. The pin is what makes "the right name" and "the right contents" the same claim.
     from representation_analysis.config import check_cache, cohort_cache_digest
 
-    for target in ("AFRICAN", "UCL"):
+    # AFRICAN_PLANES, not AFRICAN: the released name. The retired config table keyed it
+    # "AFRICAN", so that spelling was the only one that resolved and the released name
+    # raised KeyError. The registry keys on the cohort class, which uses the released name.
+    for target in ("AFRICAN_PLANES", "UCL"):
         root = config.paths.cohort_cache(target)
         check.exact("%s cache resolves to a directory that exists" % target,
                     np.array([root.is_dir()]), np.array([True]))
@@ -125,7 +128,7 @@ def main() -> None:
                     np.array([digest]), np.array([cohort_cache_digest(root.name)]))
         # The unmasked cache must be refused rather than silently accepted, which is the
         # round-99 failure: a raw default served the UNMASKED caches for both cohorts.
-        if target == "AFRICAN":
+        if target == "AFRICAN_PLANES":
             unmasked = config.paths.cache / "afr_emb"
             if unmasked.is_dir():
                 refused = False

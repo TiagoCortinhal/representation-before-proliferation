@@ -96,17 +96,20 @@ of thorax, so its majority class is 0.2778 rather than a third."""
 
 TARGETS = tuple(SHARED_PLANES)
 
-EXTERNAL_CACHES = {"UCL": "ucl_emb_notext_v2", "AFRICAN_PLANES": "afr_emb_notext"}
-"""The text-filled cache of each external cohort, by name.
+EXTERNAL_TARGETS = ("UCL", "AFRICAN_PLANES")
+"""The two external cohorts, by released name.
 
-Resolved here rather than through ``Config.paths.cohort_cache`` because the frozen table in
-``config.py`` disagrees with both the cohort classes and the disk: it keys the five-country set as
-``AFRICAN`` where the release name is ``AFRICAN_PLANES``, and it names ``af_emb_notext`` and
-``ucl_emb_notext`` where the caches are ``afr_emb_notext`` and ``ucl_emb_notext_v2``. The ``_v2``
-is not a version of the code; two UCL no-text cache generations exist and the second is the one the
-shipped result was computed on, which is why ``cohorts.ucl.UCL.cache`` names it explicitly. A
-caller that passes a cache path explicitly bypasses all of this, and the disagreement is reported
-to the lead rather than patched in the frozen base.
+Names only. The cache each one resolves to is no longer declared here: this module used to carry
+its own table because ``config.COHORT_DIRECTORIES`` and ``COHORT_CACHES`` disagreed with the
+cohort classes and with the disk, and working around a wrong table by adding a third one left
+three resolvers that could each be right or wrong independently. They were: this table and the
+config table said ``ucl_emb_notext_v2``, ``cohorts.ucl.UCL.cache`` said ``ucl_emb_notext``, and
+``paths.cohort_cache`` derives from the class -- so a script and this module read different
+directories for the same cohort.
+
+Resolved now through ``Config.paths.cohort_cache``, which reads the cohort class, gated against
+the manifest's ``caches`` record by ``checks/check_cohort_metadata.py``. The retired table is in
+``superseded/config_cohort_tables/``.
 """
 
 AFRICAN_PLANE_MAP = {
@@ -193,10 +196,16 @@ class ExternalShift:
     # ---- where the frames and the labels come from ----------------------------------------------
 
     def cache_for(self, target: str):
-        """One external cohort's text-filled cache. See :data:`EXTERNAL_CACHES` for the override."""
-        if target not in EXTERNAL_CACHES:
-            raise KeyError("%r is not an external target; one of %s" % (target, list(TARGETS)))
-        return self.config.paths.cache / EXTERNAL_CACHES[target]
+        """One external cohort's text-filled cache, through the single resolver.
+
+        The membership test stays: ``cohort_cache`` would happily resolve FETAL_PLANES, and this
+        arm's whole premise is a cohort the probe was NOT fitted on, so resolving the source
+        cohort here would produce a transfer number measuring nothing.
+        """
+        if target not in EXTERNAL_TARGETS:
+            raise KeyError("%r is not an external target; one of %s"
+                           % (target, list(EXTERNAL_TARGETS)))
+        return self.config.paths.cohort_cache(target)
 
     def source_cohort(self, fp_cache, target: str, labels_path=None) -> tuple:
         """FETAL PLANES rows on the planes this target shares, with their names and patients.

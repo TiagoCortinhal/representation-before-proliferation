@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..registry import Registry
+
 PLANES = ("brain", "abdomen", "femur")
 """Planes shared by every cohort, translated from cohort-specific names on load."""
 
@@ -117,23 +119,55 @@ class Frames:
         )
 
 
+datasets: Registry = Registry("dataset")
+"""Every cohort, by released name, populated by decoration.
+
+Here in ``base`` rather than in the package ``__init__`` so that a concrete cohort needs one
+import to declare itself, and so that the package ``__init__`` can be nothing but a list of
+imports for their side effect. ``cohorts.COHORTS`` is a view of this and is no longer a
+hand-written tuple.
+"""
+
+
 class Cohort(ABC):
     """A dataset of ultrasound frames.
 
-    A new dataset is a subclass plus an entry in ``COHORTS``.
+    A new dataset is one file: subclass this, declare the four class attributes below, implement
+    :meth:`load`, and decorate with ``@datasets.register()``. No central file is edited, which is
+    the point: the table that used to list the cohorts disagreed with the cohorts about every one
+    of them.
+
+    **The cache name is declared here and GATED by the manifest.** ``data/MANIFEST.json`` carries
+    a ``caches`` record per cohort and condition with the directory the shipped numbers were
+    computed on, and ``checks/check_cohort_metadata.py`` asserts the declaration below matches it.
+    Declared rather than read at runtime so the value is greppable and a cohort module is readable
+    on its own; gated rather than trusted because this is exactly where the drift was. ``UCL.cache``
+    said ``ucl_emb_notext`` where the manifest, the retired config table and
+    ``experiments/external.py`` all say ``ucl_emb_notext_v2``, so ``paths.cohort_cache("UCL")``,
+    which derives from this attribute, resolved a different directory than the experiment module
+    used.
     """
 
     name: str = "cohort"
-    """Released name, also the value of a script's ``--target``."""
+    """Released name, also the value of a script's ``--target``, and the registry key."""
 
     directory: str = ""
-    """Directory under the data root."""
+    """Directory under the data root.
+
+    The manifest records caches but not dataset directories, so this attribute is the only source
+    of truth for where a cohort's released files live and the check can verify it only against the
+    filesystem. The retired ``config.COHORT_DIRECTORIES`` was wrong for all three cohorts.
+    """
 
     cache: str = ""
     """Embedding cache under the cache root, built from text-filled frames.
 
     Detected on-screen text (which names the scanner) is filled with the per-channel mean of the
     retained pixels. The raw FETAL PLANES cache is ``paths.RAW_FETAL_PLANES_CACHE``.
+
+    Never the unmasked cache: ``afr_emb`` is recorded in the manifest with status ``refused``
+    because a raw-cache default once served it silently, which is a change of input rather than a
+    crash.
     """
 
     plane_map: dict[str, str] = {}

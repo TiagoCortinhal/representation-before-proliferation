@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .base import Cohort, Frames
+from .base import Cohort, Frames, datasets
 
 ANATOMIES = {"Head": "brain", "Abdomen": "abdomen", "Femur": "femur"}
 """Release folder name to the shared plane vocabulary."""
@@ -33,10 +33,16 @@ SUBJECT_COLUMNS = ("SubjectID", "Patient")
 """Subject column names per anatomy, empty in the released CSVs."""
 
 
+@datasets.register()
 class UCL(Cohort):
     name = "UCL"
     directory = "MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026"
-    cache = "ucl_emb_notext"
+    cache = "ucl_emb_notext_v2"
+    """Two UCL no-text cache generations exist and the shipped result was computed
+    on the second. Was ``ucl_emb_notext`` here, which is the FIRST, while the
+    manifest and ``experiments/external.py`` both name the second -- so a script
+    resolving through ``paths.cohort_cache`` read a different directory than the
+    experiment module did. Gated by ``checks/check_cohort_metadata.py``."""
     plane_map = {key.lower(): value for key, value in ANATOMIES.items()}
 
     def __init__(self, root: Path | str) -> None:
