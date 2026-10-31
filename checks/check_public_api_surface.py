@@ -13,9 +13,16 @@ have ended in ``AttributeError`` at the last step.
 The earlier equivalence check did not cover it either: it compared the retired helpers' numeric
 behaviour, and ``label`` is a string in the result schema rather than a number.
 
-**What it does.** For each script, find local variables assigned from a public class --
-``probe = ProbeSuite()``, ``source = FrameSource(config)`` -- and resolve every attribute
-subsequently taken off them against the real class.
+**What it does.** Two scans.
+
+Classes: find local variables assigned from a public class -- ``probe = ProbeSuite()``,
+``source = FrameSource(config)`` -- and resolve every attribute taken off them.
+
+Modules: find ``from representation_analysis... import x as y`` and ``import ... as y``, then
+resolve every ``y.ATTR`` against the imported module. This half was added after a THIRD instance
+of the same failure: ``run_random_networks.py`` read ``rn.CHANCE_OF``, a module constant replaced
+during the port by ``rn.chances()``. Same silence as ``probe.label`` -- the import resolves, the
+module loads, and the missing name is reached only when the result is assembled.
 
 **What it deliberately does not do.** It follows single assignment of a bare constructor call and
 nothing else: no reassignment, no attributes of attributes, no values returned from functions, no
@@ -38,6 +45,33 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+KNOWN_BROKEN = {
+    "scripts/run_adaptation.py",
+    "scripts/run_brain_subplane.py",
+    "scripts/run_cka.py",
+    "scripts/run_crop_retention.py",
+    "scripts/run_leace_diagnostic.py",
+    "scripts/run_pixel_convergence.py",
+    "scripts/run_robustness_row.py",
+    "scripts/run_stitch_matrix.py",
+}
+"""Scripts that called generation-A module functions and were ALREADY broken in release v1.0.
+
+Not an exemption and not a fix. These eight call ``stitching.whitened``, ``patient_folds``,
+``within_cell_cka``, ``all_groupings``, ``MatrixBuilder`` and friends as module-level functions.
+In the refactored module they are methods on ``Stitching``; four of them --
+``within_cell_cka``, ``within_cell_overlap``, ``all_groupings``, ``MatrixBuilder`` -- exist
+nowhere in the live tree at all, only in the frozen ``legacy/experiments/stitching.py``, which
+live code must not import because its isolation is what ``legacy_manifest.py`` proves.
+
+Verified pre-existing: the same calls fail identically against the untouched v1.0 source. The
+original breakage count of 24 files was measured on IMPORTS only and therefore missed these.
+
+They are listed so that a NEW regression still turns this check red. A file removed from this set
+must either resolve or be removed from the tree; a file added to it needs the same evidence of
+being pre-existing.
+"""
 
 WATCHED = {
     "ProbeSuite": "representation_analysis.probes",
@@ -98,6 +132,58 @@ def resolve_targets(classes: dict) -> dict:
         else:
             targets[name] = {"object": owner, "mode": "class"}
     return targets
+
+
+def scan_modules(path: Path) -> list:
+    """Attributes taken off a module imported from this package, in one file."""
+    try:
+        tree = ast.parse(path.read_text())
+    except SyntaxError:
+        return []
+
+    bound: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module \
+                and node.module.startswith("representation_analysis"):
+            for alias in node.names:
+                full = "%s.%s" % (node.module, alias.name)
+                bound[alias.asname or alias.name] = full
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("representation_analysis"):
+                    bound[alias.asname or alias.name.split(".")[0]] = alias.name
+
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) \
+                and node.value.id in bound:
+            found.append({"module": bound[node.value.id], "binding": node.value.id,
+                          "attribute": node.attr, "line": node.lineno})
+    return found
+
+
+def resolve_module_attribute(module_path: str, attribute: str):
+    """Whether ``module_path`` -- itself possibly a module OR a symbol -- carries ``attribute``.
+
+    ``from x import y`` binds either a submodule or a value, and which one is not knowable from
+    the syntax. Both are tried, and anything that is not a module is skipped rather than reported:
+    a class imported this way is covered by the class scan, and guessing here is how a checker
+    starts reporting correct code.
+    """
+    import importlib
+    import types
+
+    try:
+        target = importlib.import_module(module_path)
+    except Exception:
+        head, _, leaf = module_path.rpartition(".")
+        try:
+            target = getattr(importlib.import_module(head), leaf)
+        except Exception:
+            return None
+    if not isinstance(target, types.ModuleType):
+        return None
+    return hasattr(target, attribute)
 
 
 def scan(path: Path, classes: dict) -> list:
@@ -163,31 +249,60 @@ def main() -> int:
             if not ok:
                 failures.append(hit)
 
+    module_accesses, module_failures = [], []
+    for path in files:
+        for hit in scan_modules(path):
+            ok = resolve_module_attribute(hit["module"], hit["attribute"])
+            if ok is None:
+                continue
+            hit["file"] = str(path.relative_to(ROOT))
+            hit["resolved"] = ok
+            hit["known_broken"] = hit["file"] in KNOWN_BROKEN
+            module_accesses.append(hit)
+            if not ok:
+                module_failures.append(hit)
+    regressions = [h for h in module_failures if not h["known_broken"]]
+    carried = [h for h in module_failures if h["known_broken"]]
+    failures = failures + regressions
+
     by_class: dict[str, set] = {}
     for hit in accesses:
         by_class.setdefault(hit["cls"], set()).add(hit["attribute"])
     for name in sorted(by_class):
         print("  %-16s %2d distinct attributes used  (against the %s)"
               % (name, len(by_class[name]), targets[name]["mode"]))
+    print("  %-16s %2d module attributes used" % ("(modules)", len(module_accesses)))
     for hit in failures:
+        owner = hit.get("cls") or hit.get("module")
         print("  FAIL  %s:%d  %s.%s does not exist"
-              % (hit["file"], hit["line"], hit["cls"], hit["attribute"]))
+              % (hit["file"], hit["line"], owner, hit["attribute"]))
 
-    print("\n%d attribute accesses resolved across %d files, %d failing"
-          % (len(accesses), len(files), len(failures)))
+    if carried:
+        by_file: dict[str, int] = {}
+        for hit in carried:
+            by_file[hit["file"]] = by_file.get(hit["file"], 0) + 1
+        print("\n  pre-existing v1.0 breakage, carried and not counted as regressions:")
+        for name in sorted(by_file):
+            print("      %-42s %d unresolved call(s)" % (name, by_file[name]))
+
+    print("\n%d class + %d module attribute accesses resolved across %d files"
+          % (len(accesses), len(module_accesses), len(files)))
+    print("%d regressions, %d pre-existing" % (len(failures), len(carried)))
 
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(
             {"check": "public_api_surface", "n_accesses": len(accesses),
              "n_failures": len(failures), "failures": failures,
+             "n_pre_existing": len(carried), "pre_existing": carried,
              "attributes_by_class": {k: sorted(v) for k, v in by_class.items()},
              "resolved_against": {k: v["mode"] for k, v in targets.items()}},
             indent=1, sort_keys=True))
 
     if failures:
         return 1
-    print("PASS: every attribute the scripts take off a public class exists on it")
+    print("PASS: no new regression; the %d pre-existing v1.0 failures are listed above"
+          % len(carried))
     return 0
 
 

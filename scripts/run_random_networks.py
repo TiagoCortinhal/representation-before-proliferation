@@ -89,7 +89,7 @@ def main() -> None:
         "n_frames": int(keep.sum()),
         "k": args.k,
         "neighbour_width": rn.NEIGHBOUR_WIDTH,
-        "chance": rn.CHANCE_OF,
+        "chance": rn.chances(),
         "random_networks": sorted(name for name in spaces if name != rn.PIXELS),
         "ranges_over_random_networks": rn.ranges(spaces),
         "per_space": spaces,
