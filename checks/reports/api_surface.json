@@ -1,0 +1,107 @@
+{
+ "attributes_by_class": {
+  "Controls": [
+   "_encoder_spec",
+   "a_prime_areas",
+   "a_prime_keep",
+   "attach_windows",
+   "b_reference",
+   "b_square",
+   "donors",
+   "extract",
+   "grids",
+   "keep_mask_probe",
+   "native_geometry",
+   "prepared"
+  ],
+  "EmbeddingCache": [
+   "cached",
+   "read_frames",
+   "vectors_path",
+   "write_vectors"
+  ],
+  "EncoderZoo": [
+   "_mofo_source",
+   "construction_report",
+   "counterpart",
+   "counterpart_pair",
+   "describe",
+   "fingerprint",
+   "load",
+   "random_spec",
+   "spec"
+  ],
+  "FrameSource": [
+   "cohort",
+   "embedding",
+   "frame",
+   "frame_index",
+   "masks",
+   "shared_fill"
+  ],
+  "ProbeSuite": [
+   "balanced_accuracy",
+   "classes_of",
+   "decodability",
+   "erasure",
+   "fit",
+   "fit_linear",
+   "folds",
+   "label",
+   "leace",
+   "neighbourhood",
+   "neighbours",
+   "out_of_fold",
+   "probes",
+   "random_erasure",
+   "scanner_shift"
+  ],
+  "ReleaseSpace": [
+   "build",
+   "load"
+  ],
+  "Resampler": [
+   "jackknife",
+   "leave_one_group_out",
+   "over_patients",
+   "paired",
+   "patient_groups"
+  ],
+  "Similarity": [
+   "centre",
+   "debiased_cka",
+   "load_category_distances",
+   "pearson",
+   "rbf_cka",
+   "spearman"
+  ],
+  "Stitching": [
+   "folds",
+   "matrix",
+   "permuted_cka",
+   "plane_probe",
+   "properties",
+   "reduced",
+   "score_all",
+   "spaces",
+   "summarise",
+   "width"
+  ]
+ },
+ "check": "public_api_surface",
+ "failures": [],
+ "n_accesses": 218,
+ "n_failures": 0,
+ "resolved_against": {
+  "CohortLabels": "class",
+  "Controls": "instance",
+  "EmbeddingCache": "class",
+  "EncoderZoo": "instance",
+  "FrameSource": "instance",
+  "ProbeSuite": "instance",
+  "ReleaseSpace": "instance",
+  "Resampler": "instance",
+  "Similarity": "instance",
+  "Stitching": "instance"
+ }
+}

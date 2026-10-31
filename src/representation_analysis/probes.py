@@ -143,6 +143,23 @@ class ProbeSuite:
                            % (target, sorted(TARGET_CLASSES)))
         return int(getattr(self.probes, TARGET_CLASSES[target]))
 
+    @property
+    def label(self) -> str:
+        """The probe's configuration as one string, as it appears in every result file.
+
+        Carried over from the retired ``GroupedProbe.label`` because six scripts write it into
+        their output under ``"probe"``, and the string itself is therefore part of the result
+        schema rather than a log line. The spelling is exact for that reason: ``width=full``
+        because this probe is always the full dimension and a width is an ablation the caller
+        applies, ``whiten=False`` because it never whitens, and ``C`` from the config.
+
+        It was missing when the scripts moved onto ``ProbeSuite``, and the resulting
+        ``AttributeError`` would have fired where it costs most: at the write, after every encoder
+        had been probed. No import-time check could see it, which is why
+        ``checks/check_public_api_surface.py`` now resolves attribute access on these classes.
+        """
+        return "logreg(width=full, whiten=False, C=%s)" % self.probes.logistic_c
+
     @staticmethod
     def balanced_accuracy(truth: np.ndarray, prediction: np.ndarray) -> float:
         """Mean per-class recall, so an imbalanced plane distribution cannot flatter a probe."""
