@@ -56,7 +56,7 @@ import numpy as np
 
 from representation_analysis.config import Config, check_cache
 from representation_analysis.data import FrameSource
-from representation_analysis.experiments.matched_floor import MatchedFloor
+from representation_analysis.experiments.agreement.matched_floor import MatchedFloor
 from representation_analysis.resampling import Resampler
 from representation_analysis.space import ReleaseSpace
 

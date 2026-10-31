@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis.experiments import detector_masks, text_masks
+from representation_analysis.experiments.frames import detector_masks, text_masks
 
 SHARD = 250
 

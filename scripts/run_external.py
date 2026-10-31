@@ -27,7 +27,7 @@ import numpy as np
 from representation_analysis import paths
 from representation_analysis.cohorts.african import African
 from representation_analysis.encoders import registry
-from representation_analysis.experiments.external import INNER_FOLDS, SEED, inner_folds, reduce
+from representation_analysis.experiments.transfer.external import INNER_FOLDS, SEED, inner_folds, reduce
 from representation_analysis.fp_labels import add_labels_argument, load_fp_labels
 from representation_analysis.probes import ProbeSuite
 

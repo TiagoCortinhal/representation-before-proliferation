@@ -57,9 +57,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..config import Config
-from ..probes import ProbeSuite
-from ..resampling import Resampler
+from ...config import Config
+from ...probes import ProbeSuite
+from ...resampling import Resampler
 from . import radial
 
 SUBPLANE_CLASSES = 3

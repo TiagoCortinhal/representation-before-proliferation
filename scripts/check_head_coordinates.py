@@ -48,7 +48,7 @@ def main() -> int:
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
-    from representation_analysis.experiments import radial, radial_decoding
+    from representation_analysis.experiments.maps import radial, radial_decoding
 
     stored = json.loads(Path(args.sample_report).read_text())["ellipse_per_row"]
     keys = list(stored)[: args.ellipses]

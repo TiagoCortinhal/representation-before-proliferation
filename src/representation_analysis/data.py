@@ -228,7 +228,7 @@ class FrameSource:
         clone does not have, because the check never opened an image. Verified and runnable are
         different claims, and only the second one survives being handed to somebody else.
         """
-        from .experiments.detector_masks import MaskStore
+        from .experiments.frames.detector_masks import MaskStore
 
         return MaskStore(masks_root, cohort_name)
 
@@ -260,7 +260,7 @@ class FrameSource:
         """
         from PIL import Image
 
-        from .experiments.detector_masks import masking_transform
+        from .experiments.frames.detector_masks import masking_transform
 
         key = str(key if key is not None else path)
         picture = Image.open(path).convert("RGB")

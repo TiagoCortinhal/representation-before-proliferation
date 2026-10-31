@@ -84,9 +84,9 @@ def main() -> None:
 
     from representation_analysis.config import Config, check_pinned
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments import radial
-    from representation_analysis.experiments.detector_masks import masking_transform
-    from representation_analysis.experiments.head_masks import png_size
+    from representation_analysis.experiments.maps import radial
+    from representation_analysis.experiments.frames.detector_masks import masking_transform
+    from representation_analysis.experiments.frames.head_masks import png_size
 
     began = time.time()
     config = Config()

@@ -71,7 +71,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments.head_masks import HeadMasks
+    from representation_analysis.experiments.frames.head_masks import HeadMasks
 
     config = Config()
     config.apply_threads()

@@ -86,9 +86,9 @@ def main() -> None:
     index_of = source.frame_index(args.listing)
     controls = Controls(config, args.controls)
     if args.condition in ("head_window", "outside_window"):
-        from representation_analysis.experiments.head_masks import HeadMasks
-        from representation_analysis.experiments import head_windows
-        from representation_analysis.experiments.head_windows import HeadWindows
+        from representation_analysis.experiments.frames.head_masks import HeadMasks
+        from representation_analysis.experiments.frames import head_windows
+        from representation_analysis.experiments.frames.head_windows import HeadWindows
 
         if not args.annotations and not (args.crops and Path(args.crops).exists()):
             raise SystemExit("%s needs --annotations to place its crops, or --crops pointing at "

@@ -28,8 +28,8 @@ from representation_analysis.config import Config
 from representation_analysis.data import FrameSource
 from representation_analysis.encoders import loading, registry
 from representation_analysis.encoders import EncoderZoo
-from representation_analysis.experiments.detector_masks import masking_transform
-from representation_analysis.experiments.spatial import Spatial
+from representation_analysis.experiments.frames.detector_masks import masking_transform
+from representation_analysis.experiments.maps.spatial import Spatial
 
 
 def main() -> None:

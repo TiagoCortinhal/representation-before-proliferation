@@ -74,7 +74,7 @@ def main() -> int:
     args = ap.parse_args()
 
     from representation_analysis.encoders import registry
-    from representation_analysis.experiments.spatial import Spatial
+    from representation_analysis.experiments.maps.spatial import Spatial
 
     names = registry.names()
     missing = sorted(set(names) - set(EXPECTED))

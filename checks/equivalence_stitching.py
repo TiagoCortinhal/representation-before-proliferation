@@ -45,7 +45,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments.stitching import Stitching
+    from representation_analysis.experiments.agreement.stitching import Stitching
 
     config = Config()
     data = Path(args.data) if args.data else config.paths.data
@@ -88,7 +88,7 @@ def main() -> None:
         check.exact("fold %d test rows" % index, np.asarray(a.test), np.asarray(b.test))
 
     # ---- the ridge map itself -----------------------------------------------------------------
-    from representation_analysis.experiments.stitching import RidgeMap
+    from representation_analysis.experiments.agreement.stitching import RidgeMap
 
     train, test = theirs[0].train, theirs[0].test
     # Two ridge conventions, and they must not be crossed. The stitch MATRIX fits by

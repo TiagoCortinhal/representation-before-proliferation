@@ -21,7 +21,7 @@ import argparse
 import json
 from pathlib import Path
 
-from representation_analysis.experiments import lineage
+from representation_analysis.experiments.agreement import lineage
 
 
 def parse() -> argparse.Namespace:

@@ -127,7 +127,7 @@ def main() -> None:
     args = ap.parse_args()
 
     from representation_analysis.config import Config
-    from representation_analysis.experiments import radial
+    from representation_analysis.experiments.maps import radial
 
     Config().apply_threads()
     labels = radial.bin_labels()

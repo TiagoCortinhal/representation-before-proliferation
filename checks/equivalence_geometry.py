@@ -52,7 +52,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments.geometry import CategorySpace, Geometry
+    from representation_analysis.experiments.concepts.geometry import CategorySpace, Geometry
 
     config = Config()
     data = Path(args.data) if args.data else config.paths.data

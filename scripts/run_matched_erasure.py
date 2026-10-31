@@ -90,7 +90,7 @@ def erased_out_of_fold(features: np.ndarray, labels: np.ndarray, patient: np.nda
     erasure. The random arm removes the same rank LEACE removed in that fold, so the two are
     comparable fold by fold rather than only on average.
     """
-    from representation_analysis.experiments.radial_decoding import fit_reduction
+    from representation_analysis.experiments.maps.radial_decoding import fit_reduction
 
     labels = np.asarray(labels)
     folds = suite.folds(patient)

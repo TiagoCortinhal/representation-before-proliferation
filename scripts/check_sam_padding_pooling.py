@@ -39,7 +39,7 @@ import numpy as np
 
 from representation_analysis.config import Config
 from representation_analysis.data import FrameSource
-from representation_analysis.experiments.spatial import DenseMap, PAD_KIND
+from representation_analysis.experiments.maps.spatial import DenseMap, PAD_KIND
 from representation_analysis.probes import ProbeSuite
 from representation_analysis.resampling import Resampler
 
@@ -140,7 +140,7 @@ def main() -> None:
     # unseen.
     sub_plane_arms = {}
     if args.annotations:
-        from representation_analysis.experiments.head_masks import HeadMasks
+        from representation_analysis.experiments.frames.head_masks import HeadMasks
 
         heads = HeadMasks(config, args.annotations)
         metadata = heads.fetal_planes_csv()

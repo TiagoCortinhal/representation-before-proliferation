@@ -26,7 +26,7 @@ from representation_analysis import paths as cohort_paths
 from representation_analysis.cohorts import COHORTS
 from representation_analysis.embedding import EmbeddingCache, build
 from representation_analysis.encoders import registry
-from representation_analysis.experiments.detector_masks import MaskStore, masking_transform
+from representation_analysis.experiments.frames.detector_masks import MaskStore, masking_transform
 
 CONDITION = "no-text"
 

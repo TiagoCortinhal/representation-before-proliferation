@@ -33,7 +33,7 @@ from representation_analysis.config import Config
 from representation_analysis.data import FrameSource
 from representation_analysis.encoders import loading
 from representation_analysis.encoders import EncoderZoo
-from representation_analysis.experiments.detector_masks import masking_transform
+from representation_analysis.experiments.frames.detector_masks import masking_transform
 
 BUILD = (
     ("SAM", 0), ("SAM", 1),

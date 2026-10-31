@@ -27,7 +27,7 @@ import numpy as np
 from representation_analysis import paths
 from representation_analysis.cohorts import CATCH_ALL
 from representation_analysis.encoders import loading
-from representation_analysis.experiments import adaptation
+from representation_analysis.experiments.transfer import adaptation
 from representation_analysis.probes import ProbeSuite
 
 CACHE = paths.cohort_cache("FETAL_PLANES")
@@ -162,7 +162,7 @@ def shared_recipe(
 
 def build_prepare(args):
     """Frame masking for the fine-tuner."""
-    from representation_analysis.experiments.detector_masks import MaskStore, masking_transform
+    from representation_analysis.experiments.frames.detector_masks import MaskStore, masking_transform
 
     rows = [
         r for r in json.loads(Path(args.mask_frames).read_text()) if r["cohort"] == "FETAL_PLANES"

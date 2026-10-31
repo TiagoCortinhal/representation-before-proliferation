@@ -14,7 +14,7 @@ from collections.abc import Callable
 import numpy as np
 from PIL import Image
 
-from .experiments import detector_masks
+from .experiments.frames import detector_masks
 
 
 def pixel_matrices(

@@ -24,7 +24,7 @@ cannot move a probe that standardises), and a constant image has no log spectrum
 **The physical axis makes two sampling grids agree, and the normalised axis does not.** One physical
 pattern -- the same cycles per millimetre -- is sampled on two grids whose pixel spacing differs by
 the ratio Aloka and Voluson E6 differ by. On the normalised axis the two land in DIFFERENT rings,
-which is the confound stated in :mod:`representation_analysis.experiments.spectrum`; on the common
+which is the confound stated in :mod:`representation_analysis.experiments.frames.spectrum`; on the common
 cycles/mm axis they land in the SAME ring. The check asserts both halves, because the control is
 only worth running if it demonstrably removes what it is for.
 
@@ -85,8 +85,8 @@ def main() -> None:
     ap.add_argument("--out", default="checks/reports/spectrum.json")
     args = ap.parse_args()
 
-    from representation_analysis.experiments import spectrum
-    from representation_analysis.experiments.head_windows import CHOSEN_SIDE, Crop
+    from representation_analysis.experiments.frames import spectrum
+    from representation_analysis.experiments.frames.head_windows import CHOSEN_SIDE, Crop
 
     # ---- bands -------------------------------------------------------------------------------
     low = spectrum.band_slice("low")

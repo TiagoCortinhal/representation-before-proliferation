@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from representation_analysis.experiments import text_masks
+from representation_analysis.experiments.frames import text_masks
 
 
 def parse() -> argparse.Namespace:

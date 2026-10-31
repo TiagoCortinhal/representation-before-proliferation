@@ -80,8 +80,8 @@ def main():
     from representation_analysis.config import Config
     from representation_analysis.controls import Controls
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments import head_windows
-    from representation_analysis.experiments.detector_masks import masking_transform
+    from representation_analysis.experiments.frames import head_windows
+    from representation_analysis.experiments.frames.detector_masks import masking_transform
     from representation_analysis.frame_cache import CachedFrames
 
     config = Config()

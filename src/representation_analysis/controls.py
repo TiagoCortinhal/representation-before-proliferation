@@ -700,7 +700,7 @@ class Controls:
         if condition not in EXTRACTED_CONDITIONS:
             raise KeyError("condition %r is not one of %s"
                            % (condition, list(EXTRACTED_CONDITIONS)))
-        from .experiments.detector_masks import masking_transform
+        from .experiments.frames.detector_masks import masking_transform
 
         masked = masking_transform(store, index_of, "no-text")
         open_paths = list(local_paths) if local_paths is not None else list(paths)

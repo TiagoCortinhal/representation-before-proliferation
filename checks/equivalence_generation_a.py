@@ -127,7 +127,7 @@ def main() -> int:
     args = parser.parse_args()
 
     from representation_analysis import Config, FrameSource, ProbeSuite
-    from representation_analysis.experiments.stitching import Stitching
+    from representation_analysis.experiments.agreement.stitching import Stitching
 
     probing = load_retired("probing")
     config = Config()

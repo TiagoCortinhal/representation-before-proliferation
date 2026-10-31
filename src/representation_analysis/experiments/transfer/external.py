@@ -67,8 +67,8 @@ from scipy.stats import norm, spearmanr
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from ..config import Config
-from ..probes import ProbeSuite
+from ...config import Config
+from ...probes import ProbeSuite
 
 
 INNER_FOLDS = 5
@@ -136,7 +136,7 @@ an unlabelled one.
 def african_plane_map() -> dict:
     """The five-country plane mapping, from the cohort class when it is importable."""
     try:
-        from ..cohorts.african import African
+        from ...cohorts.african import African
     except ImportError:
         return dict(AFRICAN_PLANE_MAP)
     if dict(African.plane_map) != AFRICAN_PLANE_MAP:
@@ -215,7 +215,7 @@ class ExternalShift:
         whatever labels it is handed, so handing it codes would transfer a probe trained on one
         numbering to a cohort numbered another way and relabel every image silently.
         """
-        from ..fp_labels import load_fp_labels
+        from ...fp_labels import load_fp_labels
 
         wanted = SHARED_PLANES[target]
         codes = [code for code, name in FP_PLANE_TO_SHARED.items() if name in wanted]

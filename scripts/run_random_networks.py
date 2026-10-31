@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 from representation_analysis import paths
-from representation_analysis.experiments import random_networks as rn
+from representation_analysis.experiments.agreement import random_networks as rn
 from representation_analysis.fp_labels import add_labels_argument, load_fp_labels
 from representation_analysis.data import FrameSource
 

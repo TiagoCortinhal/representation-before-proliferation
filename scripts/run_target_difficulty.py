@@ -83,7 +83,7 @@ def main() -> None:
     import matplotlib.pyplot as plt
 
     from representation_analysis.config import Config
-    from representation_analysis.experiments import radial
+    from representation_analysis.experiments.maps import radial
     from representation_analysis.resampling import Resampler
 
     config = Config()

@@ -31,7 +31,7 @@ import argparse
 import json
 from pathlib import Path
 
-from representation_analysis.experiments.matched_floor import MatchedFloor
+from representation_analysis.experiments.agreement.matched_floor import MatchedFloor
 
 
 def main() -> None:

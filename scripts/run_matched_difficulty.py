@@ -165,7 +165,7 @@ def main() -> None:
     args = ap.parse_args()
 
     from representation_analysis.config import Config
-    from representation_analysis.experiments import radial_decoding
+    from representation_analysis.experiments.maps import radial_decoding
     from representation_analysis.probes import ProbeSuite
     from representation_analysis.resampling import Resampler
 

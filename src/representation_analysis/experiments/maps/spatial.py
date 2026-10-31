@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..config import Config
+from ...config import Config
 
 PILOT = ("DINOv2-B", "ResNet50", "SAM")
 """The three the pilot reports. Extending beyond these needs Tiago's approval."""
@@ -233,7 +233,7 @@ class Spatial:
         and by nothing else. The second branch is for a transformers vision model that returns
         tokens on ``last_hidden_state``; everything left is timm.
         """
-        from ..encoders.registry import Family
+        from ...encoders.registry import Family
 
         if bool(spec.options.get("neck")):
             return "sam"
@@ -285,7 +285,7 @@ class Spatial:
         import torch
         from PIL import Image
 
-        from ..encoders import loading
+        from ...encoders import loading
 
         module = loaded.module
         if module is None:

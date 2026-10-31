@@ -82,7 +82,7 @@ WATCHED = {
     "Similarity": "representation_analysis.similarity",
     "Controls": "representation_analysis.controls",
     "EncoderZoo": "representation_analysis.encoders",
-    "Stitching": "representation_analysis.experiments.stitching",
+    "Stitching": "representation_analysis.experiments.agreement.stitching",
     "EmbeddingCache": "representation_analysis.embedding",
 }
 """The classes a script is expected to drive, and where each one lives.

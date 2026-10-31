@@ -28,8 +28,8 @@ from sklearn.linear_model import LogisticRegression
 
 from representation_analysis import paths
 from representation_analysis.encoders import registry
-from representation_analysis.experiments import stitching
-from representation_analysis.experiments.erasure import leace_fit, random_eraser
+from representation_analysis.experiments.agreement import stitching
+from representation_analysis.experiments.concepts.erasure import leace_fit, random_eraser
 from representation_analysis.fp_labels import add_labels_argument, load_fp_labels
 from representation_analysis.probes import ProbeSuite
 from representation_analysis.data import FrameSource

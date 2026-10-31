@@ -98,7 +98,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments import radial
+    from representation_analysis.experiments.maps import radial
 
     config = Config()
     config.apply_threads()

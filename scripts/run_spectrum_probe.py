@@ -46,7 +46,7 @@ result depends on the residual that removing the mean before tapering leaves at 
 
 **Two axes, and the second one is the point.** ``normalised`` bins cycles per PIXEL, which is the
 arm as specified. ``physical`` bins cycles per MILLIMETRE on one cohort-wide edge array. They come
-from the same ``fft2``; see :mod:`representation_analysis.experiments.spectrum` for why the first
+from the same ``fft2``; see :mod:`representation_analysis.experiments.frames.spectrum` for why the first
 one alone cannot distinguish a spectral signature from a scanner-shaped array size, and
 ``--no-physical`` for how to skip the control and accept that.
 
@@ -174,7 +174,7 @@ def probe_once(features, labels, patient, suite, resampler, reduction, component
     Returns ``nan`` with a stated reason rather than a number whenever the folds cannot carry a
     probe, so a degenerate cell propagates into the report instead of being filled with chance.
     """
-    from representation_analysis.experiments.radial_decoding import fit_reduction
+    from representation_analysis.experiments.maps.radial_decoding import fit_reduction
 
     labels = np.asarray(labels)
     features = np.asarray(features, dtype=np.float64)
@@ -240,8 +240,8 @@ def main() -> None:
     from representation_analysis.cohorts.brain_subplanes import SUBPLANES
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments import block_m, head_windows, spectrum
-    from representation_analysis.experiments.head_masks import HeadMasks
+    from representation_analysis.experiments.frames import block_m, head_windows, spectrum
+    from representation_analysis.experiments.frames.head_masks import HeadMasks
     from representation_analysis.probes import ProbeSuite
     from representation_analysis.resampling import Resampler
 

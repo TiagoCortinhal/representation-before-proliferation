@@ -1227,7 +1227,7 @@ def cross_checks(load):
     # the set it chose from. So these read the module. That is the right source -- the claim is
     # about what was searched, and the code is what searched it -- and the module imports numpy
     # only, so reading it costs the gate nothing.
-    from representation_analysis.experiments import adaptation as _adaptation
+    from representation_analysis.experiments.transfer import adaptation as _adaptation
 
     with sources(ARITHMETIC + ": the grid declared in experiments/adaptation.py"):
         for index, rate in enumerate(("1e-05", "0.0001", "0.001")):

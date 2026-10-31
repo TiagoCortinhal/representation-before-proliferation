@@ -104,7 +104,7 @@ def erase_and_probe(features: np.ndarray, labels: np.ndarray, patient: np.ndarra
     ``rank_wanted`` repeats LEACE that many times, re-fitting on the already-erased features, so
     the same routine serves the scanner-locus rank curve.
     """
-    from representation_analysis.experiments.radial_decoding import fit_reduction
+    from representation_analysis.experiments.maps.radial_decoding import fit_reduction
 
     labels = np.asarray(labels)
     folds = suite.folds(patient)

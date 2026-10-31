@@ -52,7 +52,7 @@ def main() -> int:
     args = parser.parse_args()
 
     from representation_analysis import Config, ProbeSuite
-    from representation_analysis.experiments.stitching import Stitching
+    from representation_analysis.experiments.agreement.stitching import Stitching
     from representation_analysis.legacy import probing as frozen_probing
     from representation_analysis.legacy.experiments import stitching as frozen_stitching
 

@@ -56,7 +56,7 @@ def main() -> None:
     from acquisition_audit.experiments import aline as released
 
     from representation_analysis.config import Config
-    from representation_analysis.experiments.external import ExternalShift
+    from representation_analysis.experiments.transfer.external import ExternalShift
     from representation_analysis.space import ReleaseSpace
 
     config = Config()
@@ -203,7 +203,7 @@ def main() -> None:
     # two name tables disagree on one of three cohorts. Iterating ExternalShift's own TARGETS and
     # resolving through its own cache_for keeps the plane list and the cache from being looked up
     # under different names, which is how the first run of this block died.
-    from representation_analysis.experiments.external import TARGETS
+    from representation_analysis.experiments.transfer.external import TARGETS
 
     for target in TARGETS:
         cache = Path(external.cache_for(target))

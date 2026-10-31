@@ -15,8 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ..config import Config
-from ..probes import ProbeSuite
+from ...config import Config
+from ...probes import ProbeSuite
 from . import stitching
 
 NEIGHBOUR_WIDTH = 150

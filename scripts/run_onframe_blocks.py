@@ -220,8 +220,8 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments import radial
-    from representation_analysis.experiments.head_masks import warp_to_native
+    from representation_analysis.experiments.maps import radial
+    from representation_analysis.experiments.frames.head_masks import warp_to_native
 
     value_cmap = value_colormap(plt, np)
 

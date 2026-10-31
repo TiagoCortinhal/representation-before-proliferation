@@ -84,7 +84,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments import radial
+    from representation_analysis.experiments.maps import radial
 
     config = Config()
     config.apply_threads()
@@ -246,7 +246,7 @@ def main() -> None:
             empty |= (field >= edges[index]) & (field < edges[index + 1])
     if args.annotations and args.controls and args.rows:
         from representation_analysis.controls import Controls
-        from representation_analysis.experiments.head_masks import HeadMasks, warp_to_native
+        from representation_analysis.experiments.frames.head_masks import HeadMasks, warp_to_native
         names = np.array([Path(p).stem for p in cohort_paths])
         heads = HeadMasks(config, args.annotations)
         found, _ = heads.read({n: i for i, n in enumerate(names.tolist())},

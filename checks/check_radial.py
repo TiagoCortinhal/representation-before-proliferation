@@ -74,7 +74,7 @@ def main() -> None:
     ap.add_argument("--out", default="checks/reports/radial.json")
     args = ap.parse_args()
 
-    from representation_analysis.experiments import radial
+    from representation_analysis.experiments.maps import radial
 
     check = Equivalence("radial", {"commit": args.commit,
                                    "radius_edges": radial.RADIUS_EDGES.tolist(),
@@ -201,7 +201,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis.experiments.head_masks import HeadMasks, warp_to_native
+    from representation_analysis.experiments.frames.head_masks import HeadMasks, warp_to_native
 
     config = Config()
     source = FrameSource(config)
@@ -218,7 +218,7 @@ def main() -> None:
     found, _ = heads.read(row_of_name, heads.fetal_planes_csv())
 
     # Decode the Brain masks once, at full resolution, keyed by name.
-    from representation_analysis.experiments.head_masks import (BRAIN, SUB_PLANES,
+    from representation_analysis.experiments.frames.head_masks import (BRAIN, SUB_PLANES,
                                                                 decode_uncompressed_rle)
 
     masks_by_name: dict = {}

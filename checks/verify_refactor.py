@@ -137,7 +137,7 @@ def check_classes_work() -> dict:
         from representation_analysis.controls import Controls
         from representation_analysis.embedding import EmbeddingCache
         from representation_analysis.encoders import EncoderZoo
-        from representation_analysis.experiments.stitching import Stitching
+        from representation_analysis.experiments.agreement.stitching import Stitching
         from representation_analysis.similarity import Similarity
 
         config = Config()

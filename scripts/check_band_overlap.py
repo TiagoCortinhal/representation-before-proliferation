@@ -40,8 +40,8 @@ import numpy as np
 
 from representation_analysis.config import Config
 from representation_analysis.data import FrameSource
-from representation_analysis.experiments import block_m, head_windows
-from representation_analysis.experiments.detector_masks import masking_transform
+from representation_analysis.experiments.frames import block_m, head_windows
+from representation_analysis.experiments.frames.detector_masks import masking_transform
 
 CONDITIONS = ("head_window", "outside_window")
 

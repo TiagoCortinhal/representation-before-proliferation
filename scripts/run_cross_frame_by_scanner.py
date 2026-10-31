@@ -252,7 +252,7 @@ def main() -> None:
     args = ap.parse_args()
 
     from representation_analysis.config import Config
-    from representation_analysis.experiments import radial, radial_decoding
+    from representation_analysis.experiments.maps import radial, radial_decoding
     from representation_analysis.resampling import Resampler
     import run_cross_frame_agreement as r3b
 

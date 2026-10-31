@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..config import Config
+from ...config import Config
 
 SUB_PLANES = ("Trans-thalamic", "Trans-cerebellum", "Trans-ventricular")
 

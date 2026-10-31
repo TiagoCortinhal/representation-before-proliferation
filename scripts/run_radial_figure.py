@@ -128,7 +128,7 @@ def paired_delta(store: dict, stem: str, twins: list, target: str, labels: list,
     """
     import numpy as np_
 
-    from representation_analysis.experiments import radial_decoding
+    from representation_analysis.experiments.maps import radial_decoding
 
     present = [t for t in twins if t in store]
     if stem not in store or not present:

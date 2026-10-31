@@ -60,8 +60,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..config import Config, Probes
-from ..resampling import Interval, Resampler
+from ...config import Config, Probes
+from ...resampling import Interval, Resampler
 
 
 ALPHAS = (0.1, 1.0, 10.0, 100.0)
@@ -592,7 +592,7 @@ class Stitching:
         Encoders whose field is unrecorded are left out rather than grouped under a placeholder: a
         within-group mean over "unrecorded" describes models that share only our ignorance.
         """
-        from ..encoders import registry
+        from ...encoders import registry
 
         out = {}
         for name in names:
@@ -648,7 +648,7 @@ class Stitching:
         this experiment, the plane's 0.88 and 0.85 and the scanner's 0.95, is on the three readouts
         below.
         """
-        from ..config import CATCH_ALL
+        from ...config import CATCH_ALL
 
         kept = np.ones(cohort.n_frames, dtype=bool)
         named = cohort.operator.astype(int) != cohort.operator_names.index(CATCH_ALL)

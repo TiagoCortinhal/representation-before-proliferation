@@ -23,8 +23,8 @@ from sklearn.preprocessing import StandardScaler
 from representation_analysis import paths
 from representation_analysis.cohorts import CATCH_ALL
 from representation_analysis.encoders import registry
-from representation_analysis.experiments import property_stitch
-from representation_analysis.experiments.stitching import prepare
+from representation_analysis.experiments.agreement import property_stitch
+from representation_analysis.experiments.agreement.stitching import prepare
 from representation_analysis.fp_labels import add_labels_argument, load_fp_labels
 from representation_analysis.probes import ProbeSuite
 from representation_analysis.data import FrameSource

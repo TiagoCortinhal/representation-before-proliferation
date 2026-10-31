@@ -26,14 +26,14 @@ import numpy as np
 
 from representation_analysis import paths
 from representation_analysis.encoders import registry
-from representation_analysis.experiments import stitching
-from representation_analysis.experiments.detector_masks import MaskStore
+from representation_analysis.experiments.agreement import stitching
+from representation_analysis.experiments.frames.detector_masks import MaskStore
 from representation_analysis.fp_labels import add_labels_argument, load_fp_labels
 from representation_analysis.pixels import detector_transform, pixel_matrices
 from representation_analysis.config import Config
 from representation_analysis.probes import ProbeSuite
 from representation_analysis.data import FrameSource
-from representation_analysis.experiments.stitching import Stitching
+from representation_analysis.experiments.agreement.stitching import Stitching
 
 SIDE = 32
 CONDITION = "no-text"

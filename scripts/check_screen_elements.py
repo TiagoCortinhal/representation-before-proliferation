@@ -52,9 +52,9 @@ import numpy as np
 from representation_analysis.config import Config
 from representation_analysis.data import FrameSource
 from representation_analysis.controls import Controls
-from representation_analysis.experiments import block_m
-from representation_analysis.experiments.detector_masks import masking_transform
-from representation_analysis.experiments.head_masks import warp_to_native
+from representation_analysis.experiments.frames import block_m
+from representation_analysis.experiments.frames.detector_masks import masking_transform
+from representation_analysis.experiments.frames.head_masks import warp_to_native
 
 
 def boxes_of(flags: np.ndarray, min_pixels: int = 40) -> list:
@@ -139,7 +139,7 @@ def main() -> None:
 
     crops: dict = {}
     if args.crops:
-        from representation_analysis.experiments import head_windows
+        from representation_analysis.experiments.frames import head_windows
         with np.load(args.crops) as stored_crops:
             placed_rows = np.asarray(stored_crops["row"], dtype=np.int64)
         crops = head_windows.load_crops(args.crops, placed_rows, head_windows.CHOSEN_SIDE,

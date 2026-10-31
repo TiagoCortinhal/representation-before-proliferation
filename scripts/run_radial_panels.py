@@ -34,10 +34,10 @@ import numpy as np
 
 from representation_analysis.config import Config
 from representation_analysis.data import FrameSource
-from representation_analysis.experiments import radial
+from representation_analysis.experiments.maps import radial
 from representation_analysis.controls import Controls
-from representation_analysis.experiments.detector_masks import masking_transform
-from representation_analysis.experiments.head_masks import (BRAIN, SUB_PLANES, HeadMasks,
+from representation_analysis.experiments.frames.detector_masks import masking_transform
+from representation_analysis.experiments.frames.head_masks import (BRAIN, SUB_PLANES, HeadMasks,
                                                             decode_uncompressed_rle,
                                                             warp_to_native)
 
