@@ -84,7 +84,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.experiments.maps import radial
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import Resampler
 
     config = Config()
     config.apply_threads()

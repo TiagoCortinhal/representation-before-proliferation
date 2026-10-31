@@ -44,7 +44,7 @@ def main() -> int:
     from representation_analysis import Config
     from representation_analysis.analyses import (SCHEMA, Analysis, Requirements, Result, Unmet,
                                                   analyses)
-    from representation_analysis.data import CohortLabels
+    from representation_analysis.inputs import CohortLabels
 
     rows: list = []
 

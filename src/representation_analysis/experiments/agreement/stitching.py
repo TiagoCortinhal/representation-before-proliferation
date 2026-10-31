@@ -61,7 +61,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ...config import Config, Probes
-from ...resampling import Interval, Resampler
+from ...measures import Interval, Resampler
 
 
 ALPHAS = (0.1, 1.0, 10.0, 100.0)

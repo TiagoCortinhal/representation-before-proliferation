@@ -17,7 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 from sklearn.linear_model import Ridge
 
-from ...probes import ProbeSuite
+from ...measures import ProbeSuite
 
 
 @dataclass(frozen=True)

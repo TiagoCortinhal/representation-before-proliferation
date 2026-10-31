@@ -55,10 +55,10 @@ from pathlib import Path
 import numpy as np
 
 from representation_analysis.config import Config, check_cache
-from representation_analysis.data import FrameSource
+from representation_analysis.inputs import FrameSource
 from representation_analysis.experiments.agreement.matched_floor import MatchedFloor
-from representation_analysis.resampling import Resampler
-from representation_analysis.space import ReleaseSpace
+from representation_analysis.measures import Resampler
+from representation_analysis.measures import ReleaseSpace
 
 #: Keys a shard header must agree on with every other shard of the same result. Host is NOT among
 #: them: the array lands wherever the scheduler puts it, and the port is bit-exact across these

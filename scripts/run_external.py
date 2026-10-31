@@ -24,12 +24,12 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths
+from representation_analysis.config import paths
 from representation_analysis.cohorts.african import African
 from representation_analysis.encoders import registry
 from representation_analysis.experiments.transfer.external import INNER_FOLDS, SEED, inner_folds, reduce
 from representation_analysis.cohorts.fp_labels import add_labels_argument, load_fp_labels
-from representation_analysis.probes import ProbeSuite
+from representation_analysis.measures import ProbeSuite
 
 FP_PLANE_TO_SHARED = {0: "brain", 1: "abdomen", 2: "femur", 3: "thorax"}
 """FETAL PLANES codes of the planes an external cohort also carries."""

@@ -18,13 +18,24 @@ Importing this package is deliberately cheap: no model is constructed, no cache 
 nothing touches ``torch``. The heavy work lives behind the classes, so a script that only wants
 ``Config`` does not pay for a CUDA context.
 
-**What is at the package root, and what is not.** The root holds the classes above plus
-``registry`` and ``paths``, and nothing else: a module here must be used by more than one area,
-otherwise it belongs with the area that uses it. Five modules failed that test and were moved --
-``fp_labels`` to ``cohorts/`` (it reads one cohort's label file), ``controls``, ``pixels`` and
-``frame_cache`` to ``experiments/frames/`` (their subject is the image), and ``training`` to
-``experiments/transfer/`` (its only caller is the fine-tuning arm). A root that collects whatever
-had no obvious home is how a 951-line geometry control came to sit beside ``Config``.
+**The root is this file and nothing else.** Every module lives in a package that can grow:
+
+    config/       Config, Paths, Probes, the manifest reader, the host allowlist
+    inputs/       where the numbers come from: frames, labels, masks, cached embeddings
+    measures/     what is computed from them: the space, similarity, probes, intervals
+    cohorts/      the datasets, their label sources, and the per-cohort mask conditions
+    encoders/     the declarations, the five loader families, the untrained counterparts
+    experiments/  five subpackages, grouped by subject
+    analyses/     the dispatch contract
+    registry/     the generic Registry the three open sets are built from
+    verification/ which modules have passed their equivalence check
+
+A flat root is where a module goes when nobody decides where it belongs, and this one had
+collected a 951-line geometry control, a fine-tuning harness and one cohort's label reader
+alongside ``Config``. Each package's ``__init__`` re-exports the names its callers use, so moving
+a definition between files inside a package changes nothing outside it. ``experiments/`` is the
+one exception and re-exports nothing, because there the modules are many and independent and a
+list would be a thing to maintain.
 
 **The invariant that keeps results comparable.** ``keep`` is in the embedding cache's coordinates
 and is the only array that is; everything a :class:`~representation_analysis.data.Cohort` hands
@@ -34,10 +45,10 @@ plausible number rather than an exception.
 """
 
 from .config import CATCH_ALL, Config
-from .data import CONDITIONS, CohortLabels, FrameSource
-from .probes import ProbeSuite
-from .resampling import Resampler
-from .space import PRESCALINGS, ReleaseSpace, Space
+from .inputs import CONDITIONS, CohortLabels, FrameSource
+from .measures import ProbeSuite
+from .measures import Resampler
+from .measures import PRESCALINGS, ReleaseSpace, Space
 
 __version__ = "1.0.0"
 
@@ -46,6 +57,8 @@ __all__ = [
     "CATCH_ALL",
     "FrameSource",
     "CohortLabels",
+    "EmbeddingCache",
+    "Similarity",
     "CONDITIONS",
     "ReleaseSpace",
     "Space",

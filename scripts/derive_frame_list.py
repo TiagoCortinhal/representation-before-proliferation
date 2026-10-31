@@ -50,7 +50,7 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths as repo_paths
+from representation_analysis.config import paths as repo_paths
 from representation_analysis.cohorts import COHORTS
 from representation_analysis.config import Config
 

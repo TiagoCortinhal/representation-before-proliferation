@@ -37,7 +37,7 @@ def main() -> None:
     from PIL import Image
 
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
+    from representation_analysis.inputs import FrameSource
     from representation_analysis.experiments.frames.head_masks import HeadMasks, warp_to_native
     from representation_analysis.experiments.maps.radial import (
         RING_SCALES, fit_ellipse, radius_report, ring_overlay)

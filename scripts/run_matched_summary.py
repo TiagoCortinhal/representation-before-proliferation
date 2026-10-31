@@ -88,7 +88,7 @@ def paired_jackknife(first: dict, second: dict, groups: int, seed: int):
     The shared deletion cancels, which a band taken from one arm and drawn beside a difference
     does not do.
     """
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import Resampler
 
     if not (first.get("measured") and second.get("measured")):
         return None
@@ -191,7 +191,7 @@ def pixel_matched(store: dict, scope: str, matches: list, groups: int, seed: int
     of the two pairs' patients and the same block is removed from both before either gain is
     recomputed, which is what makes the shared deletion cancel.
     """
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import Resampler
 
     resampler = Resampler(groups=groups, seed=seed)
     out = []

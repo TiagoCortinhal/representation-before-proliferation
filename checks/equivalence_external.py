@@ -57,7 +57,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.experiments.transfer.external import ExternalShift
-    from representation_analysis.space import ReleaseSpace
+    from representation_analysis.measures import ReleaseSpace
 
     config = Config()
     data = Path(args.data) if args.data else config.paths.data

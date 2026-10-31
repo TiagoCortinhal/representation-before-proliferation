@@ -31,15 +31,15 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths
+from representation_analysis.config import paths
 from representation_analysis.cohorts.fetal_planes import FetalPlanes
 from representation_analysis.encoders import registry
 from representation_analysis.encoders.loading import load as load_encoder
 from representation_analysis.experiments.frames.detector_masks import MaskStore, masking_transform
 from representation_analysis.cohorts.fp_labels import add_labels_argument, load_fp_labels
 from representation_analysis.config import Config
-from representation_analysis.probes import ProbeSuite
-from representation_analysis.data import FrameSource
+from representation_analysis.measures import ProbeSuite
+from representation_analysis.inputs import FrameSource
 
 TRAINED = ("FetalCLIP", "DINOv2-B", "ResNet50", "USFM")
 RANDOM = (("ResNet50-random", "ResNet50"), ("ViT-B-random", "Sup-ViT-B"))

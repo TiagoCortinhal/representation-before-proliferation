@@ -28,12 +28,12 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths
+from representation_analysis.config import paths
 from representation_analysis.encoders import registry
 from representation_analysis.experiments.agreement import stitching
 from representation_analysis.cohorts.fp_labels import add_labels_argument, load_fp_labels
-from representation_analysis.probes import ProbeSuite
-from representation_analysis.data import FrameSource
+from representation_analysis.measures import ProbeSuite
+from representation_analysis.inputs import FrameSource
 
 NEIGHBOURS = 10
 NEIGHBOUR_WIDTH = 150

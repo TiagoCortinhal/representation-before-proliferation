@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 
 from representation_analysis.config import Config
-from representation_analysis.data import FrameSource
+from representation_analysis.inputs import FrameSource
 from representation_analysis.experiments.frames import block_m, head_windows
 from representation_analysis.experiments.frames.detector_masks import masking_transform
 

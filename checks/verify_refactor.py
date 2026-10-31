@@ -135,10 +135,10 @@ def check_classes_work() -> dict:
     try:
         from representation_analysis import Config, FrameSource, ProbeSuite, ReleaseSpace, Resampler
         from representation_analysis.experiments.frames.controls import Controls
-        from representation_analysis.embedding import EmbeddingCache
+        from representation_analysis.inputs import EmbeddingCache
         from representation_analysis.encoders import EncoderZoo
         from representation_analysis.experiments.agreement.stitching import Stitching
-        from representation_analysis.similarity import Similarity
+        from representation_analysis.measures import Similarity
 
         config = Config()
         for name, factory in (("Config", lambda: config),

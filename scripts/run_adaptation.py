@@ -24,11 +24,11 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths
+from representation_analysis.config import paths
 from representation_analysis.cohorts import CATCH_ALL
 from representation_analysis.encoders import loading
 from representation_analysis.experiments.transfer import adaptation
-from representation_analysis.probes import ProbeSuite
+from representation_analysis.measures import ProbeSuite
 
 CACHE = paths.cohort_cache("FETAL_PLANES")
 DATASET = paths.cohort_root("FETAL_PLANES")

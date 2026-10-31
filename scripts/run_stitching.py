@@ -36,10 +36,10 @@ from pathlib import Path
 import numpy as np
 
 from representation_analysis.config import Config
-from representation_analysis.data import FrameSource
+from representation_analysis.inputs import FrameSource
 from representation_analysis.encoders import PAPER_ENCODERS
 from representation_analysis.experiments.agreement.stitching import Stitching
-from representation_analysis.resampling import Resampler
+from representation_analysis.measures import Resampler
 
 
 def interval_of(values, labels, resampler):

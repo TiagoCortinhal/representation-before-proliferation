@@ -44,7 +44,7 @@ def main() -> None:
     from acquisition_audit.experiments import adaptation as released
 
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
+    from representation_analysis.inputs import FrameSource
     from representation_analysis.experiments.transfer.adaptation import Adaptation, ArmScore
 
     config = Config()

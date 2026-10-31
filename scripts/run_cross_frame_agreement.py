@@ -147,7 +147,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.experiments.maps import radial, radial_decoding
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import Resampler
 
     began = time.time()
     config = Config()

@@ -190,9 +190,9 @@ def main() -> None:
     args = ap.parse_args()
 
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
-    from representation_analysis.probes import ProbeSuite
-    from representation_analysis.space import ReleaseSpace
+    from representation_analysis.inputs import FrameSource
+    from representation_analysis.measures import ProbeSuite
+    from representation_analysis.measures import ReleaseSpace
 
     config = Config()
     config.apply_threads()

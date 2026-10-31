@@ -39,9 +39,9 @@ def main() -> None:
     import midl_core as release
 
     from representation_analysis.config import Config, check_pinned
-    from representation_analysis.data import FrameSource
-    from representation_analysis.resampling import Resampler
-    from representation_analysis.space import ReleaseSpace
+    from representation_analysis.inputs import FrameSource
+    from representation_analysis.measures import Resampler
+    from representation_analysis.measures import ReleaseSpace
 
     config = Config()
     data = Path(args.data) if args.data else config.paths.data

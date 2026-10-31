@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import Config
+from ..config import Config
 
 PRESCALINGS = ("centre", "standardise")
 

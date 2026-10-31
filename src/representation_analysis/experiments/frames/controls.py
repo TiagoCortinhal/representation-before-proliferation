@@ -634,7 +634,7 @@ class Controls:
         Wrapped rather than left to the caller only because of the stride: see
         :data:`EXTRACTION_FILL_STRIDE` for why the default is the wrong one here.
         """
-        from ...data import FrameSource
+        from ...inputs import FrameSource
 
         return FrameSource(self.config, condition="none").shared_fill(
             list(open_paths) if open_paths is not None else paths, store, index_of,

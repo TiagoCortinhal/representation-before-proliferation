@@ -68,7 +68,7 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from ...config import Config
-from ...probes import ProbeSuite
+from ...measures import ProbeSuite
 
 
 INNER_FOLDS = 5

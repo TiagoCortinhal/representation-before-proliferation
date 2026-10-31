@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..paths import RAW_FETAL_PLANES_CACHE
+from ..config.paths import RAW_FETAL_PLANES_CACHE
 
 LABEL_FILE = "fp_labels.npz"
 

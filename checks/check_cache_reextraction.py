@@ -57,10 +57,10 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths as repo_paths
+from representation_analysis.config import paths as repo_paths
 from representation_analysis.cohorts import COHORTS
 from representation_analysis.config import Config
-from representation_analysis.embedding import EmbeddingCache
+from representation_analysis.inputs import EmbeddingCache
 from representation_analysis.encoders import registry
 from representation_analysis.encoders import PAPER_ENCODERS
 

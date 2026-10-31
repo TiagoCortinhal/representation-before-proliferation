@@ -177,7 +177,7 @@ def measure(block: dict, patient: np.ndarray, pairs: list, resampler, max_pairs:
             r3b.dissimilarity(features[:, 1::2])[pair_i, pair_j])
 
     deletions = list(resampler.leave_one_group_out(patient))
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import Resampler
 
     out = {"measured": True, "n_frames": int(len(patient)),
            "n_patients": int(np.unique(patient).size), "n_pairs_used": int(pair_i.size),
@@ -253,7 +253,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.experiments.maps import radial, radial_decoding
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import Resampler
     import run_cross_frame_agreement as r3b
 
     began = time.time()

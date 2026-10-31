@@ -69,7 +69,7 @@ def main():
 
     from representation_analysis.config import Config
     from representation_analysis.experiments.frames.controls import Controls
-    from representation_analysis.data import FrameSource
+    from representation_analysis.inputs import FrameSource
     from representation_analysis.experiments.frames import head_windows
     from representation_analysis.experiments.frames.detector_masks import masking_transform
     from representation_analysis.experiments.frames.frame_cache import CachedFrames

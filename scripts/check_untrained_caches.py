@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 
 from representation_analysis.config import Config
-from representation_analysis.data import FrameSource
+from representation_analysis.inputs import FrameSource
 
 TWIN = {
     "SAM": "SAM", "DINOv2": "DINOv2", "DINOv2-B": "DINOv2-B", "RAD-DINO": "RAD-DINO",

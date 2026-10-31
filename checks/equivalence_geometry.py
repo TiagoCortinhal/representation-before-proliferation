@@ -51,7 +51,7 @@ def main() -> None:
     import h0_nested_jackknife as nesting
 
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
+    from representation_analysis.inputs import FrameSource
     from representation_analysis.experiments.concepts.geometry import CategorySpace, Geometry
 
     config = Config()

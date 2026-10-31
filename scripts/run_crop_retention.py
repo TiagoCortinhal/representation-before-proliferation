@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths
+from representation_analysis.config import paths
 from representation_analysis.cohorts.fetal_planes import FetalPlanes
 from representation_analysis.encoders import registry
 from representation_analysis.encoders.loading import load as load_encoder
@@ -35,7 +35,7 @@ from representation_analysis.encoders.registry import Transform
 from representation_analysis.experiments.agreement import stitching
 from representation_analysis.experiments.frames.detector_masks import MaskStore, masking_transform
 from representation_analysis.cohorts.fp_labels import add_labels_argument, load_fp_labels
-from representation_analysis.data import FrameSource
+from representation_analysis.inputs import FrameSource
 from representation_analysis.experiments.agreement.stitching import Stitching
 
 CONFIGS = Path(__file__).resolve().parent.parent / "configs"

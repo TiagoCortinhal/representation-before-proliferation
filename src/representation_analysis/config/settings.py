@@ -39,8 +39,14 @@ RAW_FETAL_PLANES_CACHE = "fp_emb"
 CATCH_ALL = "Other"
 """``US_Machine == "Other"`` is a bucket, not a device. Probes drop it; counts may keep it."""
 
-MANIFEST = Path(__file__).resolve().parents[2] / "data" / "MANIFEST.json"
+MANIFEST = Path(__file__).resolve().parents[3] / "data" / "MANIFEST.json"
 """The one place a path or a digest is written down.
+
+``parents[3]`` counts out of ``src/representation_analysis/config/`` to the repository root, and
+the index moved with this module: it was ``parents[2]`` while this file sat at the package root.
+Counting parents is fragile in exactly this way, and it failed silently at first -- resolving to
+``src/data/MANIFEST.json``, which does not exist, so every digest lookup raised FileNotFoundError
+rather than reading the wrong file.
 
 Every digest in this module used to be a literal here, and a literal is a statement about what
 somebody believed when they last edited the file. Two of the three cohort cache names WERE wrong
@@ -147,7 +153,7 @@ class Paths:
         worth a circular import at module scope. The two frozen tables this replaces are in
         ``superseded/config_cohort_tables/`` with the five values they had wrong.
         """
-        from .cohorts.base import datasets
+        from ..cohorts.base import datasets
 
         return self.data / datasets.get(cohort).directory
 
@@ -222,7 +228,7 @@ class Paths:
         were three: this method, ``paths.cohort_cache`` and ``external.EXTERNAL_CACHES``, which
         disagreed about UCL.
         """
-        from .cohorts.base import datasets
+        from ..cohorts.base import datasets
 
         return self.cache / datasets.get(cohort).cache
 

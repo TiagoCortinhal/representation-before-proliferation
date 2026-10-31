@@ -62,7 +62,7 @@ def main() -> None:
     args = parse()
 
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
+    from representation_analysis.inputs import FrameSource
     from representation_analysis.experiments.maps import radial, radial_decoding, within_frame
     from representation_analysis.experiments.frames.head_masks import png_size
 

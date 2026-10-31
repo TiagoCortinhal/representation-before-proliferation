@@ -144,7 +144,7 @@ def main() -> None:
     args = ap.parse_args()
 
     from representation_analysis.config import Config
-    from representation_analysis.probes import ProbeSuite
+    from representation_analysis.measures import ProbeSuite
 
     config = Config()
     config.apply_threads()

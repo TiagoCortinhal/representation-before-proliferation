@@ -200,7 +200,7 @@ def main() -> None:
         check.exit(args.out)
 
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
+    from representation_analysis.inputs import FrameSource
     from representation_analysis.experiments.frames.head_masks import HeadMasks, warp_to_native
 
     config = Config()

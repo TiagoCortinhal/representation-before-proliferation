@@ -259,8 +259,8 @@ def main() -> None:
     import matplotlib.pyplot as plt
 
     from representation_analysis.config import Config
-    from representation_analysis.probes import ProbeSuite
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import ProbeSuite
+    from representation_analysis.measures import Resampler
 
     config = Config()
     config.apply_threads()

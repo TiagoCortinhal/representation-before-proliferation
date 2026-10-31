@@ -22,9 +22,9 @@ from pathlib import Path
 
 import numpy as np
 
-from representation_analysis import paths as cohort_paths
+from representation_analysis.config import paths as cohort_paths
 from representation_analysis.cohorts import COHORTS
-from representation_analysis.embedding import EmbeddingCache, build
+from representation_analysis.inputs import EmbeddingCache, build
 from representation_analysis.encoders import registry
 from representation_analysis.experiments.frames.detector_masks import MaskStore, masking_transform
 

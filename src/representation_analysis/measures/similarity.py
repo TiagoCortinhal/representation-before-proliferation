@@ -82,7 +82,7 @@ from typing import Callable
 
 import numpy as np
 
-from .config import Config, check_pinned
+from ..config import Config, check_pinned
 from .resampling import Interval, Resampler
 
 RBF_SCALE = 0.2

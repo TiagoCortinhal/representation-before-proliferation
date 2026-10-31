@@ -52,7 +52,7 @@ from typing import Callable
 
 import numpy as np
 
-from .config import Config
+from ..config import Config
 
 Erasure = Callable[[np.ndarray], np.ndarray]
 """An erasure applied to a feature matrix, so the concept and the control share a return type."""

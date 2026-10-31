@@ -22,7 +22,7 @@ import numpy as np
 
 from representation_analysis.config import Config
 from representation_analysis.experiments.frames.controls import EXTRACTED_CONDITIONS, Controls
-from representation_analysis.data import FrameSource
+from representation_analysis.inputs import FrameSource
 from representation_analysis.encoders import registry
 
 

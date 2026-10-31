@@ -45,7 +45,7 @@ def main() -> int:
 
     from representation_analysis.config import Config
     from representation_analysis.experiments.maps import radial, radial_decoding
-    from representation_analysis.probes import ProbeSuite
+    from representation_analysis.measures import ProbeSuite
 
     config = Config()
     config.apply_threads()

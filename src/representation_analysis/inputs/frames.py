@@ -37,7 +37,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import CATCH_ALL, Config
+from ..config import CATCH_ALL, Config
 
 CONDITIONS = ("none", "no-text", "sector_flat", "a_prime")
 
@@ -157,7 +157,7 @@ class FrameSource:
         Deferred import: ``cohorts.labels`` imports :class:`CohortLabels` from this module, so
         importing it at module scope here would close a cycle.
         """
-        from .cohorts.labels import source_for
+        from ..cohorts.labels import source_for
 
         min_cell = self.config.probes.min_cell if min_cell is None else min_cell
         return source_for(name, self.config).load(
@@ -197,7 +197,7 @@ class FrameSource:
         ``FetalPlanes.cache_order`` produced, and a listing sorted any other way would pair each
         vector with a different frame while staying the right length.
         """
-        from .cohorts.fetal_planes import FetalPlanes
+        from ..cohorts.fetal_planes import FetalPlanes
 
         frames = FetalPlanes(str(root)).cache_order()
         return [str(path) for path in np.asarray(frames.paths)[keep]]
@@ -228,7 +228,7 @@ class FrameSource:
         clone does not have, because the check never opened an image. Verified and runnable are
         different claims, and only the second one survives being handed to somebody else.
         """
-        from .experiments.frames.detector_masks import MaskStore
+        from ..experiments.frames.detector_masks import MaskStore
 
         return MaskStore(masks_root, cohort_name)
 
@@ -260,7 +260,7 @@ class FrameSource:
         """
         from PIL import Image
 
-        from .experiments.frames.detector_masks import masking_transform
+        from ..experiments.frames.detector_masks import masking_transform
 
         key = str(key if key is not None else path)
         picture = Image.open(path).convert("RGB")

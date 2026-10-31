@@ -74,16 +74,16 @@ being pre-existing.
 """
 
 WATCHED = {
-    "ProbeSuite": "representation_analysis.probes",
-    "FrameSource": "representation_analysis.data",
-    "CohortLabels": "representation_analysis.data",
-    "ReleaseSpace": "representation_analysis.space",
-    "Resampler": "representation_analysis.resampling",
-    "Similarity": "representation_analysis.similarity",
+    "ProbeSuite": "representation_analysis.measures",
+    "FrameSource": "representation_analysis.inputs",
+    "CohortLabels": "representation_analysis.inputs",
+    "ReleaseSpace": "representation_analysis.measures",
+    "Resampler": "representation_analysis.measures",
+    "Similarity": "representation_analysis.measures",
     "Controls": "representation_analysis.experiments.frames.controls",
     "EncoderZoo": "representation_analysis.encoders",
     "Stitching": "representation_analysis.experiments.agreement.stitching",
-    "EmbeddingCache": "representation_analysis.embedding",
+    "EmbeddingCache": "representation_analysis.inputs",
 }
 """The classes a script is expected to drive, and where each one lives.
 

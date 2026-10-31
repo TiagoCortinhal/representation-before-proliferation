@@ -38,10 +38,10 @@ from pathlib import Path
 import numpy as np
 
 from representation_analysis.config import Config
-from representation_analysis.data import FrameSource
+from representation_analysis.inputs import FrameSource
 from representation_analysis.experiments.maps.spatial import DenseMap, PAD_KIND
-from representation_analysis.probes import ProbeSuite
-from representation_analysis.resampling import Resampler
+from representation_analysis.measures import ProbeSuite
+from representation_analysis.measures import Resampler
 
 
 def main() -> None:

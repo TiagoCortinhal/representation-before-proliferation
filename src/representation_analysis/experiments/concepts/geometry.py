@@ -69,9 +69,9 @@ from pathlib import Path
 import numpy as np
 
 from ...config import CATCH_ALL, Config
-from ...data import CohortLabels
-from ...resampling import Interval, Resampler
-from ...space import ReleaseSpace
+from ...inputs import CohortLabels
+from ...measures import Interval, Resampler
+from ...measures import ReleaseSpace
 
 
 NO_CATEGORY = -1

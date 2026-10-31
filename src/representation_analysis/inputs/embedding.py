@@ -15,8 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .cohorts import Cohort, Frames
-from .encoders import loading, registry
+from ..cohorts import Cohort, Frames
+from ..encoders import loading, registry
 
 DEFAULT_BATCH = 32
 BATCHES = {"SAM": 4, "MedSAM": 4, "RAD-DINO": 8}

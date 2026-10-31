@@ -46,9 +46,9 @@ def main() -> None:
     import midl_core as core
 
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
-    from representation_analysis.similarity import Similarity
-    from representation_analysis.space import ReleaseSpace
+    from representation_analysis.inputs import FrameSource
+    from representation_analysis.measures import Similarity
+    from representation_analysis.measures import ReleaseSpace
 
     config = Config()
     data = Path(args.data) if args.data else config.paths.data

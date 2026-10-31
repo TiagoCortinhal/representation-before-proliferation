@@ -97,7 +97,7 @@ def main() -> int:
                float(suite.r2(features, target, patient)))
 
     # ---- the two within-cell nulls --------------------------------------------------------------
-    from representation_analysis.similarity import Similarity
+    from representation_analysis.measures import Similarity
 
     rng = np.random.default_rng(7)
     left = rng.normal(size=(200, 24))

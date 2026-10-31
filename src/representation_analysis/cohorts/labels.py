@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 
 from ..config import CATCH_ALL, Config
-from ..data import CohortLabels
+from ..inputs import CohortLabels
 from ..registry import Registry
 
 label_sources: Registry = Registry("label source", key="cohort")
@@ -95,7 +95,7 @@ class FetalPlanesLabels(LabelSource):
         The RAW cache's label file, borrowed by the masked caches: the text-filled caches carry
         the same frames in the same order and no label file of their own.
         """
-        from .. import paths as _paths
+        from ..config import paths as _paths
 
         return self.config.paths.cache / _paths.RAW_FETAL_PLANES_CACHE / "fp_labels.npz"
 

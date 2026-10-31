@@ -216,7 +216,7 @@ def probe_once(features, labels, patient, suite, resampler, reduction, component
         replicates.append(float(suite.probes.corrected(
             suite.balanced_accuracy(labels[retained], predicted[retained]), TARGET_CLASSES)))
 
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import Resampler
 
     out = Resampler.jackknife(point, replicates).as_dict()
     out["measured"] = True
@@ -239,11 +239,11 @@ def main() -> None:
     from representation_analysis.experiments.frames import frame_cache
     from representation_analysis.cohorts.brain_subplanes import SUBPLANES
     from representation_analysis.config import Config
-    from representation_analysis.data import FrameSource
+    from representation_analysis.inputs import FrameSource
     from representation_analysis.experiments.frames import block_m, head_windows, spectrum
     from representation_analysis.experiments.frames.head_masks import HeadMasks
-    from representation_analysis.probes import ProbeSuite
-    from representation_analysis.resampling import Resampler
+    from representation_analysis.measures import ProbeSuite
+    from representation_analysis.measures import Resampler
 
     conditions = [name.strip() for name in args.conditions.split(",") if name.strip()]
     unknown = [name for name in conditions if name not in CONDITIONS]

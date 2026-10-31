@@ -39,8 +39,8 @@ from pathlib import Path
 import numpy as np
 
 from ...config import Config
-from ...resampling import Resampler
-from ...similarity import Similarity
+from ...measures import Resampler
+from ...measures import Similarity
 
 #: Architecture by specification: ``family/width/patch/resolution`` plus the attention pattern
 #: where it is not the default. Written out rather than parsed from the identifier, because the
@@ -323,7 +323,7 @@ class MatchedFloor:
         Deleting an encoder removes its whole contribution, which is the resampling unit the
         dependence actually lives at. Quote the wider of this and the patient interval.
         """
-        from ...resampling import Resampler
+        from ...measures import Resampler
 
         rows = cls._values(pairs, kind, same)
         if len(rows) < 2:
@@ -350,7 +350,7 @@ class MatchedFloor:
         -architecture results are a mean over pairs with the count of distinct floors beside it,
         for the same reason.
         """
-        from ...resampling import Resampler
+        from ...measures import Resampler
 
         out: dict = {}
         for kind in cls.MEASURES:

@@ -19,7 +19,7 @@ CACHE_VARIABLE = "ACQAUDIT_CACHE"
 
 def _registry() -> dict:
     # Imported here to avoid the cycle paths, cohorts, brain_subplanes, fp_labels, paths.
-    from .cohorts import COHORTS
+    from ..cohorts import COHORTS
 
     return COHORTS
 
