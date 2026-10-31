@@ -9,18 +9,18 @@
    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    include_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    include_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C\n    not found = FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL\n",
    "threadpools": [
     {
-     "internal_api": "openmp",
-     "num_threads": 1,
-     "prefix": "libgomp",
-     "user_api": "openmp",
-     "version": null
-    },
-    {
      "internal_api": "openblas",
      "num_threads": 1,
      "prefix": "libopenblas",
      "user_api": "blas",
      "version": "0.3.25"
+    },
+    {
+     "internal_api": "openmp",
+     "num_threads": 1,
+     "prefix": "libgomp",
+     "user_api": "openmp",
+     "version": null
     }
    ]
   },

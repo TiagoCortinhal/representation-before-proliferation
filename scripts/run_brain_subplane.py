@@ -31,7 +31,7 @@ from representation_analysis import paths
 from representation_analysis.cohorts import SUBPLANES, BrainSubplanes
 from representation_analysis.encoders import registry
 from representation_analysis.experiments.agreement import stitching
-from representation_analysis.fp_labels import add_labels_argument
+from representation_analysis.cohorts.fp_labels import add_labels_argument
 from representation_analysis.probes import ProbeSuite
 
 NEIGHBOUR_WIDTH = 150

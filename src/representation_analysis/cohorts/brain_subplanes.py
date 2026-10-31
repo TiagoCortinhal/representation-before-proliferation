@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..fp_labels import load_fp_labels
+from .fp_labels import load_fp_labels
 from .fetal_planes import FetalPlanes
 
 SUBPLANES = ("trans-thalamic", "trans-cerebellum", "trans-ventricular")

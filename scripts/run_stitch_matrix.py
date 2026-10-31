@@ -26,7 +26,7 @@ from representation_analysis import paths
 from representation_analysis.cohorts import CATCH_ALL
 from representation_analysis.encoders import registry
 from representation_analysis.experiments.agreement import stitching
-from representation_analysis.fp_labels import add_labels_argument, load_fp_labels
+from representation_analysis.cohorts.fp_labels import add_labels_argument, load_fp_labels
 from representation_analysis.data import FrameSource
 from representation_analysis.experiments.agreement.stitching import Stitching
 

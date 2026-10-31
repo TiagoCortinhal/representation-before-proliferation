@@ -215,7 +215,7 @@ class ExternalShift:
         whatever labels it is handed, so handing it codes would transfer a probe trained on one
         numbering to a cohort numbered another way and relabel every image silently.
         """
-        from ...fp_labels import load_fp_labels
+        from ...cohorts.fp_labels import load_fp_labels
 
         wanted = SHARED_PLANES[target]
         codes = [code for code, name in FP_PLANE_TO_SHARED.items() if name in wanted]
