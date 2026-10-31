@@ -245,7 +245,7 @@ def main() -> None:
         if not present_bin:
             empty |= (field >= edges[index]) & (field < edges[index + 1])
     if args.annotations and args.controls and args.rows:
-        from representation_analysis.controls import Controls
+        from representation_analysis.experiments.frames.controls import Controls
         from representation_analysis.experiments.frames.head_masks import HeadMasks, warp_to_native
         names = np.array([Path(p).stem for p in cohort_paths])
         heads = HeadMasks(config, args.annotations)

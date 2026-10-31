@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from representation_analysis.config import Config
-from representation_analysis.controls import EXTRACTED_CONDITIONS, Controls
+from representation_analysis.experiments.frames.controls import EXTRACTED_CONDITIONS, Controls
 from representation_analysis.data import FrameSource
 from representation_analysis.encoders import registry
 
@@ -123,7 +123,7 @@ def main() -> None:
 
     frames_cache = None
     if args.frame_cache:
-        from representation_analysis.frame_cache import CachedFrames
+        from representation_analysis.experiments.frames.frame_cache import CachedFrames
 
         frames_cache = CachedFrames(args.frame_cache, paths)
         print("frame cache: %d masked frames from %s" % (len(frames_cache), args.frame_cache),

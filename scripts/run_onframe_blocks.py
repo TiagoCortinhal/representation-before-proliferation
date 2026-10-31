@@ -235,7 +235,7 @@ def main() -> None:
 
     cones = texts = None
     if args.paint == "smooth":
-        from representation_analysis.controls import Controls
+        from representation_analysis.experiments.frames.controls import Controls
         cones, texts = Controls(config, args.controls).grids()
 
     store = load_oof(Path(args.oof))

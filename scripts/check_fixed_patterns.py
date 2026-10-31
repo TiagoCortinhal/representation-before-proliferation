@@ -57,7 +57,7 @@ from representation_analysis.config import Config
 from representation_analysis.data import FrameSource
 from representation_analysis.experiments.frames.detector_masks import masking_transform
 from representation_analysis.experiments.frames import block_m
-from representation_analysis.controls import Controls
+from representation_analysis.experiments.frames.controls import Controls
 from representation_analysis.experiments.frames.head_masks import warp_to_native
 
 # The same band rule the E6 diagnosis used. Imported rather than copied: a second definition of

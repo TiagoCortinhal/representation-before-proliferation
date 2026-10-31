@@ -27,7 +27,7 @@ from representation_analysis.encoders import registry
 from representation_analysis.experiments.agreement import rsa
 from representation_analysis.experiments.agreement.stitching import prepare
 from representation_analysis.cohorts.fp_labels import add_labels_argument, load_fp_labels
-from representation_analysis.pixels import pixel_matrices
+from representation_analysis.experiments.frames.pixels import pixel_matrices
 from representation_analysis.data import FrameSource
 
 

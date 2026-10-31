@@ -80,7 +80,7 @@ WATCHED = {
     "ReleaseSpace": "representation_analysis.space",
     "Resampler": "representation_analysis.resampling",
     "Similarity": "representation_analysis.similarity",
-    "Controls": "representation_analysis.controls",
+    "Controls": "representation_analysis.experiments.frames.controls",
     "EncoderZoo": "representation_analysis.encoders",
     "Stitching": "representation_analysis.experiments.agreement.stitching",
     "EmbeddingCache": "representation_analysis.embedding",

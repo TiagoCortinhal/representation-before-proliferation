@@ -18,6 +18,14 @@ Importing this package is deliberately cheap: no model is constructed, no cache 
 nothing touches ``torch``. The heavy work lives behind the classes, so a script that only wants
 ``Config`` does not pay for a CUDA context.
 
+**What is at the package root, and what is not.** The root holds the classes above plus
+``registry`` and ``paths``, and nothing else: a module here must be used by more than one area,
+otherwise it belongs with the area that uses it. Five modules failed that test and were moved --
+``fp_labels`` to ``cohorts/`` (it reads one cohort's label file), ``controls``, ``pixels`` and
+``frame_cache`` to ``experiments/frames/`` (their subject is the image), and ``training`` to
+``experiments/transfer/`` (its only caller is the fine-tuning arm). A root that collects whatever
+had no obvious home is how a 951-line geometry control came to sit beside ``Config``.
+
 **The invariant that keeps results comparable.** ``keep`` is in the embedding cache's coordinates
 and is the only array that is; everything a :class:`~representation_analysis.data.Cohort` hands
 back is already restricted. A space loaded with the same ``keep`` and labels from the same load

@@ -33,7 +33,7 @@ def main() -> None:
 
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource
-    from representation_analysis import frame_cache
+    from representation_analysis.experiments.frames import frame_cache
 
     config = Config()
     repository = config.require_clean_source()

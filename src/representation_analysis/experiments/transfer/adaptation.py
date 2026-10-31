@@ -44,7 +44,7 @@ from pathlib import Path
 import numpy as np
 
 from ...config import CATCH_ALL, Config
-from ...training import BATCH, WORKERS, Augmentation, FrameDataset
+from .training import BATCH, WORKERS, Augmentation, FrameDataset
 
 
 REFERENCE_ARM = "frozen"

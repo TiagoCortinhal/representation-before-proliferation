@@ -134,7 +134,7 @@ def check_classes_work() -> dict:
     built = {}
     try:
         from representation_analysis import Config, FrameSource, ProbeSuite, ReleaseSpace, Resampler
-        from representation_analysis.controls import Controls
+        from representation_analysis.experiments.frames.controls import Controls
         from representation_analysis.embedding import EmbeddingCache
         from representation_analysis.encoders import EncoderZoo
         from representation_analysis.experiments.agreement.stitching import Stitching

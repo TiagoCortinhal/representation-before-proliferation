@@ -64,7 +64,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import Config
+from ...config import Config
 
 MASK_GRID = 256
 """Side of the common grid the cached cone and text masks were resampled onto.
@@ -634,7 +634,7 @@ class Controls:
         Wrapped rather than left to the caller only because of the stride: see
         :data:`EXTRACTION_FILL_STRIDE` for why the default is the wrong one here.
         """
-        from .data import FrameSource
+        from ...data import FrameSource
 
         return FrameSource(self.config, condition="none").shared_fill(
             list(open_paths) if open_paths is not None else paths, store, index_of,
@@ -695,12 +695,12 @@ class Controls:
         shell; keeping those here would make this module unimportable without torch and would put
         a result path inside a library, and the result tree has one owner per module.
         """
-        from .encoders import loading, registry
+        from ...encoders import loading, registry
 
         if condition not in EXTRACTED_CONDITIONS:
             raise KeyError("condition %r is not one of %s"
                            % (condition, list(EXTRACTED_CONDITIONS)))
-        from .experiments.frames.detector_masks import masking_transform
+        from .detector_masks import masking_transform
 
         masked = masking_transform(store, index_of, "no-text")
         open_paths = list(local_paths) if local_paths is not None else list(paths)
@@ -726,7 +726,7 @@ class Controls:
             # Checked before the run rather than after because an hour of K80 time on the wrong
             # network is wasted either way, and a build that cannot be fingerprinted should say so
             # before it writes.
-            from .encoders import EncoderZoo
+            from ...encoders import EncoderZoo
 
             name, seed = request
             zoo = EncoderZoo(self.config)
@@ -900,7 +900,7 @@ class Controls:
         request = self.counterpart_request(space)
         if request is None:
             return registry.get(space)
-        from .encoders import EncoderZoo
+        from ...encoders import EncoderZoo
 
         name, seed = request
         return EncoderZoo(self.config).random_spec(name, seed=seed)

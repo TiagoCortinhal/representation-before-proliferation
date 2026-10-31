@@ -236,7 +236,7 @@ def main() -> None:
     args = parse()
     started = time.time()
 
-    from representation_analysis import frame_cache
+    from representation_analysis.experiments.frames import frame_cache
     from representation_analysis.cohorts.brain_subplanes import SUBPLANES
     from representation_analysis.config import Config
     from representation_analysis.data import FrameSource

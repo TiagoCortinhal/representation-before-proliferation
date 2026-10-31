@@ -107,7 +107,7 @@ def inner_fold_scorer(
 
     ``holdout`` excludes the pooled-evaluation patients from recipe selection.
     """
-    from representation_analysis import training
+    from representation_analysis.experiments.transfer import training
     from representation_analysis.encoders import registry
 
     spec = registry.get(encoder_name)
@@ -188,7 +188,7 @@ def training_arm(
     prepare=None,
 ) -> tuple[np.ndarray, str]:
     """Fine-tune on the training machines, excluding ``holdout`` patients."""
-    from representation_analysis import training
+    from representation_analysis.experiments.transfer import training
     from representation_analysis.encoders import registry
 
     spec = registry.get(encoder_name)

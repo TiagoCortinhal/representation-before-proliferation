@@ -89,7 +89,7 @@ def main() -> int:
     a = ap.parse_args()
 
     from representation_analysis.config import Config
-    from representation_analysis.controls import Controls
+    from representation_analysis.experiments.frames.controls import Controls
     from representation_analysis.encoders import registry
     from representation_analysis.encoders import RANDOM_SUFFIX, EncoderZoo
 
