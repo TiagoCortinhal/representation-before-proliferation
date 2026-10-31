@@ -183,8 +183,60 @@ class Cohort(ABC):
     ``no-text`` for everything could not find HC18's record and refused a correct cache.
     """
 
+    conditions: tuple = ("none", "no-text", "sector_flat", "a_prime")
+    """The mask conditions this cohort may be read under.
+
+    Per cohort, because a condition is only available if its mask is. Two sources are acceptable:
+    a segmentation the DATASET itself ships, and the OCR text detection used to remove burnt-in
+    annotation. ``sector_flat`` and ``a_prime`` are built from a detected cone, which is derived
+    rather than released, so a cohort with no shipped cone cannot offer them and says so here
+    instead of resolving a mask that was inferred.
+
+    :meth:`require_condition` is how a caller checks. Declaring the set is not the same as
+    enforcing it at every call site, and the honest reading of a pass here is "this cohort claims
+    to support that condition", not "a mask exists for every frame".
+    """
+
+    segmentation_suffix: str = ""
+    """How a frame's dataset-provided segmentation mask is named, relative to the frame.
+
+    Empty when the dataset ships none. A cohort that sets it is promising that the mask is the
+    dataset's own, not one this project inferred: the distinction decides whether a result is
+    measured against an expert annotation or against our own detector.
+    """
+
     plane_map: dict[str, str] = {}
     """Cohort plane names to the shared vocabulary. Unmapped names become ``other``."""
+
+    @classmethod
+    def require_condition(cls, condition: str) -> str:
+        """Return ``condition`` if this cohort can be read under it, else refuse by name."""
+        if condition not in cls.conditions:
+            raise KeyError(
+                "cohort %s cannot be read under condition %r; it offers %s. A condition this "
+                "cohort does not list has no released mask behind it, so reading under it would "
+                "mean inferring one." % (cls.name, condition, list(cls.conditions)))
+        return condition
+
+    @classmethod
+    def segmentation_name(cls, image_name: str) -> str:
+        """The dataset's segmentation filename for one frame.
+
+        Raises for a cohort that ships none, rather than returning a plausible name that resolves
+        to nothing: a caller that silently found no mask would report an unmasked number under a
+        masked label.
+        """
+        if not cls.segmentation_suffix:
+            raise KeyError(
+                "cohort %s ships no segmentation mask, so there is no name to resolve. Only a "
+                "mask released WITH the dataset counts here; one derived by this project is a "
+                "different claim and is not interchangeable with it." % cls.name)
+        stem = str(image_name)
+        for extension in (".png", ".jpeg", ".jpg"):
+            if stem.lower().endswith(extension):
+                stem = stem[: -len(extension)]
+                break
+        return "%s%s" % (stem, cls.segmentation_suffix)
 
     def __init__(self, root: Path | str) -> None:
         self.root = Path(root)

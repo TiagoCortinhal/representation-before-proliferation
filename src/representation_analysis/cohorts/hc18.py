@@ -16,11 +16,17 @@ resampled to an identical 0.28 mm spacing, which makes pixels and millimetres di
 constant and the dissociation untestable.
 
 **One annotation set, four readouts.** The annotation is an ellipse, so BPD, OFD, circumference and
-head area come from the same landmarks. Three are linear in the millimetres-per-pixel and the
-fourth is quadratic, which is what turns a single comparison into a dose-response: the severity of
-the collapse should track the exponent. Deriving them is an analysis's job; this class hands back
-the landmark columns and the spacing and computes none of them, so a readout cannot acquire two
-definitions.
+head area come from the same landmarks. This class hands back the landmark columns and the spacing
+and computes none of them, so a readout cannot acquire two definitions; the four are already
+derived in ``hc18_ellipses.npz`` beside the embedding cache.
+
+**Two mask sources, and only two.** The segmentation is the dataset's own: 999
+``<id>_HC_Annotation.png`` expert head-circumference masks, released with the challenge and
+resolved by :meth:`segmentation_paths`. The other accepted mask is the OCR text detection that
+removes burnt-in annotation, which on this cohort is close to a no-op at 0.0% contamination. The
+``rev8_masks/HC18`` store also holds a ``cone`` array and it is deliberately unused: a detected
+cone is this project's inference, not a released annotation, which is why :attr:`conditions`
+offers only ``none`` and ``no-text``.
 
 **Row order is SORTED BY FILENAME, and that is a measured fact rather than a convention.** The
 extracted cache ``hc18_emb`` holds 999 rows in ``sorted(image_name)`` order -- verified against the
@@ -67,15 +73,6 @@ cross-cohort comparison on one footing: every cohort in this audit is GE Voluson
 between them is the centre and the population rather than the equipment.
 """
 
-SCALE_EXPONENT = {"BPD": 1, "OFD": 1, "HC": 1, "AREA": 2}
-"""How each readout scales with the millimetres-per-pixel.
-
-Declared here beside the cohort that makes the test possible, because the exponent is a property of
-the measurement and not of any one experiment. Three lengths are linear and the area is quadratic;
-an encoder reading apparent size should degrade about twice as fast on the area, and a single
-readout cannot tell a scale shortcut from a hard target.
-"""
-
 LANDMARKS = ("ofd_1_x", "ofd_1_y", "ofd_2_x", "ofd_2_y",
              "bpd_1_x", "bpd_1_y", "bpd_2_x", "bpd_2_y")
 """The ellipse's two axis endpoint pairs, passed through untouched."""
@@ -118,12 +115,69 @@ class HC18(Cohort):
     condition = "none"
     """No burnt-in annotation to fill, so there is one cache and no _notext twin."""
 
+    conditions = ("none", "no-text")
+    """The two this cohort can be read under, and no more.
+
+    ``sector_flat`` and ``a_prime`` are built from a DETECTED cone. HC18 ships no cone, so offering
+    them would mean reading under a mask this project inferred rather than one the dataset
+    released, and a number measured that way is not the same claim. The ``rev8_masks/HC18`` store
+    does contain a ``cone`` array, which is exactly the thing not to use: it is our detector's
+    output, not an annotation.
+
+    ``no-text`` is accepted because the OCR text detection is the one derived mask that is in
+    scope: removing burnt-in annotation is a correction to the image, not a hypothesis about
+    anatomy. On HC18 it is close to a no-op -- the cohort is the clean null at 0.0% contamination --
+    which makes it the negative control rather than a demonstration.
+    """
+
+    segmentation_suffix = "_Annotation.png"
+    """HC18's expert head-circumference masks, as the challenge released them.
+
+    **Only in the ORIGINAL challenge layout.** The multicentre landmark release that carries this
+    cohort ships ``annotations/HC18/Head.csv`` and nothing else: its own README states the
+    landmarks there were derived by least-squares ellipse fitting to these masks (van den Heuvel
+    et al., 2018), so the release is downstream of the segmentation rather than a copy of it.
+    Reading the CSV and calling the result a segmentation would be reading a fit of the thing and
+    labelling it the thing.
+
+    The masks live beside the images in the challenge download, ``<id>_HC.png`` next to
+    ``<id>_HC_Annotation.png``, 999 of each. :meth:`segmentation_paths` resolves them against a
+    root the caller supplies, because this release provides no location for them and inventing a
+    path convention would be a guess that fails silently on another machine.
+    """
+
     plane_map = {ANATOMY.lower(): "brain"}
 
     def __init__(self, root: Path | str) -> None:
         super().__init__(root)
         self.annotations = self.root / "annotations" / "HC18"
         self.images = self.root / "images" / "HC18"
+
+    def segmentation_paths(self, segmentation_root: Path | str,
+                           frames: Frames | None = None) -> list:
+        """Where each frame's released segmentation mask is, under ``segmentation_root``.
+
+        In the cohort's row order, so the returned list lines up with the embedding cache and with
+        the ``rev8_masks`` index without a second join. ``frames`` is accepted so a caller that has
+        already loaded them does not pay for the CSV twice.
+
+        Missing files are NOT skipped. A short list silently paired with a full row set is the
+        alignment failure this cohort's docstring is mostly about, so the count is checked and the
+        absent names are named.
+        """
+        root = Path(segmentation_root)
+        frames = frames if frames is not None else self.load()
+        names = [self.segmentation_name(Path(path).name) for path in frames.paths]
+        paths = [root / name for name in names]
+
+        missing = [path.name for path in paths if not path.exists()]
+        if missing:
+            raise FileNotFoundError(
+                "%d of %d HC18 segmentation masks are absent under %s (e.g. %s). These ship only "
+                "in the original challenge download, beside the images in training_set/; the "
+                "multicentre release carries the fitted landmarks instead."
+                % (len(missing), len(paths), root, ", ".join(missing[:3])))
+        return paths
 
     def _table(self) -> pd.DataFrame:
         """The annotation table, sorted by image name to match the cache's row order."""

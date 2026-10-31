@@ -854,6 +854,40 @@ class Stitching:
         rng = np.random.default_rng(self.probes.seed)
         return self.mutual_overlap(left, right[rng.permutation(len(right))])
 
+    @staticmethod
+    def within_cell_overlap(left: np.ndarray, right: np.ndarray, order: np.ndarray) -> float:
+        """Mutual k-NN against a correspondence shuffled only inside scanner-plane cells.
+
+        The null that costs something. The global floor above asks whether two encoders agree more
+        than two unrelated images would, which is a low bar: a brain frame and a femur frame share
+        almost nothing whatever the encoder. Restricting the swap to one cell asks whether they
+        agree more than two arbitrary frames of the SAME plane on the SAME machine, which already
+        share a layout, a depth setting and a field of view.
+
+        ``order`` comes from :meth:`Similarity.within_cell_permutation` and is passed in rather
+        than built here, because the same permutation must be used for this and for
+        :meth:`within_cell_cka` on the same rows; drawing one per measure would compare two
+        measures against two different nulls.
+
+        A cell of size one cannot be permuted and keeps its own row, so a subset full of singleton
+        cells is partly no null at all -- ``Similarity.unpermutable_share`` is what makes that
+        visible rather than silent.
+        """
+        return Stitching.mutual_overlap(left, right[order])
+
+    @staticmethod
+    def within_cell_cka(left: np.ndarray, right: np.ndarray, order: np.ndarray) -> float:
+        """Linear CKA against a correspondence shuffled only inside scanner-plane cells.
+
+        The CKA counterpart of :meth:`within_cell_overlap`, and note that the permutation is
+        applied to the LEFT side here and to the right side there. That asymmetry is carried over
+        from the retired module deliberately: CKA is symmetric in its two arguments so the choice
+        does not change the value, while the mutual-k-NN overlap is computed from one side's
+        neighbour list against the other's and is not. Flipping either to match the other would be
+        tidier and would move the overlap.
+        """
+        return Stitching.linear_cka(left[order], right)
+
     def permuted_cka(self, left: np.ndarray, right: np.ndarray) -> float:
         """CKA's floor: the same two spaces with their row correspondence destroyed."""
         rng = np.random.default_rng(self.probes.seed)

@@ -485,6 +485,17 @@ class Probes:
     folds: int = 5
     logistic_c: float = 0.1
     max_iter: int = 2000
+
+    ridge_alpha: float = 10.0
+    """Penalty for the REGRESSION probe, which the biometry readouts need.
+
+    A separate constant from ``logistic_c`` and not a tidier spelling of it: the classifier scores
+    plane and scanner and the regressor scores a continuous biometric, so the two estimators differ
+    by necessity. What they must NOT differ in is the protocol -- whole patients held out, the
+    scaler fitted inside the fold, one configuration for every cohort -- which is what makes HC18's
+    millimetre readouts comparable with UCL's at all. The value is the retired
+    ``probing.GroupedRidge.penalty``.
+    """
     mlp_hidden: int = 256
     mlp_alpha: float = 1e-4
     mlp_validation: float = 0.2

@@ -223,6 +223,72 @@ class ProbeSuite:
             return self.fit_mlp(features, labels, rescale)
         raise ValueError("estimator must be 'linear' or 'mlp', not %r" % estimator)
 
+    # ---- the regression counterpart, for the biometry readouts ----------------------------------
+
+    def fit_ridge(self, features: np.ndarray, target: np.ndarray) -> Fitted:
+        """Ridge at the configured penalty, with the scaler fitted inside the fold.
+
+        Here beside the classifier rather than in a module of its own, which is the point the
+        retired ``GroupedRidge`` made in its own docstring: plane and scanner are classes and every
+        biometric is a continuous quantity, so the estimators must differ, and the PROTOCOL must
+        not. Whole patients held out, one scaler per fit, one configuration for every cohort. Two
+        classes in two files is how UCL's millimetre readouts and HC18's would stop being
+        comparable.
+        """
+        from sklearn.linear_model import Ridge
+        from sklearn.preprocessing import StandardScaler
+
+        scaler = StandardScaler().fit(features)
+        model = Ridge(alpha=self.probes.ridge_alpha).fit(scaler.transform(features), target)
+        return Fitted(scaler, model)
+
+    def out_of_fold_ridge(self, features: np.ndarray, target: np.ndarray,
+                          patient: np.ndarray) -> np.ndarray:
+        """One prediction per row from a ridge that never saw that row's patient.
+
+        **Returns NaN throughout rather than falling back to a row-wise split**, and that is the
+        behaviour worth preserving exactly. A row-wise split puts the same pregnancy on both sides
+        and the model scores memorisation, which reads as a strong result and not as a broken one.
+        An all-NaN column is visibly absent; a memorised R-squared of 0.95 is not.
+
+        The guard is the retired one, unchanged: fewer than two patient blocks, or fewer rows than
+        blocks, and nothing is fitted. The fold partition itself is :meth:`folds`, which
+        ``checks/equivalence_generation_a.py`` already proves identical to the retired stride for
+        every patient count.
+        """
+        target = np.asarray(target, dtype=float)
+        unique = np.unique(patient)
+        splits = min(self.probes.folds, len(unique))
+        if splits < 2 or len(target) < splits:
+            return np.full_like(target, np.nan)
+
+        prediction = np.zeros_like(target)
+        for mask in self.folds(patient):
+            fitted = self.fit_ridge(features[~mask], target[~mask])
+            prediction[mask] = fitted.predict(features[mask])
+        return prediction
+
+    def r2(self, features: np.ndarray, target: np.ndarray, patient: np.ndarray) -> float:
+        """Out-of-fold R-squared with whole patients held out.
+
+        Against the target's own mean, not against a per-fold mean: the quantity reported is how
+        much of the cohort's variation the encoder explains, and a per-fold baseline would make the
+        number depend on the fold sizes. NaN if any prediction is missing, so a partially fitted
+        column cannot be averaged into a table.
+        """
+        target = np.asarray(target, dtype=float)
+        prediction = self.out_of_fold_ridge(features, target, patient)
+        if not np.isfinite(prediction).all():
+            return float("nan")
+        residual = float(((target - prediction) ** 2).sum())
+        total = float(((target - target.mean()) ** 2).sum())
+        return 1.0 - residual / total if total else float("nan")
+
+    @property
+    def ridge_label(self) -> str:
+        """The regression probe's configuration, as it appears in a result file."""
+        return "ridge(alpha=%s, grouped %d-fold)" % (self.probes.ridge_alpha, self.probes.folds)
+
     def out_of_fold(self, features: np.ndarray, labels: np.ndarray, patient: np.ndarray,
                     estimator: str = "linear", class_weight=None,
                     rescale: bool = True) -> np.ndarray:

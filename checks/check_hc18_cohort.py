@@ -12,6 +12,8 @@ every downstream number is wrong by a permutation while looking entirely reasona
 Claims:
 
     999 frames and 806 subjects, matching the dataset README
+    the two accepted mask conditions, and the refusal of the cone-derived ones
+    the segmentation filename convention, and that a cohort shipping none refuses to invent one
     row order is exactly sorted(image_name)
     row order equals the cache's own recorded frame list, name for name
     the frame count equals the cache's row count, per encoder file
@@ -47,6 +49,24 @@ SUBJECTS = 806
 """The released counts, from the dataset README: 999 images from 806 subjects."""
 
 
+def _refuses_segmentation(datasets) -> bool:
+    """Every cohort with no declared suffix must raise rather than return a plausible name.
+
+    The failure this guards against is a caller resolving a mask path that does not exist, finding
+    nothing, and reporting an unmasked number under a masked label.
+    """
+    for name in datasets.names():
+        cohort = datasets.get(name)
+        if cohort.segmentation_suffix:
+            continue
+        try:
+            cohort.segmentation_name("x.png")
+            return False
+        except KeyError:
+            continue
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=None)
@@ -54,7 +74,7 @@ def main() -> int:
 
     from representation_analysis import Config
     from representation_analysis.cohorts.base import datasets
-    from representation_analysis.cohorts.hc18 import SCALE_EXPONENT, HC18
+    from representation_analysis.cohorts.hc18 import HC18
 
     config = Config()
     rows: list = []
@@ -64,8 +84,25 @@ def main() -> int:
 
     record("HC18 is registered", "HC18" in datasets, "%d datasets" % len(datasets))
     record("the registry entry is the HC18 class", datasets.get("HC18") is HC18, "")
-    record("four scale exponents, three linear and one quadratic",
-           sorted(SCALE_EXPONENT.values()) == [1, 1, 1, 2], str(SCALE_EXPONENT))
+    # ---- the two accepted mask sources, and the refusal of the third ---------------------------
+    record("accepts exactly none and no-text", tuple(HC18.conditions) == ("none", "no-text"),
+           str(HC18.conditions))
+    for accepted in ("none", "no-text"):
+        record("accepts %r" % accepted, HC18.require_condition(accepted) == accepted, "")
+    for derived in ("sector_flat", "a_prime"):
+        try:
+            HC18.require_condition(derived)
+            record("refuses the cone-derived %r" % derived, False, "it was accepted")
+        except KeyError:
+            record("refuses the cone-derived %r" % derived, True,
+                   "no released cone, so the mask would be our detector's inference")
+    record("the dataset's segmentation suffix is declared",
+           HC18.segmentation_suffix == "_Annotation.png", HC18.segmentation_suffix)
+    record("segmentation name drops the image extension",
+           HC18.segmentation_name("014_2HC.png") == "014_2HC_Annotation.png",
+           HC18.segmentation_name("014_2HC.png"))
+    record("a cohort shipping no segmentation refuses to invent a name",
+           _refuses_segmentation(datasets), "UCL and the other landmark cohorts")
 
     root = config.paths.cohort_root("HC18")
     if not (root / "annotations" / "HC18").is_dir():
@@ -123,6 +160,16 @@ def main() -> int:
         else:
             record("every encoder file has one row per frame", None,
                    "SKIPPED: no E_*.npy under %s" % cache)
+
+        # The dataset's own masks ship only in the original challenge layout, which this release
+        # does not carry; resolving them needs a root the caller supplies.
+        guess = Path(root) / "images" / "HC18" / "Head"
+        try:
+            HC18(root).segmentation_paths(guess, frames)
+            record("segmentation masks resolve beside the released images", True, str(guess))
+        except FileNotFoundError as error:
+            record("segmentation masks are absent from the landmark release", None,
+                   "SKIPPED: %s" % str(error).split(". ")[0][:96])
 
     failures = [r["case"] for r in rows if r["passed"] is False]
     skipped = [r["case"] for r in rows if r["passed"] is None]

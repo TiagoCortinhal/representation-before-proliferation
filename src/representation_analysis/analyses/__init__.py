@@ -13,9 +13,8 @@ Collapsing the two would put the extension contract in the same files as the num
 depends on, so a change to how an analysis is dispatched would land in the diff beside a change in
 what it computes.
 
-**The registry is empty until an analysis is ported into it.** Each ported analysis is one module
-here, imported below for the side effect of registering itself. Nothing is registered merely by
-existing in ``experiments/``: a module there is arithmetic, and whether it is an analysis someone
+**The registry is empty.** An analysis becomes one module here, imported below for the side
+effect of registering itself. Nothing is registered merely by existing in ``experiments/``: a module there is arithmetic, and whether it is an analysis someone
 can dispatch is a separate statement, made here.
 """
 
