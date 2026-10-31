@@ -1,0 +1,313 @@
+{
+ "design": "Pin the head-mask row sets and the warp geometry to the numbers they were reviewed at.\n\n``experiments.head_masks`` cannot have an equivalence check against the implementation it was\nported from: it changes the row set on purpose, from image-present to mask-bearing, so a\ncomparison with ``block_m/m1_mapping.py`` would have to fail on exactly the thing the port fixes.\nIts own entry in ``verification_state`` therefore names a different condition -- that it runs\nagainst the annotations and reproduces both counts -- and this is that condition, written down so\nit can be rerun rather than remembered.\n\nWhat is asserted, and why each one is here rather than left to a reader:\n\n* **both row sets, per scanner.** 2,677 mask-bearing against 2,717 image-present. The difference\n  is the 40 frames annotated in a ``Trans-*`` export without ever receiving a Brain polygon, and\n  it is checked per scanner because the split is lopsided: Aloka carries 35 of the 40, which is\n  6.7 per cent of its masked frames, in the arm that is already weakest;\n* **no decode failures and one declared grid.** All 2,833 annotations declare 959 x 661. A second\n  grid appearing would make a single resize transform wrong for part of the data, silently;\n* **the identity case.** Voluson E6's native size is the annotation grid, so its resize scale is\n  1.0 and its millimetre circumference must not move between the two grids. If that ratio drifts\n  from 1, the warp is wrong for the one machine where it is supposed to do nothing, and every\n  other machine's number is then unsafe;\n* **Aloka's anisotropy.** 1.125, the figure the source dataset's own resize implies. This is the\n  number that makes one scalar millimetre figure insufficient for Aloka, and it is quoted in the\n  Methods, so it is pinned rather than recomputed each time it is cited.\n\nThe warp's geometric correctness is NOT asserted here, because it cannot be: ``warp_to_native``\nindexes rows and columns independently, so a transposed or axis-swapped native size yields a\nplausible area, ellipse and anisotropy and would pass every assertion in this file. That check is\n``scripts/run_head_overlays.py``, which draws the warped boundary on the native frame and is\nreviewed by looking at it.\n",
+ "expected": {
+  "mask_bearing": {
+   "total": 2677,
+   "by_scanner": {
+    "Aloka": 490,
+    "Voluson E6": 1945,
+    "Voluson S10": 242
+   }
+  },
+  "image_present": {
+   "total": 2717,
+   "by_scanner": {
+    "Aloka": 525,
+    "Voluson E6": 1949,
+    "Voluson S10": 243
+   }
+  },
+  "maskless": {
+   "total": 40,
+   "by_scanner": {
+    "Aloka": 35,
+    "Voluson E6": 4,
+    "Voluson S10": 1
+   },
+   "by_sub_plane": {
+    "Trans-thalamic": 8,
+    "Trans-cerebellum": 3,
+    "Trans-ventricular": 29
+   }
+  },
+  "images_in_exports": 2833,
+  "with_brain_mask": 2793,
+  "identity_case_machines": [
+   "Voluson E6"
+  ],
+  "aloka_anisotropy": 1.1253,
+  "identity_case_mm_ratio_tolerance": 0.005
+ },
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-5.15.0-105-generic-x86_64-with-glibc2.39",
+  "executable": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/bin/python",
+  "sys_path": [
+   "/mnt/merged/PyCharmProjects/wt-task1/checks",
+   "/mnt/merged/PyCharmProjects/wt-task1/src",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python311.zip",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/lib-dynload",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmpevsiwva_"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu118",
+   "torch.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "repository": {
+   "worktree": "/mnt/merged/PyCharmProjects/wt-task1",
+   "branch": "k80/head-only",
+   "commit": "3cfcab2e0558108742adf9576395c7ebcabc35d5",
+   "is_linked_worktree": true,
+   "dirty_tracked": 0,
+   "dirty_tracked_files": [],
+   "untracked": 0,
+   "clean_source": true
+  },
+  "machine": {
+   "host": "gpu-server",
+   "platform": "Linux-5.15.0-105-generic-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) CPU E5-2620 v2 @ 2.10GHz",
+   "cpu_count": 12,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    include_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    include_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C\n    not found = FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL\n",
+    "threadpools": [
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 12,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 12,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "11.8",
+   "cuda_available": true,
+   "cudnn_enabled": false,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "arch_list": [
+    "sm_50",
+    "sm_60",
+    "sm_70",
+    "sm_75",
+    "sm_80",
+    "sm_86",
+    "sm_37",
+    "sm_90"
+   ],
+   "devices": [
+    {
+     "index": 0,
+     "name": "Tesla K80",
+     "capability": [
+      3,
+      7
+     ],
+     "total_memory_bytes": 11997020160
+    },
+    {
+     "index": 1,
+     "name": "Tesla K80",
+     "capability": [
+      3,
+      7
+     ],
+     "total_memory_bytes": 11997020160
+    }
+   ],
+   "driver_version": "470.256.02",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/home/nikhedonias/data/refactor_data",
+   "ACQAUDIT_CACHE": "/home/nikhedonias/data/refactor_data",
+   "REFACTOR_RESULTS": "/mnt/merged/PyCharmProjects/wt-task1/results_refactor",
+   "ACQAUDIT_FRAMES": "/home/nikhedonias/data/FETAL_PLANES_ZENODO/Images",
+   "frames_rebased": true,
+   "FETAL_PLANES_cache": "/home/nikhedonias/data/refactor_data/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ },
+ "n_comparisons": 14,
+ "n_failed": 0,
+ "comparisons": [
+  {
+   "what": "mask_bearing rows",
+   "got": 2677,
+   "want": 2677,
+   "ok": true
+  },
+  {
+   "what": "mask_bearing by scanner",
+   "got": {
+    "Aloka": 490,
+    "Voluson E6": 1945,
+    "Voluson S10": 242
+   },
+   "want": {
+    "Aloka": 490,
+    "Voluson E6": 1945,
+    "Voluson S10": 242
+   },
+   "ok": true
+  },
+  {
+   "what": "image_present rows",
+   "got": 2717,
+   "want": 2717,
+   "ok": true
+  },
+  {
+   "what": "image_present by scanner",
+   "got": {
+    "Aloka": 525,
+    "Voluson E6": 1949,
+    "Voluson S10": 243
+   },
+   "want": {
+    "Aloka": 525,
+    "Voluson E6": 1949,
+    "Voluson S10": 243
+   },
+   "ok": true
+  },
+  {
+   "what": "maskless rows in image_present",
+   "got": 40,
+   "want": 40,
+   "ok": true
+  },
+  {
+   "what": "maskless by scanner",
+   "got": {
+    "Aloka": 35,
+    "Voluson E6": 4,
+    "Voluson S10": 1
+   },
+   "want": {
+    "Aloka": 35,
+    "Voluson E6": 4,
+    "Voluson S10": 1
+   },
+   "ok": true
+  },
+  {
+   "what": "maskless by sub-plane",
+   "got": {
+    "Trans-thalamic": 8,
+    "Trans-cerebellum": 3,
+    "Trans-ventricular": 29
+   },
+   "want": {
+    "Trans-thalamic": 8,
+    "Trans-cerebellum": 3,
+    "Trans-ventricular": 29
+   },
+   "ok": true
+  },
+  {
+   "what": "images in exports",
+   "got": 2833,
+   "want": 2833,
+   "ok": true
+  },
+  {
+   "what": "images with a Brain mask",
+   "got": 2793,
+   "want": 2793,
+   "ok": true
+  },
+  {
+   "what": "decode failures",
+   "got": 0,
+   "want": 0,
+   "ok": true
+  },
+  {
+   "what": "declared annotation grids",
+   "got": [
+    "(959, 661)"
+   ],
+   "want": [
+    "(959, 661)"
+   ],
+   "ok": true
+  },
+  {
+   "what": "identity-case machines",
+   "got": [
+    "Voluson E6"
+   ],
+   "want": [
+    "Voluson E6"
+   ],
+   "ok": true
+  },
+  {
+   "what": "Aloka anisotropy x/y",
+   "got": 1.1253,
+   "want": 1.1253,
+   "ok": true
+  },
+  {
+   "what": "identity case mm ratio (native/annotation)",
+   "got": 1.0011,
+   "want": 1.0,
+   "ok": true
+  }
+ ]
+}

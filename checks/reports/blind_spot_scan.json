@@ -1,0 +1,1278 @@
+{
+ "summary": {
+  "equivalence_adaptation.py": {
+   "authorities": [
+    "released",
+    "released_summary",
+    "self",
+    "theirs",
+    "torch"
+   ],
+   "n": 14,
+   "value_vs_authority": 4,
+   "structure_only": 10,
+   "structure_labels": [
+    "unseen rows",
+    "train and evaluation do not overlap",
+    "unseen overlaps neither",
+    "finetune arm moves everything",
+    "share_recovered is the release's ratio of means",
+    "summarise carries that same share",
+    "the per-model variant differs from the published share",
+    "summarise reports the per-model variant separately",
+    "'%s arm trainable count' % arm",
+    "frozen arm moves only the head"
+   ]
+  },
+  "equivalence_base.py": {
+   "authorities": [
+    "MaskStore",
+    "masking_transform",
+    "record",
+    "reference",
+    "release",
+    "released_mask",
+    "store",
+    "theirs",
+    "theirs_space"
+   ],
+   "n": 22,
+   "value_vs_authority": 17,
+   "structure_only": 5,
+   "structure_labels": [
+    "frames sampled from every scanner",
+    "every sampled frame was available locally",
+    "frames and masks are present",
+    "check_pinned cv_distances",
+    "'frame %d under none' % position"
+   ]
+  },
+  "equivalence_controls.py": {
+   "authorities": [],
+   "n": 15,
+   "value_vs_authority": 0,
+   "structure_only": 15,
+   "structure_labels": [
+    "donor table shape",
+    "cone grid",
+    "text grid",
+    "text mask identifies the scanner",
+    "a_prime keep mask does not",
+    "cone sits between the two",
+    "every scanner is represented in the sample",
+    "kept share is even across scanners",
+    "the control removes area rather than leaving the frame alone",
+    "b_square is square",
+    "b_square is the published 265 x 265",
+    "b_reference matches b_square in size",
+    "b_reference resizes rather than crops",
+    "'a_prime keep mask, row %d' % row",
+    "'%s probe is a balanced accuracy' % kind"
+   ]
+  },
+  "equivalence_encoders.py": {
+   "authorities": [
+    "a",
+    "b",
+    "fixed",
+    "released",
+    "released_loading",
+    "side",
+    "their_model",
+    "their_spec",
+    "their_specs",
+    "their_state",
+    "theirs",
+    "torch",
+    "worst"
+   ],
+   "n": 18,
+   "value_vs_authority": 7,
+   "structure_only": 11,
+   "structure_labels": [
+    "all sixteen paper encoders are in the release registry",
+    "MOFO's buildability follows whether its source is present",
+    "every encoder with a reachable source has a route",
+    "the shared backbones are the ViT-B/16 and SAM families",
+    "MAE-B and Sup-ViT-B get different seeds",
+    "the three SAM-family counterparts get three different seeds",
+    "every buildable encoder has a backbone recorded",
+    "the untrained set is sized for a matched floor",
+    "random spec sets random_init and the seed",
+    "'%s state dict values at the same seed' % name",
+    "'%s builds at random initialisation' % name"
+   ]
+  },
+  "equivalence_external.py": {
+   "authorities": [
+    "released",
+    "shared",
+    "theirs",
+    "theirs_synthetic"
+   ],
+   "n": 13,
+   "value_vs_authority": 4,
+   "structure_only": 9,
+   "structure_labels": [
+    "fit_line reports a slope and an intercept",
+    "'probit is finite or refuses at %.0f' % edge",
+    "'%s cache resolves to a directory that exists' % target",
+    "'%s cache digest matches the pin' % target",
+    "\"%s carries the paper's sixteen encoders\" % target",
+    "'%s vectors are two dimensional' % target",
+    "'%s reduces to at most the configured width' % target",
+    "'%s reduction keeps every row' % target",
+    "the unmasked African cache is refused"
+   ]
+  },
+  "equivalence_geometry.py": {
+   "authorities": [
+    "nesting",
+    "released",
+    "shared",
+    "their_report",
+    "theirs"
+   ],
+   "n": 12,
+   "value_vs_authority": 4,
+   "structure_only": 8,
+   "structure_labels": [
+    "category code",
+    "rows outside every category are -1",
+    "nested interval, keys added by the port",
+    "excludes_zero agrees with its own interval",
+    "patient and draw components differ",
+    "'centroid block shape %s' % name",
+    "'cross-validated distance is finite where defined %s' % name",
+    "'normalise is scale free %s' % name"
+   ]
+  },
+  "equivalence_probes.py": {
+   "authorities": [
+    "LogisticRegression",
+    "StandardScaler",
+    "arms",
+    "basis",
+    "block",
+    "cell",
+    "centred",
+    "chance",
+    "chances",
+    "control",
+    "count",
+    "covariance",
+    "cross",
+    "decoded",
+    "distance",
+    "e1_shift",
+    "eligible",
+    "eraser",
+    "features",
+    "found",
+    "guess",
+    "index",
+    "mapped",
+    "mask",
+    "masked",
+    "mean",
+    "measured",
+    "mine",
+    "model",
+    "name",
+    "observed",
+    "operator_code",
+    "order",
+    "out",
+    "patient",
+    "plane_code",
+    "plane_name",
+    "ported",
+    "prediction",
+    "projector",
+    "purity",
+    "rank",
+    "recalls",
+    "reduced",
+    "reference",
+    "release_balanced_accuracy",
+    "release_eraser",
+    "release_factor_purity",
+    "release_fit",
+    "release_folds_over",
+    "release_found",
+    "release_leace_fit",
+    "release_neighbours_excluding",
+    "release_out_of_fold",
+    "release_predict",
+    "release_random_eraser",
+    "release_rank",
+    "release_same",
+    "rows",
+    "same_group",
+    "same_patient",
+    "scaler",
+    "scanner_code",
+    "scanner_name",
+    "squared",
+    "stats",
+    "stop",
+    "take",
+    "targets",
+    "theirs",
+    "unwhiten",
+    "values",
+    "vectors",
+    "voted",
+    "whiten",
+    "width"
+   ],
+   "n": 19,
+   "value_vs_authority": 17,
+   "structure_only": 2,
+   "structure_labels": [
+    "Probes.corrected on the three targets",
+    "'%s scanner probe before, after LEACE, after the control' % name"
+   ]
+  },
+  "equivalence_similarity.py": {
+   "authorities": [
+    "core",
+    "released",
+    "spearmanr",
+    "theirs"
+   ],
+   "n": 13,
+   "value_vs_authority": 8,
+   "structure_only": 5,
+   "structure_labels": [
+    "category set",
+    "release similarity module present",
+    "cross-validated distances load",
+    "cross-validated distance names are sorted",
+    "canonical cv_distances present"
+   ]
+  },
+  "equivalence_stitching.py": {
+   "authorities": [
+    "Ridge",
+    "expected",
+    "fixed",
+    "found_theirs",
+    "got",
+    "my_map",
+    "probe",
+    "reference",
+    "released",
+    "test",
+    "their_map",
+    "theirs",
+    "train"
+   ],
+   "n": 16,
+   "value_vs_authority": 12,
+   "structure_only": 4,
+   "structure_labels": [
+    "matrix has both encoders",
+    "retention is finite",
+    "'fold %d train rows' % index",
+    "'fold %d test rows' % index"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "evaluation rows carved from training",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs.mask"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "fitting rows",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs.fitting(train)"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "unseen rows",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "~train"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "train and evaluation do not overlap",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([0])"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "unseen overlaps neither",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([0])"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "holdout description",
+   "method": "equal_dict",
+   "against_authority": true,
+   "rhs": "theirs.describe(cohort.patient)"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "finetune arm moves everything",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "share_recovered is the release's ratio of means",
+   "method": "close",
+   "against_authority": false,
+   "rhs": "expected"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "summarise carries that same share",
+   "method": "close",
+   "against_authority": false,
+   "rhs": "expected"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "the per-model variant differs from the published share",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "summarise reports the per-model variant separately",
+   "method": "close",
+   "against_authority": false,
+   "rhs": "per_model"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "'%s arm trainable count' % arm",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([expected])"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "'summarise %s' % key",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released_summary['finetune'][key]"
+  },
+  {
+   "check": "equivalence_adaptation.py",
+   "label": "frozen arm moves only the head",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "FrameSource.cohort keep",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs['keep']"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "FrameSource.cohort machine",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs['machine']"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "FrameSource.cohort plane",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs['plane']"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "FrameSource.cohort patient",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs['patient']"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "FrameSource.cohort cells",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs['cells']"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "FrameSource.cohort categories",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array(theirs['categories'])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "Cohort.n_frames",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([theirs['n_frames']])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "Resampler.patient_groups sizes",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([len(g) for g in reference])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "Resampler.patient_groups membership",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([sorted(map(str, g)) for g in reference], dtype=object)"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "Resampler.jackknife",
+   "method": "equal_dict",
+   "against_authority": true,
+   "rhs": "release.jackknife_interval(0.5, values)"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "frames sampled from every scanner",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(sorted(set(ours.scanner.tolist())))"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "every sampled frame was available locally",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([len(picked)])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "shared fill is stable across a reordering",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "source.shared_fill(present[::-1], store, index_of, every=1, keys=keys["
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "frames and masks are present",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "check_pinned cv_distances",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(['061d10da9cb2f6f15d1f6234fa4a9fbc'])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "'ReleaseSpace %s %s k' % (name, prescale)",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([theirs_space['k']])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "'ReleaseSpace %s %s whitened' % (name, prescale)",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "np.abs(theirs_space['whitened'])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "'ReleaseSpace %s %s unwhitened' % (name, prescale)",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "np.abs(theirs_space['unwhitened'])"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "'frame %d under none' % position",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "raw"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "'frame %d under no-text' % position",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.asarray(released_mask(Image.open(here).convert('RGB'), path), dtype"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "'cone mask %d' % position",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "record.cone"
+  },
+  {
+   "check": "equivalence_base.py",
+   "label": "'text mask %d' % position",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "record.text"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "donor table shape",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(donors.shape)"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "cone grid",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "cone_grid"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "text grid",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "text_grid"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "text mask identifies the scanner",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "a_prime keep mask does not",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "cone sits between the two",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "every scanner is represented in the sample",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([len(set(scanner[rows].tolist()))])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "kept share is even across scanners",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "the control removes area rather than leaving the frame alone",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "b_square is square",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "b_square is the published 265 x 265",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([265, 265])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "b_reference matches b_square in size",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([width, height])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "b_reference resizes rather than crops",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "'a_prime keep mask, row %d' % row",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "keep & ~marks"
+  },
+  {
+   "check": "equivalence_controls.py",
+   "label": "'%s probe is a balanced accuracy' % kind",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "all sixteen paper encoders are in the release registry",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(sorted(PAPER_ENCODERS))"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "MOFO's buildability follows whether its source is present",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([mofo_available])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "every encoder with a reachable source has a route",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([len(PAPER_ENCODERS) - (0 if mofo_available else 1)])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "the shared backbones are the ViT-B/16 and SAM families",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(['hf/sam-vit-base', 'timm/vit_base_patch16_224'])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "MAE-B and Sup-ViT-B get different seeds",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "the three SAM-family counterparts get three different seeds",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([3])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "every buildable encoder has a backbone recorded",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(sorted(PAPER_ENCODERS))"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "the untrained set is sized for a matched floor",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "random spec keeps the identifier",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([their_specs['ResNet50'].identifier])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "random spec sets random_init and the seed",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(['True', '1'])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s identifier' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([theirs.identifier])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s family, dim, side' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([theirs.family.name, str(theirs.dim), str(theirs.side)])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s transform' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([theirs.transform.name])"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s state dict keys' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array(sorted(their_state))"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s state dict shapes' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([str(tuple(their_state[k].shape)) for k in sorted(their_state"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s state dict values at the same seed' % name",
+   "method": "close",
+   "against_authority": false,
+   "rhs": "0.0"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s forward on fixed input %d' % (name, index)",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "b.detach().numpy()"
+  },
+  {
+   "check": "equivalence_encoders.py",
+   "label": "'%s builds at random initialisation' % name",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(['built'])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "fit_line, shared keys",
+   "method": "equal_dict",
+   "against_authority": true,
+   "rhs": "theirs"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "fit_line reports a slope and an intercept",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(['intercept', 'slope'])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "'probit %.2f' % value",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released.probit(value)"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "'probit is finite or refuses at %.0f' % edge",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "synthetic check, shared keys",
+   "method": "equal_dict",
+   "against_authority": true,
+   "rhs": "theirs_synthetic"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "synthetic check recovers the planted slope",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "theirs_synthetic"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "'%s cache resolves to a directory that exists' % target",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "'%s cache digest matches the pin' % target",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([COHORT_CACHE_MANIFESTS[root.name]])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "\"%s carries the paper's sixteen encoders\" % target",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([16])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "'%s vectors are two dimensional' % target",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([2])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "'%s reduces to at most the configured width' % target",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "'%s reduction keeps every row' % target",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([len(block)])"
+  },
+  {
+   "check": "equivalence_external.py",
+   "label": "the unmasked African cache is refused",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "category code",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "expected"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "rows outside every category are -1",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([int((code < 0).sum())])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "nested interval, shared keys",
+   "method": "equal_dict",
+   "against_authority": true,
+   "rhs": "theirs"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "nested interval, keys added by the port",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(['excludes_zero'])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "excludes_zero agrees with its own interval",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([not low <= 0.0 <= high])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "patient and draw components differ",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "'balanced rows, draw %d' % draw",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "'balanced row count, draw %d' % draw",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([their_report['n_rows']])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "'patients cut, draw %d' % draw",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([their_report['n_cut_patients']])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "'centroid block shape %s' % name",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([len(categories), block.shape[1]])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "'cross-validated distance is finite where defined %s' % name",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_geometry.py",
+   "label": "'normalise is scale free %s' % name",
+   "method": "close",
+   "against_authority": false,
+   "rhs": "Geometry.normalise(halved)"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "ProbeSuite.folds held-out masks",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "theirs"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "Probes.corrected on the three targets",
+   "method": "close",
+   "against_authority": false,
+   "rhs": "[(0.42 - 1.0 / k) / (1.0 - 1.0 / k) for k in (3, 6, 4)]"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s LEACE rank' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([release_rank])"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s LEACE erased features' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "release_eraser(reduced)"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s rank-matched random erasure' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "release_random_eraser(reduced.shape[1], release_rank, SEED)(reduced)"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s neighbours outside the patient' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "release_found"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s same-patient hits in the top k' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "release_same"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s E.1 reference per scanner' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "[reference['reference_patient_split']['per_scanner_raw'][s] for s in o"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s E.1 unseen per held-out scanner' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "[reference['unseen_scanner']['per_held_out_scanner_raw'][s] for s in o"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s E.1 rows per held-out scanner' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "[reference['unseen_scanner']['n_rows_per_held_out_scanner'][s] for s i"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s E.1 pooled and mean estimators' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "[reference['reference_patient_split']['pooled_out_of_fold']['raw'], re"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s E.1 matched per-scanner decrease' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "[reference['decrease']['per_scanner_matched_raw'][s] for s in order] +"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s linear out-of-fold %s' % (name, target)",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "reference"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s decodability %s balanced' % (name, target)",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "[release_balanced_accuracy(values, reference), (release_balanced_accur"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s purity %s' % (name, factor)",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "[purity[factor]['observed'], purity[factor]['chance'], purity[factor]["
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s kNN accuracy %s (independent vote, no release counterpart)' % (nam",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "[float(np.mean(voted == values)), release_balanced_accuracy(values, vo"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s erasure rank recorded on the arms' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([release_rank])"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s scanner probe before, after LEACE, after the control' % name",
+   "method": "close",
+   "against_authority": false,
+   "rhs": "expected"
+  },
+  {
+   "check": "equivalence_probes.py",
+   "label": "'%s MLP determinism (no release counterpart)' % name",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "fast.out_of_fold(reduced, scanner_code, patient, 'mlp')"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "Similarity.linear_cka against midl_core",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "core.linear_cka(left, right)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "category set",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(categories)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "rsa between the two encoders",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "core.rsa(first, second)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "Similarity.spearman",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "float(spearmanr(first, second).statistic)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "Similarity.centre",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released.centre(left @ left.T)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "Similarity.debiased_cka",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released.linear_cka_debiased(left, right)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "Similarity.rbf_cka",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released.rbf_cka(left, right)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "release similarity module present",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "'category_centroids %s' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "theirs"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "'rdm_upper %s' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "core.rdm_upper(theirs)"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "cross-validated distances load",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "cross-validated distance names are sorted",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(list(loaded.names))"
+  },
+  {
+   "check": "equivalence_similarity.py",
+   "label": "canonical cv_distances present",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "patient fold count",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "np.array([len(theirs)])"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "ridge alpha chosen",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "their_map.alpha"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "property-stitch fixed-alpha map",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "reference.predict(left[test])"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "ridge map applied",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "their_map.apply(left[test])"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "ridge reconstruction",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "their_map.reconstruction(left[test], right[test])"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "matrix has both encoders",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array(sorted(names))"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "stitched plane accuracy, one fold",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "expected"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "retention is finite",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.array([True])"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "linear_cka",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released.linear_cka(left, right)"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "permuted_cka",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released.permuted_cka(left, right, seed=config.probes.seed)"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "neighbours outside the patient",
+   "method": "exact",
+   "against_authority": true,
+   "rhs": "found_theirs"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "mutual overlap",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "released.mutual_overlap(found_mine, found_theirs)"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "'prepare %s whitened' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "np.abs(released.whitened(block, width=config.probes.width))"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "'prepare %s unwhitened' % name",
+   "method": "close",
+   "against_authority": true,
+   "rhs": "np.abs(released.unwhitened(block, width=config.probes.width))"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "'fold %d train rows' % index",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.asarray(b.train)"
+  },
+  {
+   "check": "equivalence_stitching.py",
+   "label": "'fold %d test rows' % index",
+   "method": "exact",
+   "against_authority": false,
+   "rhs": "np.asarray(b.test)"
+  }
+ ]
+}

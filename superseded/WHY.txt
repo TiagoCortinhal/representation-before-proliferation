@@ -1,0 +1,68 @@
+superseded/ -- nothing here is deleted, and each directory says why it was retired.
+
+Two different reasons live here, and conflating them would lose the distinction that matters.
+
+
+generation_a/   spaces.py, probing.py
+----------------------------------------------------------------------------------------------
+The release's module-level helpers, retired because the class layer now covers every call site:
+
+    probing.GroupedProbe      -> ProbeSuite              (probes.py)
+    probing.balanced_accuracy -> ProbeSuite.balanced_accuracy
+    probing.corrected         -> Config.probes.corrected (config.py)
+    probing.FittedProbe       -> Fitted                  (probes.py)
+    spaces.restricted         -> FrameSource.restricted  (data.py)
+    spaces.available          -> FrameSource.available
+    spaces.frame_paths        -> FrameSource.frame_paths
+    spaces.load_spaces        -> Stitching.load_spaces   (experiments/stitching.py)
+
+These produced published numbers, so the retirement is a measured claim rather than a tidy-up:
+checks/equivalence_generation_a.py loads the copies here beside their replacements and asserts
+exact agreement at tolerance 0.0. It passes 19/19, max absolute difference 0.0 on the whitened
+space at every width tested including the unrotated branch.
+
+Kept rather than deleted because that check needs them. Deleting them would turn a verified
+equivalence into an assertion nobody can re-run.
+
+Note that `load_spaces` went to `Stitching`, NOT to `ReleaseSpace`, and the difference is not
+cosmetic: `ReleaseSpace` takes an exact numpy SVD while the published retentions came from
+sklearn's default solver, which is randomized at every shape in this audit. The two diverge by
+order one on trailing components and differ by sqrt(n) against sqrt(n-1) in the whitening. The
+reasoning is in `Stitching.load_spaces`'s docstring and in the module docstring above it.
+
+
+v1.0_scaffold/  core/, registries/, cli.py, cohorts_stub/, and five encoders/*_models.py
+----------------------------------------------------------------------------------------------
+Retired because it was never connected to this codebase and could not compute a paper row.
+
+Measured before removing it:
+
+  - Zero of the 82 scripts, 34 checks and 20 experiment modules imported any of it. It imported
+    only itself.
+  - It broke the tree it was added to. `cohorts/` was overwritten by `cohorts_stub/` and the real
+    package displaced to `cohorts_old/`, which dropped COHORTS, CATCH_ALL, SUBPLANES and
+    BrainSubplanes from the package surface. That single swap broke 24 of 113 scripts and checks,
+    including run_decodability, run_cka, run_rsa, run_stitch_matrix, run_task1_probes,
+    run_robustness_row, embed_cohort and embed_masked.
+  - AnalysisEngine.compute_agreement returns mean cosine similarity. Every agreement number in
+    this work is CKA, CKNNA or RSA inside a PCA(150, whiten) space. Mean cosine appears nowhere.
+  - CohortBase.load_images returns every frame as one array, with no mask condition, no
+    per-scanner geometry, no patient grouping and no embedding cache.
+  - It carries no Config, no Resampler, no jackknife, no md5 provenance and no thread or BLAS
+    discipline, which is the determinism contract refactor.lock exists to enforce.
+
+The real cohort package was restored from `cohorts_old/` to `src/representation_analysis/cohorts/`,
+which is where everything in the tree already expected it.
+
+Kept rather than deleted so that the decision is auditable: if any of the five measurements above
+is wrong, the code is here to check it against.
+
+
+What is NOT here
+----------------------------------------------------------------------------------------------
+`src/representation_analysis/legacy/` stays inside the package and was NOT retired. It was moved
+here briefly and moved back. It is deliberately isolated, byte-verified provenance for the three
+ISBI analyses that are copied rather than ported, and `checks/legacy_manifest.py` substitutes each
+repointed import back to the released line, hashes the result and compares it against the release
+original. Moving it out of the package breaks that check, which is the mechanism that proves the
+copies were not edited. Tidying the layout at the cost of the verification would be backwards.

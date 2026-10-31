@@ -1,0 +1,434 @@
+{
+ "module": "encoders",
+ "subset": {
+  "seed": 0,
+  "downloads": false,
+  "paper_encoders": 16
+ },
+ "float_tolerance": 1e-10,
+ "n_comparisons": 68,
+ "n_failed": 0,
+ "passed": true,
+ "comparisons": [
+  {
+   "name": "all sixteen paper encoders are in the release registry",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(16,) vs (16,)"
+  },
+  {
+   "name": "BiomedCLIP identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "BiomedCLIP family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "BiomedCLIP transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "CLIP-LAION-B identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "CLIP-LAION-B family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "CLIP-LAION-B transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "ConvNeXt-B identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "ConvNeXt-B family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "ConvNeXt-B transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "DINOv2 identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "DINOv2 family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "DINOv2 transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "DINOv2-B identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "DINOv2-B family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "DINOv2-B transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "FetalCLIP identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "FetalCLIP family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "FetalCLIP transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "MAE-B identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "MAE-B family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "MAE-B transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "MOFO identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "MOFO family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "MOFO transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "MedSAM identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "MedSAM family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "MedSAM transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "RAD-DINO identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "RAD-DINO family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "RAD-DINO transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "ResNet50 identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "ResNet50 family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "ResNet50 transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "SAM identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "SAM family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "SAM transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "SD-DIFT identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "SD-DIFT family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "SD-DIFT transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "Sup-ViT-B identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "Sup-ViT-B family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "Sup-ViT-B transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "USFM identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "USFM family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "USFM transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UltraSAM identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UltraSAM family, dim, side",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(3,) vs (3,)"
+  },
+  {
+   "name": "UltraSAM transform",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "MOFO's buildability follows whether its source is present",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "every encoder with a reachable source has a route",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "the shared backbones are the ViT-B/16 and SAM families",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(2,) vs (2,)"
+  },
+  {
+   "name": "MAE-B and Sup-ViT-B get different seeds",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "the three SAM-family counterparts get three different seeds",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "every buildable encoder has a backbone recorded",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(16,) vs (16,)"
+  },
+  {
+   "name": "the untrained set is sized for a matched floor",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "random spec keeps the identifier",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "random spec sets random_init and the seed",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(2,) vs (2,)"
+  },
+  {
+   "name": "ResNet50 state dict keys",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(318,) vs (318,)"
+  },
+  {
+   "name": "ResNet50 state dict shapes",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(318,) vs (318,)"
+  },
+  {
+   "name": "ResNet50 state dict values at the same seed",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "ResNet50 forward on fixed input 0",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 2048
+  },
+  {
+   "name": "ResNet50 forward on fixed input 1",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 2048
+  },
+  {
+   "name": "Sup-ViT-B state dict keys",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(150,) vs (150,)"
+  },
+  {
+   "name": "Sup-ViT-B state dict shapes",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(150,) vs (150,)"
+  },
+  {
+   "name": "Sup-ViT-B state dict values at the same seed",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "Sup-ViT-B forward on fixed input 0",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 768
+  },
+  {
+   "name": "Sup-ViT-B forward on fixed input 1",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 768
+  }
+ ]
+}

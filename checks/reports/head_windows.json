@@ -1,0 +1,208 @@
+{
+ "design": "Assert where both crops of the head-only control actually land, on every placed frame.\n\nThe control's whole claim is positional: ``head_window`` holds head tissue and nothing else, and\n``outside_window`` holds everything except head tissue. If either crop strays the two arms stop\nbeing a contrast and the result means nothing, while every array still has the right shape and\nevery probe still returns a number. So containment is asserted per frame rather than sampled, and\non values rather than structure:\n\n* every placed ``head_window`` lies **entirely inside** its Brain mask -- the mask's integral image\n  over the crop equals the crop's area, exactly;\n* every placed ``outside_window`` lies **entirely outside** the Brain mask (sum zero), **entirely\n  inside** the cone (sum equal to the area) and **entirely clear** of the text mask (sum zero);\n* the two crops are the same size on the annotation grid, since a size difference between the arms\n  would let \"how much image\" explain whatever the probes find;\n* the size fits in at least the promised share of masked frames, and the frames where it does not\n  are counted per scanner, which is the drop the work order asks to be reported.\n\nFour corners would not do. A square can have all four corners inside a mask and still cross a\nconcavity of the skull, and a caption narrower than a sampling step sits between sampled points.\nThe integral-image sum is the whole window, so it cannot miss either.\n\nAlso checked on the crop's journey to the native frame: ``Crop.on`` rounds proportionally onto a\nframe that is not a scaled copy of the annotation grid in both axes, since Aloka's resize was\nanisotropic. The crop must stay square and stay inside the frame after that rounding, which is\nasserted on every frame rather than argued from the formula.\n",
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-5.15.0-105-generic-x86_64-with-glibc2.39",
+  "executable": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/bin/python",
+  "sys_path": [
+   "/mnt/merged/PyCharmProjects/representation-before-proliferation-main/checks",
+   "/mnt/merged/PyCharmProjects/representation-before-proliferation-main/src",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python311.zip",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/lib-dynload",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages",
+   "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmpnxctiwu7"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu118",
+   "torch.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "machine": {
+   "host": "gpu-server",
+   "platform": "Linux-5.15.0-105-generic-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) CPU E5-2620 v2 @ 2.10GHz",
+   "cpu_count": 12,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    include_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    include_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/home/nikhedonias/miniforge3/envs/midl_refactor_cu118/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C\n    not found = FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL\n",
+    "threadpools": [
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 12,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     },
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 12,
+      "prefix": "libgomp",
+      "version": null
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "11.8",
+   "cuda_available": true,
+   "cudnn_enabled": false,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "arch_list": [
+    "sm_50",
+    "sm_60",
+    "sm_70",
+    "sm_75",
+    "sm_80",
+    "sm_86",
+    "sm_37",
+    "sm_90"
+   ],
+   "devices": [
+    {
+     "index": 0,
+     "name": "Tesla K80",
+     "capability": [
+      3,
+      7
+     ],
+     "total_memory_bytes": 11997020160
+    },
+    {
+     "index": 1,
+     "name": "Tesla K80",
+     "capability": [
+      3,
+      7
+     ],
+     "total_memory_bytes": 11997020160
+    }
+   ],
+   "driver_version": "470.256.02",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/home/nikhedonias/data/refactor_data",
+   "ACQAUDIT_CACHE": "/home/nikhedonias/data/refactor_data",
+   "REFACTOR_RESULTS": "/mnt/merged/PyCharmProjects/representation-before-proliferation-main/results_refactor",
+   "ACQAUDIT_FRAMES": "/home/nikhedonias/data/FETAL_PLANES_ZENODO/Images",
+   "frames_rebased": true,
+   "FETAL_PLANES_cache": "/home/nikhedonias/data/refactor_data/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ },
+ "size": {
+  "grid": [
+   661,
+   959
+  ],
+  "quantile": 0.05,
+  "side": 179,
+  "share_of_grid_area": 0.05055,
+  "largest_centred_square": {
+   "min": 181,
+   "max": 505,
+   "median": 361.0,
+   "p05": 285.0
+  },
+  "frames_fitting": 2563,
+  "frames_total": 2563
+ },
+ "n_rows": 2563,
+ "dropped": {
+  "head_window": {},
+  "outside_window": {}
+ },
+ "n_comparisons": 9,
+ "n_failed": 0,
+ "comparisons": [
+  {
+   "what": "every placed head_window lies entirely inside its Brain mask",
+   "ok": true,
+   "detail": "0 violations"
+  },
+  {
+   "what": "every placed outside_window lies entirely outside the Brain mask",
+   "ok": true,
+   "detail": "0 violations"
+  },
+  {
+   "what": "every placed outside_window lies entirely inside the cone",
+   "ok": true,
+   "detail": "0 violations"
+  },
+  {
+   "what": "every placed outside_window is clear of the text mask",
+   "ok": true,
+   "detail": "0 violations"
+  },
+  {
+   "what": "both crops are the same size on the annotation grid",
+   "ok": true,
+   "detail": "sides seen: [179]"
+  },
+  {
+   "what": "every crop stays square on its native frame",
+   "ok": true,
+   "detail": "0 violations"
+  },
+  {
+   "what": "every crop stays inside its native frame",
+   "ok": true,
+   "detail": "0 violations"
+  },
+  {
+   "what": "the size fits at least 95%% of the rows checked",
+   "ok": true,
+   "detail": "1.0000 fit"
+  },
+  {
+   "what": "every row checked carries BOTH windows",
+   "ok": true,
+   "detail": "0 head, 0 outside unplaced"
+  }
+ ]
+}

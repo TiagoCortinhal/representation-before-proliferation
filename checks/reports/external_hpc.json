@@ -1,0 +1,254 @@
+{
+ "module": "external",
+ "subset": {
+  "seed": 0,
+  "data": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI"
+ },
+ "float_tolerance": 1e-10,
+ "n_comparisons": 35,
+ "n_failed": 5,
+ "passed": false,
+ "comparisons": [
+  {
+   "name": "probit 0.05",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "probit 0.20",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "probit 0.33",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "probit 0.50",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "probit 0.75",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "probit 0.90",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "probit 0.99",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "probit is finite or refuses at 0",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "probit is finite or refuses at 1",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "fit_line, shared keys",
+   "kind": "dict",
+   "passed": true,
+   "keys": 4,
+   "max_abs_diff": "0.000e+00",
+   "worst_key": "-",
+   "key_mismatch": "none"
+  },
+  {
+   "name": "fit_line reports a slope and an intercept",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(2,) vs (2,)"
+  },
+  {
+   "name": "synthetic check recovers the planted slope",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "AFRICAN cache resolves to a directory that exists",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "AFRICAN cache digest matches the pin",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "the unmasked African cache is refused",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "AFRICAN carries the paper's sixteen encoders",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "AFRICAN vectors are two dimensional",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "AFRICAN reduces to at most the configured width",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "AFRICAN reduction keeps every row",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL cache resolves to a directory that exists",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL cache digest matches the pin",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL carries the paper's sixteen encoders",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL vectors are two dimensional",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL reduces to at most the configured width",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL reduction keeps every row",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL carries sixteen encoders in BOTH caches",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "UCL pooled source accuracy",
+   "kind": "close",
+   "passed": false,
+   "max_abs_diff": "2.930e-05",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "UCL pooled target accuracy",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "1.110e-16",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "UCL decrease",
+   "kind": "close",
+   "passed": false,
+   "max_abs_diff": "2.930e-05",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "UCL: every model decreases",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "AFRICAN_PLANES carries sixteen encoders in BOTH caches",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "AFRICAN_PLANES pooled source accuracy",
+   "kind": "close",
+   "passed": false,
+   "max_abs_diff": "1.288e-05",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "AFRICAN_PLANES pooled target accuracy",
+   "kind": "close",
+   "passed": false,
+   "max_abs_diff": "4.167e-05",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "AFRICAN_PLANES decrease",
+   "kind": "close",
+   "passed": false,
+   "max_abs_diff": "5.455e-05",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "AFRICAN_PLANES: every model decreases",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  }
+ ]
+}

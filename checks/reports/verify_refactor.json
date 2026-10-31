@@ -1,0 +1,36 @@
+{
+ "check": "verify_refactor",
+ "passed": true,
+ "results": [
+  {
+   "failures": {},
+   "name": "modules import",
+   "passed": true,
+   "total": 69
+  },
+  {
+   "failures": {},
+   "name": "callers resolve",
+   "passed": true,
+   "total": 115
+  },
+  {
+   "failures": [],
+   "name": "retired modules unreachable",
+   "passed": true,
+   "total": 7
+  },
+  {
+   "failures": {},
+   "name": "classes construct and compute",
+   "passed": true,
+   "total": 16
+  },
+  {
+   "failures": [],
+   "name": "package import is light",
+   "passed": true,
+   "total": 1
+  }
+ ]
+}

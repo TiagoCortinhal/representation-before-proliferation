@@ -1,0 +1,438 @@
+{
+ "module": "controls",
+ "subset": {
+  "seed": 0,
+  "sample": 900,
+  "controls": "/home/tiago/refactor_data/out_controls"
+ },
+ "float_tolerance": 1e-10,
+ "n_comparisons": 68,
+ "n_failed": 0,
+ "passed": true,
+ "comparisons": [
+  {
+   "name": "donor table shape",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(2,) vs (2,)"
+  },
+  {
+   "name": "cone grid",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(12058, 256, 256) vs (12058, 256, 256)"
+  },
+  {
+   "name": "text grid",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(12058, 256, 256) vs (12058, 256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 3",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 32",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 40",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 55",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 61",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 64",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 74",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 91",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 94",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 99",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 117",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 138",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 161",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 166",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 174",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 189",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 194",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 199",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 202",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 240",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 265",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 273",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 283",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 302",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 306",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 311",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 335",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 340",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 387",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 404",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 418",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 433",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 458",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 460",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 464",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 479",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 483",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 490",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 493",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "a_prime keep mask, row 500",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(256, 256) vs (256, 256)"
+  },
+  {
+   "name": "cone probe is a balanced accuracy",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "text probe is a balanced accuracy",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "a_prime probe is a balanced accuracy",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "union probe is a balanced accuracy",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "text mask identifies the scanner",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "a_prime keep mask does not",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "cone sits between the two",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "every scanner is represented in the sample",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "kept share is even across scanners",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "the control removes area rather than leaving the frame alone",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "b_square is square",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "b_square is the published 265 x 265",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(2,) vs (2,)"
+  },
+  {
+   "name": "b_reference matches b_square in size",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(2,) vs (2,)"
+  },
+  {
+   "name": "b_reference resizes rather than crops",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "(A') mean kept area, all 12058 frames",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "(A') mean kept area uncontrolled, all frames",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "(A') Aloka frame count",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "(A') Aloka mean kept area",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "(A') Aloka mean kept area uncontrolled",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "(A') Voluson E6 frame count",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "(A') Voluson E6 mean kept area",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "(A') Voluson E6 mean kept area uncontrolled",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "(A') Voluson S10 frame count",
+   "kind": "exact",
+   "passed": true,
+   "shape": "(1,) vs (1,)"
+  },
+  {
+   "name": "(A') Voluson S10 mean kept area",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  },
+  {
+   "name": "(A') Voluson S10 mean kept area uncontrolled",
+   "kind": "close",
+   "passed": true,
+   "max_abs_diff": "0.000e+00",
+   "tol": "1e-10",
+   "n": 1
+  }
+ ]
+}
