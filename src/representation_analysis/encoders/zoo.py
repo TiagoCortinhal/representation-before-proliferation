@@ -51,50 +51,36 @@ from pathlib import Path
 from ..config import Config
 from . import loading, registry
 
-PAPER_ENCODERS = (
-    "BiomedCLIP", "CLIP-LAION-B", "ConvNeXt-B", "DINOv2", "DINOv2-B", "FetalCLIP", "MAE-B",
-    "MOFO", "MedSAM", "RAD-DINO", "ResNet50", "SAM", "SD-DIFT", "Sup-ViT-B", "USFM", "UltraSAM",
-)
-"""The sixteen the paper reports, by name. The registry carries more, including the L and H
-sizes used only in the scaling arm, so a bare ``registry.ENCODERS`` is not the paper's set."""
+PAPER_ENCODERS: tuple[str, ...] = tuple(sorted(registry.PAPER_AUDIT))
+"""The sixteen the paper reports, SORTED, which is the order this tuple has always had.
+
+Derived, not restated. This was a second hand-written tuple of the same sixteen names, and its
+docstring claimed the registry carried MORE -- "including the L and H sizes used only in the
+scaling arm" -- which was no longer true: the registry carries exactly these sixteen, measured.
+A second list that is sometimes a subset and sometimes equal is one nobody can reason about.
+
+**Sorted, and not ``registry.PAPER_AUDIT``'s order.** Deriving it from ``PAPER_AUDIT`` directly
+looked tidier and changed the order, which ``checks/check_encoder_closure.py`` caught against the
+pinned baseline: ``EncoderZoo.names(paper_only=True)`` returns this tuple as it stands, so every
+report that enumerates encoders through it would have silently reordered. The two orders are both
+real and neither is cosmetic -- ``PAPER_AUDIT`` is the paper's presentation order and is
+load-bearing in ``summarise_finetune.py``, which ranks models by position in it so an interval
+does not depend on dictionary order; this one is the sorted set.
+"""
 
 RANDOM_SUFFIX = "-random"
 
-BACKBONE = {
-    "BiomedCLIP": "open_clip/vit_base_patch16_224",
-    "CLIP-LAION-B": "open_clip/ViT-B-16",
-    "ConvNeXt-B": "timm/convnext_base",
-    "DINOv2": "timm/vit_small_patch14_dinov2",
-    "DINOv2-B": "timm/vit_base_patch14_dinov2",
-    "FetalCLIP": "open_clip/ViT-L-14",
-    "MAE-B": "timm/vit_base_patch16_224",
-    "MOFO": "local/cswin",
-    "MedSAM": "hf/sam-vit-base",
-    "RAD-DINO": "hf/dinov2-vit-base-patch14",
-    "ResNet50": "timm/resnet50",
-    "SAM": "hf/sam-vit-base",
-    "SD-DIFT": "diffusers/sd-turbo",
-    "Sup-ViT-B": "timm/vit_base_patch16_224",
-    "USFM": "local/beit-base",
-    "UltraSAM": "hf/sam-vit-base",
-}
-"""The architecture each encoder actually is, which the registry does not record.
+BACKBONE: dict[str, str] = {name: registry.get(name).backbone
+                            for name in registry.PAPER_AUDIT}
+"""Each encoder's architecture, read off its own declaration.
 
-``Encoder.architecture`` says only ViT, CNN or UNet, and on that reading fourteen of the sixteen
-are the same architecture. Grouping by IDENTIFIER is the opposite error and the one this table
-replaces: every identifier is distinct, so that grouping finds no shared architecture at all and
-quietly concludes that a matched floor needs one network per encoder.
+Was a hand-written table beside the registry, which is one of the four places a new model had to
+be added and the only one whose omission failed silently: an encoder missing from it had no
+architecture-matched untrained floor and nothing complained. ``Encoder.backbone`` now carries it
+and ``Encoder.__post_init__`` refuses an empty one, so the omission is a construction error.
 
-Both readings are wrong in the same place. MAE-B and Sup-ViT-B are two pretrainings of
-``vit_base_patch16_224``; SAM, MedSAM and UltraSAM are three of ``sam-vit-base``. Those are the
-two groups where a matched floor needs TWO untrained networks, because pairing two encoders that
-share an architecture against a single untrained network of that architecture compares a pair
-with itself.
-
-BiomedCLIP's visual tower is also a ViT-B/16, and it is listed separately because it is built by
-open_clip rather than timm. The two differ in initialisation and in how the tower is wrapped, so
-treating them as one architecture would mean an untrained counterpart built by the wrong
-library.
+The reasoning for why neither ``architecture`` nor ``identifier`` can replace it, and which two
+groups need two untrained networks, is on ``Encoder.backbone``.
 """
 
 

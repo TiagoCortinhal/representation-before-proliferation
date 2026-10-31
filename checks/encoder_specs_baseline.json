@@ -1,0 +1,499 @@
+{
+ "backbone": {
+  "BiomedCLIP": "open_clip/vit_base_patch16_224",
+  "CLIP-LAION-B": "open_clip/ViT-B-16",
+  "ConvNeXt-B": "timm/convnext_base",
+  "DINOv2": "timm/vit_small_patch14_dinov2",
+  "DINOv2-B": "timm/vit_base_patch14_dinov2",
+  "FetalCLIP": "open_clip/ViT-L-14",
+  "MAE-B": "timm/vit_base_patch16_224",
+  "MOFO": "local/cswin",
+  "MedSAM": "hf/sam-vit-base",
+  "RAD-DINO": "hf/dinov2-vit-base-patch14",
+  "ResNet50": "timm/resnet50",
+  "SAM": "hf/sam-vit-base",
+  "SD-DIFT": "diffusers/sd-turbo",
+  "Sup-ViT-B": "timm/vit_base_patch16_224",
+  "USFM": "local/beit-base",
+  "UltraSAM": "hf/sam-vit-base"
+ },
+ "counterparts": {
+  "BiomedCLIP": {
+   "buildable": true,
+   "detail": "",
+   "family": "OPEN_CLIP",
+   "identifier": "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+   "random_name": "BiomedCLIP-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "open_clip.create_model(identifier, pretrained=None)"
+  },
+  "CLIP-LAION-B": {
+   "buildable": true,
+   "detail": "",
+   "family": "OPEN_CLIP",
+   "identifier": "ViT-B-16",
+   "random_name": "CLIP-LAION-B-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "open_clip.create_model(identifier, pretrained=None)"
+  },
+  "ConvNeXt-B": {
+   "buildable": true,
+   "detail": "",
+   "family": "TIMM",
+   "identifier": "convnext_base.fb_in22k_ft_in1k",
+   "random_name": "ConvNeXt-B-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "timm.create_model(identifier, pretrained=False)"
+  },
+  "DINOv2": {
+   "buildable": true,
+   "detail": "",
+   "family": "TIMM",
+   "identifier": "hf-hub:timm/vit_small_patch14_dinov2.lvd142m",
+   "random_name": "DINOv2-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "timm.create_model(identifier, pretrained=False)"
+  },
+  "DINOv2-B": {
+   "buildable": true,
+   "detail": "",
+   "family": "TIMM",
+   "identifier": "hf-hub:timm/vit_base_patch14_dinov2.lvd142m",
+   "random_name": "DINOv2-B-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "timm.create_model(identifier, pretrained=False)"
+  },
+  "FetalCLIP": {
+   "buildable": true,
+   "detail": "built from the local architecture with the checkpoint load skipped",
+   "family": "LOCAL",
+   "identifier": "ViT-L-14",
+   "random_name": "FetalCLIP-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "the local builder, with the checkpoint load skipped"
+  },
+  "MAE-B": {
+   "buildable": true,
+   "detail": "",
+   "family": "TIMM",
+   "identifier": "hf-hub:timm/vit_base_patch16_224.mae",
+   "random_name": "MAE-B-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "timm.create_model(identifier, pretrained=False)"
+  },
+  "MOFO": {
+   "buildable": false,
+   "detail": "$MOFO_CODE is not set and no MOFO source was found, so CSWin cannot be instantiated here. Every pair involving MOFO is unmatched rather than approximated by a different architecture",
+   "family": "LOCAL",
+   "identifier": "mofo-cswin",
+   "random_name": "MOFO-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "the local builder, with the checkpoint load skipped"
+  },
+  "MedSAM": {
+   "buildable": true,
+   "detail": "",
+   "family": "HUGGINGFACE",
+   "identifier": "flaviagiammarino/medsam-vit-base",
+   "random_name": "MedSAM-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "AutoModel.from_config(AutoConfig.from_pretrained(identifier))"
+  },
+  "RAD-DINO": {
+   "buildable": true,
+   "detail": "",
+   "family": "HUGGINGFACE",
+   "identifier": "microsoft/rad-dino",
+   "random_name": "RAD-DINO-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "AutoModel.from_config(AutoConfig.from_pretrained(identifier))"
+  },
+  "ResNet50": {
+   "buildable": true,
+   "detail": "",
+   "family": "TIMM",
+   "identifier": "resnet50.a1_in1k",
+   "random_name": "ResNet50-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "timm.create_model(identifier, pretrained=False)"
+  },
+  "SAM": {
+   "buildable": true,
+   "detail": "",
+   "family": "HUGGINGFACE",
+   "identifier": "facebook/sam-vit-base",
+   "random_name": "SAM-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "AutoModel.from_config(AutoConfig.from_pretrained(identifier))"
+  },
+  "SD-DIFT": {
+   "buildable": true,
+   "detail": "",
+   "family": "DIFFUSION",
+   "identifier": "stabilityai/sd-turbo",
+   "random_name": "SD-DIFT-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "UNet2DConditionModel.from_config and AutoencoderKL.from_config, both randomised"
+  },
+  "Sup-ViT-B": {
+   "buildable": true,
+   "detail": "",
+   "family": "TIMM",
+   "identifier": "hf-hub:timm/vit_base_patch16_224.augreg2_in21k_ft_in1k",
+   "random_name": "Sup-ViT-B-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "timm.create_model(identifier, pretrained=False)"
+  },
+  "USFM": {
+   "buildable": true,
+   "detail": "built from the local architecture with the checkpoint load skipped",
+   "family": "LOCAL",
+   "identifier": "usfm-beit-base",
+   "random_name": "USFM-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "the local builder, with the checkpoint load skipped"
+  },
+  "UltraSAM": {
+   "buildable": true,
+   "detail": "built from the local architecture with the checkpoint load skipped",
+   "family": "LOCAL",
+   "identifier": "ultrasam-vit-base",
+   "random_name": "UltraSAM-random",
+   "random_options": {
+    "random_init": true,
+    "seed": 0
+   },
+   "route": "the local builder, with the checkpoint load skipped"
+  }
+ },
+ "n_encoders": 16,
+ "paper_audit_order": [
+  "FetalCLIP",
+  "DINOv2",
+  "DINOv2-B",
+  "MAE-B",
+  "Sup-ViT-B",
+  "CLIP-LAION-B",
+  "BiomedCLIP",
+  "RAD-DINO",
+  "ResNet50",
+  "ConvNeXt-B",
+  "SAM",
+  "MedSAM",
+  "USFM",
+  "UltraSAM",
+  "MOFO",
+  "SD-DIFT"
+ ],
+ "paper_encoders": [
+  "BiomedCLIP",
+  "CLIP-LAION-B",
+  "ConvNeXt-B",
+  "DINOv2",
+  "DINOv2-B",
+  "FetalCLIP",
+  "MAE-B",
+  "MOFO",
+  "MedSAM",
+  "RAD-DINO",
+  "ResNet50",
+  "SAM",
+  "SD-DIFT",
+  "Sup-ViT-B",
+  "USFM",
+  "UltraSAM"
+ ],
+ "specs": {
+  "BiomedCLIP": {
+   "architecture": "ViT",
+   "dim": 512,
+   "domain": "biomedical",
+   "family": "open_clip",
+   "fine_tuned": true,
+   "identifier": "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+   "name": "BiomedCLIP",
+   "objective": "language-image",
+   "options": {},
+   "side": 224,
+   "transform": "shorter_side_crop"
+  },
+  "CLIP-LAION-B": {
+   "architecture": "ViT",
+   "dim": 512,
+   "domain": "natural",
+   "family": "open_clip",
+   "fine_tuned": true,
+   "identifier": "ViT-B-16",
+   "name": "CLIP-LAION-B",
+   "objective": "language-image",
+   "options": {
+    "pretrained": "laion2b_s34b_b88k"
+   },
+   "side": 224,
+   "transform": "shorter_side_crop"
+  },
+  "ConvNeXt-B": {
+   "architecture": "CNN",
+   "dim": 1024,
+   "domain": "natural",
+   "family": "timm",
+   "fine_tuned": true,
+   "identifier": "convnext_base.fb_in22k_ft_in1k",
+   "name": "ConvNeXt-B",
+   "objective": "supervised-classification",
+   "options": {
+    "dynamic_img_size": false
+   },
+   "side": 224,
+   "transform": "stretch"
+  },
+  "DINOv2": {
+   "architecture": "ViT",
+   "dim": 384,
+   "domain": "natural",
+   "family": "timm",
+   "fine_tuned": true,
+   "identifier": "hf-hub:timm/vit_small_patch14_dinov2.lvd142m",
+   "name": "DINOv2",
+   "objective": "self-distillation",
+   "options": {},
+   "side": 224,
+   "transform": "stretch"
+  },
+  "DINOv2-B": {
+   "architecture": "ViT",
+   "dim": 768,
+   "domain": "natural",
+   "family": "timm",
+   "fine_tuned": true,
+   "identifier": "hf-hub:timm/vit_base_patch14_dinov2.lvd142m",
+   "name": "DINOv2-B",
+   "objective": "self-distillation",
+   "options": {},
+   "side": 224,
+   "transform": "stretch"
+  },
+  "FetalCLIP": {
+   "architecture": "ViT",
+   "dim": 1024,
+   "domain": "fetal-ultrasound",
+   "family": "local",
+   "fine_tuned": true,
+   "identifier": "ViT-L-14",
+   "name": "FetalCLIP",
+   "objective": "language-image",
+   "options": {
+    "visual_only": true,
+    "weights_env": "FETALCLIP_WEIGHTS"
+   },
+   "side": 224,
+   "transform": "shorter_side_crop"
+  },
+  "MAE-B": {
+   "architecture": "ViT",
+   "dim": 768,
+   "domain": "natural",
+   "family": "timm",
+   "fine_tuned": true,
+   "identifier": "hf-hub:timm/vit_base_patch16_224.mae",
+   "name": "MAE-B",
+   "objective": "masked-image",
+   "options": {},
+   "side": 224,
+   "transform": "stretch"
+  },
+  "MOFO": {
+   "architecture": "ViT",
+   "dim": 512,
+   "domain": "fetal-ultrasound",
+   "family": "local",
+   "fine_tuned": true,
+   "identifier": "mofo-cswin",
+   "name": "MOFO",
+   "objective": "segmentation",
+   "options": {
+    "batch": 16,
+    "class_num": 10,
+    "code_env": "MOFO_CODE",
+    "normalise": false,
+    "task_prompt": "word_embedding",
+    "weights_env": "MOFO_WEIGHTS"
+   },
+   "side": 224,
+   "transform": "stretch"
+  },
+  "MedSAM": {
+   "architecture": "ViT",
+   "dim": 256,
+   "domain": "biomedical",
+   "family": "huggingface",
+   "fine_tuned": true,
+   "identifier": "flaviagiammarino/medsam-vit-base",
+   "name": "MedSAM",
+   "objective": "segmentation",
+   "options": {
+    "batch": 4,
+    "finetune_batch": 1,
+    "neck": true
+   },
+   "side": 1024,
+   "transform": "stretch"
+  },
+  "RAD-DINO": {
+   "architecture": "ViT",
+   "dim": 768,
+   "domain": "biomedical",
+   "family": "huggingface",
+   "fine_tuned": true,
+   "identifier": "microsoft/rad-dino",
+   "name": "RAD-DINO",
+   "objective": "self-distillation",
+   "options": {},
+   "side": 518,
+   "transform": "shorter_side_crop"
+  },
+  "ResNet50": {
+   "architecture": "CNN",
+   "dim": 2048,
+   "domain": "natural",
+   "family": "timm",
+   "fine_tuned": true,
+   "identifier": "resnet50.a1_in1k",
+   "name": "ResNet50",
+   "objective": "supervised-classification",
+   "options": {
+    "dynamic_img_size": false
+   },
+   "side": 224,
+   "transform": "stretch"
+  },
+  "SAM": {
+   "architecture": "ViT",
+   "dim": 256,
+   "domain": "natural",
+   "family": "huggingface",
+   "fine_tuned": true,
+   "identifier": "facebook/sam-vit-base",
+   "name": "SAM",
+   "objective": "segmentation",
+   "options": {
+    "batch": 4,
+    "finetune_batch": 1,
+    "neck": true
+   },
+   "side": 1024,
+   "transform": "stretch"
+  },
+  "SD-DIFT": {
+   "architecture": "UNet",
+   "dim": 1280,
+   "domain": "natural",
+   "family": "diffusion",
+   "fine_tuned": false,
+   "identifier": "stabilityai/sd-turbo",
+   "name": "SD-DIFT",
+   "objective": "denoising",
+   "options": {
+    "batch": 16,
+    "block": "mid",
+    "timestep": 100,
+    "weights_env": "SD_DIFT_WEIGHTS"
+   },
+   "side": 512,
+   "transform": "stretch"
+  },
+  "Sup-ViT-B": {
+   "architecture": "ViT",
+   "dim": 768,
+   "domain": "natural",
+   "family": "timm",
+   "fine_tuned": true,
+   "identifier": "hf-hub:timm/vit_base_patch16_224.augreg2_in21k_ft_in1k",
+   "name": "Sup-ViT-B",
+   "objective": "supervised-classification",
+   "options": {},
+   "side": 224,
+   "transform": "stretch"
+  },
+  "USFM": {
+   "architecture": "ViT",
+   "dim": 768,
+   "domain": "ultrasound",
+   "family": "local",
+   "fine_tuned": true,
+   "identifier": "usfm-beit-base",
+   "name": "USFM",
+   "objective": "masked-image",
+   "options": {
+    "weights_env": "USFM_WEIGHTS"
+   },
+   "side": 224,
+   "transform": "stretch"
+  },
+  "UltraSAM": {
+   "architecture": "ViT",
+   "dim": 256,
+   "domain": "ultrasound",
+   "family": "local",
+   "fine_tuned": true,
+   "identifier": "ultrasam-vit-base",
+   "name": "UltraSAM",
+   "objective": "segmentation",
+   "options": {
+    "architecture": "facebook/sam-vit-base",
+    "batch": 2,
+    "finetune_batch": 1,
+    "neck": true,
+    "weights_env": "ULTRASAM_WEIGHTS"
+   },
+   "side": 1024,
+   "transform": "stretch"
+  }
+ },
+ "what": "Every audited encoder's declaration and its untrained counterpart, captured at commit before stage 4 moved the three parallel tables onto the declaration. checks/check_encoder_closure.py asserts the tree still matches this exactly. A counterpart regression is silent -- ten of sixteen once returned the PRETRAINED model -- so the floors are pinned here as hard as the specs."
+}

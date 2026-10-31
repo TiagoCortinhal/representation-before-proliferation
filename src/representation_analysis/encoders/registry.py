@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+from ..registry import Registry
+
 
 class Transform(str, Enum):
     """Resize geometry from native frame to input."""
@@ -47,12 +49,50 @@ class Encoder:
     side: int = 224
     options: dict = field(default_factory=dict)
 
+    backbone: str = ""
+    """The architecture this encoder actually is, as ``<library>/<identifier>``.
+
+    Declared here rather than in a table beside the registry, which is where it was: a model added
+    to ``ENCODERS`` and forgotten in that table had no architecture-matched untrained floor, and
+    nothing failed. :meth:`__post_init__` refuses an empty value, so forgetting it is now a
+    construction error at import.
+
+    Neither ``architecture`` nor ``identifier`` can stand in for it, and both readings are wrong in
+    the same place. ``architecture`` says only ViT, CNN or UNet, on which fourteen of the sixteen
+    are identical; ``identifier`` is distinct for every encoder, so grouping by it finds no shared
+    architecture at all and concludes a matched floor needs one network per encoder. The true
+    groups are MAE-B with Sup-ViT-B (two pretrainings of ``vit_base_patch16_224``) and SAM with
+    MedSAM and UltraSAM (three of ``sam-vit-base``), and those are exactly where a matched floor
+    needs TWO untrained networks: pairing two encoders that share an architecture against a single
+    untrained network of it compares a pair with itself.
+
+    BiomedCLIP's visual tower is also a ViT-B/16 and is listed separately because ``open_clip``
+    builds it, not ``timm``; the two differ in initialisation and in how the tower is wrapped, so
+    treating them as one architecture would build the counterpart with the wrong library.
+    """
+
     # Grouping labels.
     architecture: str = UNRECORDED
     objective: str = UNRECORDED
     domain: str = UNRECORDED
     fine_tuned: bool = True
     """False if the fine-tuning arm excludes this model."""
+
+    def __post_init__(self) -> None:
+        """Refuse a declaration that cannot support an architecture-matched floor.
+
+        Here rather than in a check because the cost of the omission is not a failure: ten of the
+        sixteen untrained counterparts once silently returned the PRETRAINED model, which is a
+        floor of exactly 1.0 wearing a floor's name, and nothing downstream could see it. An
+        encoder with no ``backbone`` cannot be grouped, so its floor would be built per encoder
+        and the shared-architecture pairs would go unnoticed.
+        """
+        if not self.backbone:
+            raise ValueError(
+                "encoder %r declares no backbone. It is the architecture the untrained "
+                "counterpart is built from, as '<library>/<identifier>'; without it this encoder "
+                "cannot be grouped with the others that share its architecture and its floor "
+                "would silently be unmatched." % self.name)
 
     def effective_spacing(self, spacing: float, width: int, height: int) -> tuple[float, float]:
         """Horizontal and vertical millimetres per input pixel."""
@@ -105,6 +145,7 @@ ENCODERS: tuple[Encoder, ...] = (
         1024,
         CROP,
         options={"weights_env": "FETALCLIP_WEIGHTS", "visual_only": True},
+        backbone="open_clip/ViT-L-14",
         architecture="ViT",
         objective="language-image",
         domain="fetal-ultrasound",
@@ -115,6 +156,7 @@ ENCODERS: tuple[Encoder, ...] = (
         "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
         512,
         CROP,
+        backbone="open_clip/vit_base_patch16_224",
         architecture="ViT",
         objective="language-image",
         domain="biomedical",
@@ -126,6 +168,7 @@ ENCODERS: tuple[Encoder, ...] = (
         512,
         CROP,
         options={"pretrained": "laion2b_s34b_b88k"},
+        backbone="open_clip/ViT-B-16",
         architecture="ViT",
         objective="language-image",
         domain="natural",
@@ -137,6 +180,7 @@ ENCODERS: tuple[Encoder, ...] = (
         768,
         CROP,
         side=518,
+        backbone="hf/dinov2-vit-base-patch14",
         architecture="ViT",
         objective="self-distillation",
         domain="biomedical",
@@ -146,6 +190,7 @@ ENCODERS: tuple[Encoder, ...] = (
         Family.TIMM,
         "hf-hub:timm/vit_small_patch14_dinov2.lvd142m",
         384,
+        backbone="timm/vit_small_patch14_dinov2",
         architecture="ViT",
         objective="self-distillation",
         domain="natural",
@@ -155,6 +200,7 @@ ENCODERS: tuple[Encoder, ...] = (
         Family.TIMM,
         "hf-hub:timm/vit_base_patch14_dinov2.lvd142m",
         768,
+        backbone="timm/vit_base_patch14_dinov2",
         architecture="ViT",
         objective="self-distillation",
         domain="natural",
@@ -164,6 +210,7 @@ ENCODERS: tuple[Encoder, ...] = (
         Family.TIMM,
         "hf-hub:timm/vit_base_patch16_224.mae",
         768,
+        backbone="timm/vit_base_patch16_224",
         architecture="ViT",
         objective="masked-image",
         domain="natural",
@@ -173,6 +220,7 @@ ENCODERS: tuple[Encoder, ...] = (
         Family.TIMM,
         "hf-hub:timm/vit_base_patch16_224.augreg2_in21k_ft_in1k",
         768,
+        backbone="timm/vit_base_patch16_224",
         architecture="ViT",
         objective="supervised-classification",
         domain="natural",
@@ -183,6 +231,7 @@ ENCODERS: tuple[Encoder, ...] = (
         "convnext_base.fb_in22k_ft_in1k",
         1024,
         options={"dynamic_img_size": False},
+        backbone="timm/convnext_base",
         architecture="CNN",
         objective="supervised-classification",
         domain="natural",
@@ -193,6 +242,7 @@ ENCODERS: tuple[Encoder, ...] = (
         "resnet50.a1_in1k",
         2048,
         options={"dynamic_img_size": False},
+        backbone="timm/resnet50",
         architecture="CNN",
         objective="supervised-classification",
         domain="natural",
@@ -204,6 +254,7 @@ ENCODERS: tuple[Encoder, ...] = (
         "usfm-beit-base",
         768,
         options={"weights_env": "USFM_WEIGHTS"},
+        backbone="local/beit-base",
         architecture="ViT",
         objective="masked-image",
         domain="ultrasound",
@@ -216,6 +267,7 @@ ENCODERS: tuple[Encoder, ...] = (
         256,
         side=1024,
         # Grouping label. options["architecture"] is the loader's model id.
+        backbone="hf/sam-vit-base",
         architecture="ViT",
         objective="segmentation",
         domain="ultrasound",
@@ -243,6 +295,7 @@ ENCODERS: tuple[Encoder, ...] = (
             "task_prompt": "word_embedding",
             "batch": 16,
         },
+        backbone="local/cswin",
         architecture="ViT",
         objective="segmentation",
         domain="fetal-ultrasound",
@@ -255,6 +308,7 @@ ENCODERS: tuple[Encoder, ...] = (
         256,
         side=1024,
         options={"neck": True, "finetune_batch": 1, "batch": 4},
+        backbone="hf/sam-vit-base",
         architecture="ViT",
         objective="segmentation",
         domain="natural",
@@ -266,6 +320,7 @@ ENCODERS: tuple[Encoder, ...] = (
         256,
         side=1024,
         options={"neck": True, "finetune_batch": 1, "batch": 4},
+        backbone="hf/sam-vit-base",
         architecture="ViT",
         objective="segmentation",
         domain="biomedical",
@@ -279,6 +334,7 @@ ENCODERS: tuple[Encoder, ...] = (
         1280,
         side=512,
         options={"weights_env": "SD_DIFT_WEIGHTS", "timestep": 100, "block": "mid", "batch": 16},
+        backbone="diffusers/sd-turbo",
         architecture="UNet",
         objective="denoising",
         domain="natural",
@@ -287,13 +343,40 @@ ENCODERS: tuple[Encoder, ...] = (
 )
 """Every loadable encoder."""
 
-BY_NAME: dict[str, Encoder] = {encoder.name: encoder for encoder in ENCODERS}
+encoders: Registry = Registry("encoder")
+"""Every declared encoder, by name, and the way to add one from outside this file.
+
+The registry was closed: ``ENCODERS`` is a module-level tuple and the ``register`` the released
+code had was dropped, so nothing outside this module could contribute an encoder. Open now, with
+the same refusal the other registries have -- a second declaration under a taken name is an error
+rather than a silent winner chosen by import order.
+
+A declaration, not a class: the entries are frozen :class:`Encoder` instances, because what an
+encoder IS here is data. The loader that turns one into weights is selected by its
+:class:`Family`.
+"""
+
+for _declared in ENCODERS:
+    encoders.add(_declared.name, _declared)
+
+BY_NAME: dict[str, Encoder] = encoders.entries()
+"""Encoders by name, a view of :data:`encoders`."""
+
+
+def register(encoder: Encoder) -> Encoder:
+    """Add an encoder declared outside this module.
+
+    Takes the instance rather than being a decorator, since an ``Encoder`` is a value and not a
+    class. ``BY_NAME`` is refreshed so the two cannot disagree; it is a snapshot rather than a
+    live view because callers iterate it.
+    """
+    encoders.add(encoder.name, encoder)
+    BY_NAME[encoder.name] = encoder
+    return encoder
 
 
 def get(name: str) -> Encoder:
-    if name not in BY_NAME:
-        raise KeyError(f"unknown encoder {name!r}; known: {sorted(BY_NAME)}")
-    return BY_NAME[name]
+    return encoders.get(name)
 
 
 def names() -> list[str]:
