@@ -1,0 +1,2296 @@
+{
+  "schema": "one entry per file: md5, size, shape, dtype, producing commit, machine, date, status. Config resolves pinned paths and digests from here and nowhere else.",
+  "manifest_written_by_commit": "ec3c626391a3fc954086140fb3ba41c86e5d00cd",
+  "manifest_written_on_machine": "media-server",
+  "layout": "caches/<cohort>/<condition>/E_<space>.npy, caches/masks/, caches/derived/",
+  "binaries_present": true,
+  "why_not": null,
+  "totals": {
+    "n_files": 115,
+    "bytes": 1947350109,
+    "scope": "EVERY entry in files, with no exclusion. Stated because it has not always been so and the rule was not recorded: through 75af678 these two fields covered only the 64 entries with machine == \"HPC ctcomp3\" (1,575,732,277 B), silently omitting the three media-server row-set masks that caches/MANIFEST.json also registers under row_sets \u2014 64,040 B. That scope was undocumented here and was being tracked as an open defect (\"manifest totals are silently scoped, fix held\"). Merging the 48 gpu-server caches at e87c456 added them to both fields, which left n_files counting one set and bytes another: neither the old machine rule nor any single new one. Reconciled here over all entries. If the intended scope is narrower, change it here and say so in this field rather than leaving it to be reverse-engineered from arithmetic \u2014 two readers did exactly that and each derived a different plausible rule, because at 75af678 count(machine==\"HPC ctcomp3\") and count(*.npy) were both 64 over DIFFERENT sets of files."
+  },
+  "files": {
+    "caches/FETAL_PLANES/no-text/E_BiomedCLIP.npy": {
+      "md5": "bcbb00408ebde240e6f614744145b088",
+      "size": 12697728,
+      "shape": [
+        12400,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_BiomedCLIP.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_CLIP-LAION-B.npy": {
+      "md5": "e3a6f3712de9496883d375129403d7e4",
+      "size": 12697728,
+      "shape": [
+        12400,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_CLIP-LAION-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_ConvNeXt-B.npy": {
+      "md5": "882f87924e455518ef068cf16028a550",
+      "size": 25395328,
+      "shape": [
+        12400,
+        1024
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_ConvNeXt-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_DINOv2-B.npy": {
+      "md5": "7beb387f7bd03d73c36ab28fd1bd9a96",
+      "size": 19046528,
+      "shape": [
+        12400,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_DINOv2-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_DINOv2.npy": {
+      "md5": "32974f4f3c338783b7666a88999a8497",
+      "size": 9523328,
+      "shape": [
+        12400,
+        384
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_DINOv2.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_FetalCLIP.npy": {
+      "md5": "1ace653ab5f2903436d93e0d387ffbba",
+      "size": 25395328,
+      "shape": [
+        12400,
+        1024
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_FetalCLIP.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_MAE-B.npy": {
+      "md5": "0a359caa0ce3e5f3bf8b975fd6678335",
+      "size": 19046528,
+      "shape": [
+        12400,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_MAE-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_MOFO.npy": {
+      "md5": "0845954686e4e9991b5f0839b110661e",
+      "size": 12697728,
+      "shape": [
+        12400,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_MOFO.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_MedSAM.npy": {
+      "md5": "af1a6e6a970f953792d2c8534aea0160",
+      "size": 6348928,
+      "shape": [
+        12400,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_MedSAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_RAD-DINO.npy": {
+      "md5": "0c096b610f49fc03bdea1b735447c1a0",
+      "size": 19046528,
+      "shape": [
+        12400,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_RAD-DINO.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_ResNet50.npy": {
+      "md5": "11429a615a990b4ada8d778b4ffc3a4b",
+      "size": 50790528,
+      "shape": [
+        12400,
+        2048
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_ResNet50.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_SAM.npy": {
+      "md5": "caa5d72a85cc606075575181947ea116",
+      "size": 6348928,
+      "shape": [
+        12400,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_SAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_SD-DIFT.npy": {
+      "md5": "5bfcf218d4353676a7c1d74051ad3814",
+      "size": 31744128,
+      "shape": [
+        12400,
+        1280
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_SD-DIFT.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_Sup-ViT-B.npy": {
+      "md5": "c442da465481fe45a1ea7de2c035b96a",
+      "size": 19046528,
+      "shape": [
+        12400,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_Sup-ViT-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_USFM.npy": {
+      "md5": "cd702d927641f2f0e8cee661022e8cf0",
+      "size": 19046528,
+      "shape": [
+        12400,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_USFM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/E_UltraSAM.npy": {
+      "md5": "03d08df8829a57f32b9733a1f689e09c",
+      "size": 6348928,
+      "shape": [
+        12400,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/E_UltraSAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/no-text/frames.npz": {
+      "md5": "f1d73c8a14625283428855d50c91a707",
+      "size": 7044692,
+      "shape": null,
+      "dtype": null,
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "kind": "frame listing",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/fp_emb_notext/frames.npz",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_BiomedCLIP.npy": {
+      "md5": "acfd995f8675f9f08c520b30a30030f1",
+      "size": 460928,
+      "shape": [
+        450,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_BiomedCLIP.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_CLIP-LAION-B.npy": {
+      "md5": "56d80975bc56d70be58747285f2d13ca",
+      "size": 460928,
+      "shape": [
+        450,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_CLIP-LAION-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_ConvNeXt-B.npy": {
+      "md5": "1830868daf0565dbc210f84d31dc0ef0",
+      "size": 921728,
+      "shape": [
+        450,
+        1024
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_ConvNeXt-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_DINOv2-B.npy": {
+      "md5": "4a1faa4e9e6d82b44cb34a5fb5574f89",
+      "size": 691328,
+      "shape": [
+        450,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_DINOv2-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_DINOv2.npy": {
+      "md5": "3bbf8a0879e6202a9488f48562b77032",
+      "size": 345728,
+      "shape": [
+        450,
+        384
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_DINOv2.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_FetalCLIP.npy": {
+      "md5": "92c3541fda608aa3690616652288499d",
+      "size": 921728,
+      "shape": [
+        450,
+        1024
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_FetalCLIP.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_MAE-B.npy": {
+      "md5": "fa445ec1c2e029e1a5466fafc982469f",
+      "size": 691328,
+      "shape": [
+        450,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_MAE-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_MOFO.npy": {
+      "md5": "d9578e47adc9d839ac4b00e7330a9186",
+      "size": 460928,
+      "shape": [
+        450,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_MOFO.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_MedSAM.npy": {
+      "md5": "eb7280e0fea5053871963efa80d6d8cc",
+      "size": 230528,
+      "shape": [
+        450,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_MedSAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_RAD-DINO.npy": {
+      "md5": "ac8b22ed0d92e989bc47e9bb845cf748",
+      "size": 691328,
+      "shape": [
+        450,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_RAD-DINO.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_ResNet50.npy": {
+      "md5": "21b832f61d74423c9dc7ae57a75b150f",
+      "size": 1843328,
+      "shape": [
+        450,
+        2048
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_ResNet50.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_SAM.npy": {
+      "md5": "daa461c3a268a110cd9b48ffbb098ca5",
+      "size": 230528,
+      "shape": [
+        450,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_SAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_SD-DIFT.npy": {
+      "md5": "8fc51c2569e542dc31c9f75af7f1def2",
+      "size": 1152128,
+      "shape": [
+        450,
+        1280
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_SD-DIFT.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_Sup-ViT-B.npy": {
+      "md5": "7ba1ceb365016e2a3a37c2da9f077a21",
+      "size": 691328,
+      "shape": [
+        450,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_Sup-ViT-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_USFM.npy": {
+      "md5": "61cd3033ed2c6bb2a2ca9420c11b5939",
+      "size": 691328,
+      "shape": [
+        450,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_USFM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/E_UltraSAM.npy": {
+      "md5": "6be2c5b3524711052e60246e16c762c2",
+      "size": 230528,
+      "shape": [
+        450,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/E_UltraSAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/AFRICAN_PLANES/no-text/frames.npz": {
+      "md5": "8ea45ed97c41813a8320e185da3ae73d",
+      "size": 210036,
+      "shape": null,
+      "dtype": null,
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "kind": "frame listing",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/afr_emb_notext/frames.npz",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_BiomedCLIP.npy": {
+      "md5": "94bf9d86b6c6457a12656ac41e5728cd",
+      "size": 434304,
+      "shape": [
+        424,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_BiomedCLIP.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_CLIP-LAION-B.npy": {
+      "md5": "85f0ce5aad0e49625c64746c9475fe73",
+      "size": 434304,
+      "shape": [
+        424,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_CLIP-LAION-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_ConvNeXt-B.npy": {
+      "md5": "31555eb7a6a24e5c65e04479ca6a6955",
+      "size": 868480,
+      "shape": [
+        424,
+        1024
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_ConvNeXt-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_DINOv2-B.npy": {
+      "md5": "34e8b837066fb0d8081340c005cc43d9",
+      "size": 651392,
+      "shape": [
+        424,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_DINOv2-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_DINOv2.npy": {
+      "md5": "f2abd7ff07e42234c998f3b7f70a4f6e",
+      "size": 325760,
+      "shape": [
+        424,
+        384
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_DINOv2.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_FetalCLIP.npy": {
+      "md5": "c8cb4a3f327d1629d509d68da0fd3f91",
+      "size": 868480,
+      "shape": [
+        424,
+        1024
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_FetalCLIP.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_MAE-B.npy": {
+      "md5": "197aa57f35aff2ed2dddc7fb72ada75c",
+      "size": 651392,
+      "shape": [
+        424,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_MAE-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_MOFO.npy": {
+      "md5": "b457b525edb7b26e6d20934b6ca89484",
+      "size": 434304,
+      "shape": [
+        424,
+        512
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_MOFO.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_MedSAM.npy": {
+      "md5": "c8595c7aabd3baf0286758fa71737c1c",
+      "size": 217216,
+      "shape": [
+        424,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_MedSAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_RAD-DINO.npy": {
+      "md5": "6482b1b6925505ccf3f290830953ca7f",
+      "size": 651392,
+      "shape": [
+        424,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_RAD-DINO.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_ResNet50.npy": {
+      "md5": "63ef7489ed879fe27038820ce3573f14",
+      "size": 1736832,
+      "shape": [
+        424,
+        2048
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_ResNet50.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_SAM.npy": {
+      "md5": "49262a2ca838711614243560c83c4628",
+      "size": 217216,
+      "shape": [
+        424,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_SAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_SD-DIFT.npy": {
+      "md5": "be1e03437ccf20056576bab686c35a30",
+      "size": 1085568,
+      "shape": [
+        424,
+        1280
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_SD-DIFT.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_Sup-ViT-B.npy": {
+      "md5": "9c156eb42dcf603bfb7c8d3a2da6ca3a",
+      "size": 651392,
+      "shape": [
+        424,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_Sup-ViT-B.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_USFM.npy": {
+      "md5": "cc8450c3db0fc7a651d6e5ee817e7d26",
+      "size": 651392,
+      "shape": [
+        424,
+        768
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_USFM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/UCL/no-text/E_UltraSAM.npy": {
+      "md5": "dc719408bd4b0ebca1ce97e99282ed5b",
+      "size": 217216,
+      "shape": [
+        424,
+        256
+      ],
+      "dtype": "float16",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "kind": "embedding cache",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-04",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/ucl_emb_notext_v2/E_UltraSAM.npy",
+      "frame_order_verified": false,
+      "frame_order_note": "frame order not recorded at extraction; not independently verifiable"
+    },
+    "caches/FETAL_PLANES/none/E_resnet50_s0.npy": {
+      "md5": "919e29ae1b5c155bd468ae990923ba45",
+      "size": 98779264,
+      "shape": [
+        12058,
+        2048
+      ],
+      "dtype": "float32",
+      "cohort": "FETAL_PLANES",
+      "condition": "none",
+      "kind": "untrained control network",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-14",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/baselines_r105_part2/rand/E_resnet50_s0.npy"
+    },
+    "caches/FETAL_PLANES/none/E_resnet50_s1.npy": {
+      "md5": "676f720ac67a4fce30379787c24e0494",
+      "size": 98779264,
+      "shape": [
+        12058,
+        2048
+      ],
+      "dtype": "float32",
+      "cohort": "FETAL_PLANES",
+      "condition": "none",
+      "kind": "untrained control network",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-14",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/baselines_r105_part2/rand/E_resnet50_s1.npy"
+    },
+    "caches/FETAL_PLANES/none/E_resnet50_s2.npy": {
+      "md5": "4440b913b31c82c3f17e90cc017f6884",
+      "size": 98779264,
+      "shape": [
+        12058,
+        2048
+      ],
+      "dtype": "float32",
+      "cohort": "FETAL_PLANES",
+      "condition": "none",
+      "kind": "untrained control network",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-14",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/baselines_r105_part2/rand/E_resnet50_s2.npy"
+    },
+    "caches/FETAL_PLANES/none/E_vitb16_s0.npy": {
+      "md5": "62096e2a6db0732174ac07760bbdfd18",
+      "size": 37042304,
+      "shape": [
+        12058,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "FETAL_PLANES",
+      "condition": "none",
+      "kind": "untrained control network",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-14",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/baselines_r105_part2/rand/E_vitb16_s0.npy"
+    },
+    "caches/FETAL_PLANES/none/E_vitb16_s1.npy": {
+      "md5": "07b2b268e13c9b87296c4a47ba60c03f",
+      "size": 37042304,
+      "shape": [
+        12058,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "FETAL_PLANES",
+      "condition": "none",
+      "kind": "untrained control network",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-14",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/baselines_r105_part2/rand/E_vitb16_s1.npy"
+    },
+    "caches/FETAL_PLANES/none/E_vitb16_s2.npy": {
+      "md5": "0013310af04d44922ba494beec086472",
+      "size": 37042304,
+      "shape": [
+        12058,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "FETAL_PLANES",
+      "condition": "none",
+      "kind": "untrained control network",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-14",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/baselines_r105_part2/rand/E_vitb16_s2.npy"
+    },
+    "caches/FETAL_PLANES/none/pixels32.npy": {
+      "md5": "f9e610194af1a92c29512145445cd653",
+      "size": 49389696,
+      "shape": [
+        12058,
+        1024
+      ],
+      "dtype": "float32",
+      "cohort": "FETAL_PLANES",
+      "condition": "none",
+      "kind": "pixel baseline",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-14",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/baselines_r105_part2/pixels32.npy"
+    },
+    "caches/masks/a_prime_donors.npy": {
+      "md5": "e3d471dd0ba7a22f2056c4ce82d997b1",
+      "size": 289520,
+      "shape": [
+        12058,
+        3
+      ],
+      "dtype": "int64",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "control array",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/out_controls/a_prime_donors.npy"
+    },
+    "caches/masks/cone_grid.npy": {
+      "md5": "88a906549fc8e9f447f6dbb1e2c8bced",
+      "size": 790233216,
+      "shape": [
+        12058,
+        256,
+        256
+      ],
+      "dtype": "bool",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "control array",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/out_controls/cone_grid.npy"
+    },
+    "caches/masks/cone_intersection.npy": {
+      "md5": "44f3b8f147b0192ca7b6c6ef7a142792",
+      "size": 262272,
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "bool",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "control array",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-26",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/out_controls/cone_intersection.npy"
+    },
+    "caches/masks/keep_over_frames_q005.npy": {
+      "md5": "6ec8deab779aa2d7410639da967c6401",
+      "size": 262272,
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "bool",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "control array",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-26",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/out_controls/keep_over_frames_q005.npy"
+    },
+    "caches/masks/keep_over_scanners_q005.npy": {
+      "md5": "1987f9e97ba4c0ccf82a02ab95edc762",
+      "size": 262272,
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "bool",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "control array",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-26",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/out_controls/keep_over_scanners_q005.npy"
+    },
+    "caches/masks/block_m_rows.npy": {
+      "md5": "1c181e07fd5274fcfd4f41d24aee223f",
+      "size": 21544,
+      "shape": [
+        2677
+      ],
+      "dtype": "int64",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "brain rows, mask-bearing (2,677)",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/block_m_rows.npy"
+    },
+    "caches/derived/cv_distances.json": {
+      "md5": "061d10da9cb2f6f15d1f6234fa4a9fbc",
+      "size": 4258517,
+      "shape": null,
+      "dtype": null,
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "canonical cross-validated distances",
+      "produced_by_commit": "pre-refactor; produced before this repository existed",
+      "machine": "HPC ctcomp3",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/canonical/cv_distances.json"
+    },
+    "caches/masks/block_m_rows_mask_bearing.npy": {
+      "md5": "1c181e07fd5274fcfd4f41d24aee223f",
+      "size": 21544,
+      "shape": [
+        2677
+      ],
+      "dtype": "int64",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "row set (mask_bearing)",
+      "produced_by_commit": "run_head_masks.py / K80 head_windows",
+      "machine": "media-server",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/block_m_rows_mask_bearing.npy"
+    },
+    "caches/masks/block_m_rows_both_windows.npy": {
+      "md5": "508252811e19b9881c4f7fd99a36648a",
+      "size": 20632,
+      "shape": [
+        2563
+      ],
+      "dtype": "int64",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "row set (shared_both_windows)",
+      "produced_by_commit": "run_head_masks.py / K80 head_windows",
+      "machine": "media-server",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/bundles/k80_task2/block_m_rows_both_windows.npy"
+    },
+    "caches/masks/block_m_rows_image_present.npy": {
+      "md5": "1ba36012b6a6f742e456e2a208021de6",
+      "size": 21864,
+      "shape": [
+        2717
+      ],
+      "dtype": "int64",
+      "cohort": "FETAL_PLANES",
+      "condition": "n/a",
+      "kind": "row set (image_present)",
+      "produced_by_commit": "run_head_masks.py / K80 head_windows",
+      "machine": "media-server",
+      "date": "2026-10-28",
+      "status": "superseded",
+      "in_repository": true,
+      "source_when_measured": "/home/tiago/refactor_data/block_m_rows_image_present.npy"
+    },
+    "caches/fetal_planes_brain/none/E_BiomedCLIP.npy": {
+      "md5": "2e80a7e783ceb309be1ebe1888e55c8b",
+      "size": 5482624,
+      "shape": [
+        2677,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_BiomedCLIP.npy"
+    },
+    "caches/fetal_planes_brain/none/E_CLIP-LAION-B.npy": {
+      "md5": "80593ff4a046ac78f86f6f93b5bb1750",
+      "size": 5482624,
+      "shape": [
+        2677,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_CLIP-LAION-B.npy"
+    },
+    "caches/fetal_planes_brain/none/E_ConvNeXt-B.npy": {
+      "md5": "0b602632d12916d011e912797a790f65",
+      "size": 10965120,
+      "shape": [
+        2677,
+        1024
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_ConvNeXt-B.npy"
+    },
+    "caches/fetal_planes_brain/none/E_DINOv2-B.npy": {
+      "md5": "caf76264a544bac75fac6422425b5cff",
+      "size": 8223872,
+      "shape": [
+        2677,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_DINOv2-B.npy"
+    },
+    "caches/fetal_planes_brain/none/E_DINOv2.npy": {
+      "md5": "9a20f65d8d9b4a2a121a13e8cbd8f59d",
+      "size": 4112000,
+      "shape": [
+        2677,
+        384
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_DINOv2.npy"
+    },
+    "caches/fetal_planes_brain/none/E_FetalCLIP.npy": {
+      "md5": "dabd4111df85bf8c3e9e2f262dc14cf0",
+      "size": 10965120,
+      "shape": [
+        2677,
+        1024
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_FetalCLIP.npy"
+    },
+    "caches/fetal_planes_brain/none/E_MAE-B.npy": {
+      "md5": "109b6f339e510908c49d3706841c8e79",
+      "size": 8223872,
+      "shape": [
+        2677,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_MAE-B.npy"
+    },
+    "caches/fetal_planes_brain/none/E_MOFO.npy": {
+      "md5": "906c3130cbd55ab2aa4fb4b148825dfd",
+      "size": 5482624,
+      "shape": [
+        2677,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_MOFO.npy"
+    },
+    "caches/fetal_planes_brain/none/E_MedSAM.npy": {
+      "md5": "87711a2a7d4b32f991ab78eca8f924f3",
+      "size": 2741376,
+      "shape": [
+        2677,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_MedSAM.npy"
+    },
+    "caches/fetal_planes_brain/none/E_RAD-DINO.npy": {
+      "md5": "5bc428a3aeaf722a32804e82093b5e36",
+      "size": 8223872,
+      "shape": [
+        2677,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_RAD-DINO.npy"
+    },
+    "caches/fetal_planes_brain/none/E_ResNet50.npy": {
+      "md5": "c8d46b2f9720b030c2c360d0c805751c",
+      "size": 21930112,
+      "shape": [
+        2677,
+        2048
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_ResNet50.npy"
+    },
+    "caches/fetal_planes_brain/none/E_SAM.npy": {
+      "md5": "1cb0171cc5f3b92e7471381823a1d0e4",
+      "size": 2741376,
+      "shape": [
+        2677,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_SAM.npy"
+    },
+    "caches/fetal_planes_brain/none/E_SD-DIFT.npy": {
+      "md5": "e10d0cf79ca24735e570c313a2c33381",
+      "size": 13706368,
+      "shape": [
+        2677,
+        1280
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_SD-DIFT.npy"
+    },
+    "caches/fetal_planes_brain/none/E_Sup-ViT-B.npy": {
+      "md5": "bd2e9b1b3421096e72f1f9e21b8361b6",
+      "size": 8223872,
+      "shape": [
+        2677,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "d64b5abad22673cb27b0947a32c6f2b3dcc8e765",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_Sup-ViT-B.npy"
+    },
+    "caches/fetal_planes_brain/none/E_USFM.npy": {
+      "md5": "84a6525b2b9113d7da66978d16f1a644",
+      "size": 8223872,
+      "shape": [
+        2677,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "11d4bddd811dc1673babe5b5324fb69c2c8b37a9",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_USFM.npy"
+    },
+    "caches/fetal_planes_brain/none/E_UltraSAM.npy": {
+      "md5": "17bc57b8a99615c81313df06b425377e",
+      "size": 2741376,
+      "shape": [
+        2677,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/none/E_UltraSAM.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_BiomedCLIP.npy": {
+      "md5": "44670120e138091a6dd2ecfb7ad31c47",
+      "size": 5249152,
+      "shape": [
+        2563,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_BiomedCLIP.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_CLIP-LAION-B.npy": {
+      "md5": "81d15dc0a6a36ae5df92437b04e900d8",
+      "size": 5249152,
+      "shape": [
+        2563,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_CLIP-LAION-B.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_ConvNeXt-B.npy": {
+      "md5": "f86144a20fcf460e6d5caa320cda2f2d",
+      "size": 10498176,
+      "shape": [
+        2563,
+        1024
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_ConvNeXt-B.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_DINOv2-B.npy": {
+      "md5": "1b169bcdaa3eb24805a9e91dde3b36ca",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_DINOv2-B.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_DINOv2.npy": {
+      "md5": "a891e365555ed0a8c30b40d8f4659aa8",
+      "size": 3936896,
+      "shape": [
+        2563,
+        384
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "8a39a5014b2e47af04ddf03a2690d3c9a0ec7d5d",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_DINOv2.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_FetalCLIP.npy": {
+      "md5": "336c5ce4db896aff85164b40468d9e56",
+      "size": 10498176,
+      "shape": [
+        2563,
+        1024
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_FetalCLIP.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_MAE-B.npy": {
+      "md5": "9d7b31f98f9c0ced06791bf954433218",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_MAE-B.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_MOFO.npy": {
+      "md5": "2f82dc5af51729f3bbbbccaea9b79c05",
+      "size": 5249152,
+      "shape": [
+        2563,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_MOFO.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_MedSAM.npy": {
+      "md5": "ee844f2bc83d0aa423c357020a04043b",
+      "size": 2624640,
+      "shape": [
+        2563,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_MedSAM.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_RAD-DINO.npy": {
+      "md5": "02b7ec4cec4b76aee4ed88c0b332a06a",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_RAD-DINO.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_ResNet50.npy": {
+      "md5": "d39b9a03f0039f7300ff69933dff0a12",
+      "size": 20996224,
+      "shape": [
+        2563,
+        2048
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "8a39a5014b2e47af04ddf03a2690d3c9a0ec7d5d",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_ResNet50.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_SAM.npy": {
+      "md5": "56269423758ccdf560eea1cbdc024a24",
+      "size": 2624640,
+      "shape": [
+        2563,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_SAM.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_SD-DIFT.npy": {
+      "md5": "8cd27919dc8a878b148b519a959ce106",
+      "size": 13122688,
+      "shape": [
+        2563,
+        1280
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_SD-DIFT.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_Sup-ViT-B.npy": {
+      "md5": "4a731a3f7583ecf1c61001c648694813",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_Sup-ViT-B.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_USFM.npy": {
+      "md5": "a00a3aac183125e87ed1aa420653b121",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "11d4bddd811dc1673babe5b5324fb69c2c8b37a9",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_USFM.npy"
+    },
+    "caches/fetal_planes_brain/head_window/E_UltraSAM.npy": {
+      "md5": "f11e029748afdc150cc0a65925d77dc2",
+      "size": 2624640,
+      "shape": [
+        2563,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/head_window/E_UltraSAM.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_BiomedCLIP.npy": {
+      "md5": "3e5e23bc198102707f080f962f4cd6e8",
+      "size": 5249152,
+      "shape": [
+        2563,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_BiomedCLIP.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_CLIP-LAION-B.npy": {
+      "md5": "4014b242c6160b99b7f9426087d22d3c",
+      "size": 5249152,
+      "shape": [
+        2563,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_CLIP-LAION-B.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_ConvNeXt-B.npy": {
+      "md5": "9dcb4141097862d1d03ce1ed6f3d359d",
+      "size": 10498176,
+      "shape": [
+        2563,
+        1024
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_ConvNeXt-B.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_DINOv2-B.npy": {
+      "md5": "fb5bb4a71aff3f5e9a5864594dc6a3e9",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_DINOv2-B.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_DINOv2.npy": {
+      "md5": "1afc5ff962829d9b7faafc65c1867687",
+      "size": 3936896,
+      "shape": [
+        2563,
+        384
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_DINOv2.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_FetalCLIP.npy": {
+      "md5": "9aa747f346026b67c325f82c64111046",
+      "size": 10498176,
+      "shape": [
+        2563,
+        1024
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_FetalCLIP.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_MAE-B.npy": {
+      "md5": "2f64bb6767f52dabb3daafe5f57eb506",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_MAE-B.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_MOFO.npy": {
+      "md5": "f5147d0ea9ce8ec3d7088fd760bb8210",
+      "size": 5249152,
+      "shape": [
+        2563,
+        512
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_MOFO.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_MedSAM.npy": {
+      "md5": "2f5cbcdd945edefecbd42526927b2cda",
+      "size": 2624640,
+      "shape": [
+        2563,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_MedSAM.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_RAD-DINO.npy": {
+      "md5": "fea3728c4e7a812a4e6ccd9e1c0242e9",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "5b3e108d196167cf369a72b8272f60d398bfef50",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_RAD-DINO.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_ResNet50.npy": {
+      "md5": "adcb42215308ea3043899fc63283e0e5",
+      "size": 20996224,
+      "shape": [
+        2563,
+        2048
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "8a39a5014b2e47af04ddf03a2690d3c9a0ec7d5d",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-27",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_ResNet50.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_SAM.npy": {
+      "md5": "0c434753653745895b3e403c42b814b0",
+      "size": 2624640,
+      "shape": [
+        2563,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_SAM.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_SD-DIFT.npy": {
+      "md5": "54bdeed947dd8eca61e03d1cf098af39",
+      "size": 13122688,
+      "shape": [
+        2563,
+        1280
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "11d4bddd811dc1673babe5b5324fb69c2c8b37a9",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_SD-DIFT.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_Sup-ViT-B.npy": {
+      "md5": "c9d045d0e59b8e3de152ed230e863267",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "baf600350496236d6750105b10993e3497c40baa",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_Sup-ViT-B.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_USFM.npy": {
+      "md5": "67701d90e85f08868f42dfeb438ff73b",
+      "size": 7873664,
+      "shape": [
+        2563,
+        768
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "11d4bddd811dc1673babe5b5324fb69c2c8b37a9",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_USFM.npy"
+    },
+    "caches/fetal_planes_brain/outside_window/E_UltraSAM.npy": {
+      "md5": "af1cc7acc848846df4c398257443a16c",
+      "size": 2624640,
+      "shape": [
+        2563,
+        256
+      ],
+      "dtype": "float32",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "kind": "embedding cache",
+      "produced_by_commit": "11d4bddd811dc1673babe5b5324fb69c2c8b37a9",
+      "machine": "gpu-server (2x Tesla K80)",
+      "date": "2026-10-28",
+      "status": "current",
+      "in_repository": true,
+      "source_when_measured": "/home/nikhedonias/repo/caches/fetal_planes_brain/outside_window/E_UltraSAM.npy"
+    },
+    "data/derived/FETAL_PLANES_frames_derived.npz": {
+      "md5": "f3e925b1608aedf52de3cc47700a5324",
+      "size": 6647395,
+      "cohort": "FETAL_PLANES",
+      "condition": "derived",
+      "kind": "derived frame list",
+      "derived": true,
+      "produced_by_commit": "3aff4cc",
+      "machine": "hpc",
+      "date": "2026-10-29",
+      "status": "current",
+      "in_repository": true,
+      "what": "cohort.cache_order() for FETAL_PLANES, proven against fp_labels.npz over all 12400 rows (machine, operator, patient identical; plane a proven single-valued relabelling). Replaces no existing record -- the released cache itself carries no frame list."
+    }
+  },
+  "caches": {
+    "caches/FETAL_PLANES/no-text": {
+      "source_directory_name": "fp_emb_notext",
+      "cohort": "FETAL_PLANES",
+      "condition": "no-text",
+      "directory_md5": "8bdff47b458efb0f88a1119947c97bcd",
+      "n_encoder_files": 16,
+      "status": "current",
+      "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Recorded rather than derived from the per-file digests: a second implementation of the same hash is a second thing to get wrong, and it did disagree on the first attempt."
+    },
+    "caches/AFRICAN_PLANES/no-text": {
+      "source_directory_name": "afr_emb_notext",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "no-text",
+      "directory_md5": "c602dde8c2dbfd257fd44dc7cd781515",
+      "n_encoder_files": 16,
+      "status": "current",
+      "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Recorded rather than derived from the per-file digests: a second implementation of the same hash is a second thing to get wrong, and it did disagree on the first attempt."
+    },
+    "caches/UCL/no-text": {
+      "source_directory_name": "ucl_emb_notext_v2",
+      "cohort": "UCL",
+      "condition": "no-text",
+      "directory_md5": "bb1aa2d606b35739dcf913e911295e2e",
+      "n_encoder_files": 16,
+      "status": "current",
+      "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Recorded rather than derived from the per-file digests: a second implementation of the same hash is a second thing to get wrong, and it did disagree on the first attempt."
+    },
+    "REFUSED/afr_emb": {
+      "source_directory_name": "afr_emb",
+      "cohort": "AFRICAN_PLANES",
+      "condition": "unmasked",
+      "directory_md5": "d3c790cd64480b882000c53a0156c46c",
+      "status": "refused",
+      "note": "the UNMASKED African cache. Round 99 served this silently through a raw-cache default. Recorded so the refusal is by content, not by name."
+    },
+    "caches/fetal_planes_brain/none": {
+      "source_directory_name": "caches/fetal_planes_brain/none",
+      "cohort": "fetal_planes_brain",
+      "condition": "none",
+      "directory_md5": "f672f6ff16ac976734a37f98750d3ec8",
+      "n_encoder_files": 16,
+      "row_set": "mask_bearing",
+      "status": "current",
+      "note": "Task 1. md5 over the E_*.npy files, name and content in sorted order, by config.cache_manifest itself rather than a second implementation. source_directory_name is the full relative path on purpose: the bare condition name \"none\" is also a directory under caches/FETAL_PLANES/, and cohort_cache_digest() matches on source_directory_name or cohort, so a bare \"none\" here would let check_cache() resolve the WRONG cache for that path. check_cache(root) passes root.name and therefore cannot address these records as written; resolving that is a change to config.py and belongs to the producer, not to the merge."
+    },
+    "caches/fetal_planes_brain/head_window": {
+      "source_directory_name": "caches/fetal_planes_brain/head_window",
+      "cohort": "fetal_planes_brain",
+      "condition": "head_window",
+      "directory_md5": "6dd5253e7d1002314d4b6726f684f355",
+      "n_encoder_files": 16,
+      "row_set": "shared_both_windows",
+      "status": "current",
+      "note": "Task 1. md5 over the E_*.npy files, name and content in sorted order, by config.cache_manifest itself rather than a second implementation. source_directory_name is the full relative path on purpose: the bare condition name \"none\" is also a directory under caches/FETAL_PLANES/, and cohort_cache_digest() matches on source_directory_name or cohort, so a bare \"none\" here would let check_cache() resolve the WRONG cache for that path. check_cache(root) passes root.name and therefore cannot address these records as written; resolving that is a change to config.py and belongs to the producer, not to the merge."
+    },
+    "caches/fetal_planes_brain/outside_window": {
+      "source_directory_name": "caches/fetal_planes_brain/outside_window",
+      "cohort": "fetal_planes_brain",
+      "condition": "outside_window",
+      "directory_md5": "a1854e064c918faaa659745bc37f761b",
+      "n_encoder_files": 16,
+      "row_set": "shared_both_windows",
+      "status": "current",
+      "note": "Task 1. md5 over the E_*.npy files, name and content in sorted order, by config.cache_manifest itself rather than a second implementation. source_directory_name is the full relative path on purpose: the bare condition name \"none\" is also a directory under caches/FETAL_PLANES/, and cohort_cache_digest() matches on source_directory_name or cohort, so a bare \"none\" here would let check_cache() resolve the WRONG cache for that path. check_cache(root) passes root.name and therefore cannot address these records as written; resolving that is a change to config.py and belongs to the producer, not to the merge."
+    }
+  },
+  "lfs": {
+    "tracked_by": ".gitattributes",
+    "patterns": [
+      "caches/**/*.npy",
+      "caches/**/*.npz",
+      "caches/derived/*.json"
+    ],
+    "not_tracked": "caches/MANIFEST.json, which must stay readable in a diff",
+    "note": "A bundle does NOT carry LFS objects. A second machine needs either the pointer files plus .git/lfs/objects, or the cache files copied directly from the sources recorded per file in source_when_measured."
+  },
+  "row_sets": {
+    "mask_bearing": {
+      "path": "caches/masks/block_m_rows_mask_bearing.npy",
+      "file": "block_m_rows_mask_bearing.npy",
+      "md5": "1c181e07fd5274fcfd4f41d24aee223f",
+      "n_rows": 2677,
+      "dtype": "int64",
+      "status": "current",
+      "source_when_measured": "/home/tiago/refactor_data/block_m_rows_mask_bearing.npy",
+      "what": "2,677 cohort rows carrying a decodable Brain mask. The B1 and M-series row set, and what R1 dense maps are extracted on."
+    },
+    "shared_both_windows": {
+      "path": "caches/masks/block_m_rows_both_windows.npy",
+      "file": "block_m_rows_both_windows.npy",
+      "md5": "508252811e19b9881c4f7fd99a36648a",
+      "n_rows": 2563,
+      "dtype": "int64",
+      "status": "current",
+      "source_when_measured": "/home/tiago/bundles/k80_task2/block_m_rows_both_windows.npy",
+      "what": "2,563 of the mask-bearing rows where BOTH 179 px windows place, so the three head-only arms describe one population. R1 is restricted to these by PATH."
+    },
+    "image_present": {
+      "path": "caches/masks/block_m_rows_image_present.npy",
+      "file": "block_m_rows_image_present.npy",
+      "md5": "1ba36012b6a6f742e456e2a208021de6",
+      "n_rows": 2717,
+      "dtype": "int64",
+      "status": "superseded",
+      "source_when_measured": "/home/tiago/refactor_data/block_m_rows_image_present.npy",
+      "what": "2,717 rows whose frame merely appears in a Trans-* COCO export. SUPERSEDED 28 October: 40 carry no Brain polygon, so head_window and the M4 ellipse are undefined on them."
+    }
+  }
+}

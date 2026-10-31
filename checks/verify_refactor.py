@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>, <tiago.cortinhal@icloud.com>
 
-"""The structural claims in REFACTOR_NOTES.md, re-measured.
+"""The structural claims this tree rests on, measured.
 
 Five checks, each one a claim that can fail:
 

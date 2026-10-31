@@ -1,3 +1,9 @@
 __pycache__/
 *.pyc
 results_refactor/
+
+# Embedding caches, masks and frame lists live in data/ but are not source.
+# MANIFEST.json is, because every digest the code checks is read from it.
+data/*
+!data/MANIFEST.json
+!data/README.md
