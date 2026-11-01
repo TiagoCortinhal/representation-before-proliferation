@@ -49,8 +49,8 @@ def main() -> None:
     local = config.paths.local_frames(paths)
     local_paths = [str(local[path]) for path in paths]
 
-    store = source.masks(Path(args.masks))
-    index_of = source.frame_index(args.listing)
+    store = source.masks(Path(args.masks), "FETAL_PLANES")
+    index_of = source.frame_index(args.listing, "FETAL_PLANES")
 
     print("building %d masked frames into %s" % (len(paths), args.directory), flush=True)
     manifest = frame_cache.build(args.directory, paths, local_paths, source, store, index_of)

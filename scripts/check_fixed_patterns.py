@@ -172,8 +172,8 @@ def main() -> None:
         rows = np.load(config.row_set(block_m.SHARED_ROWS))
         row_record = config.row_set_record(block_m.SHARED_ROWS)
 
-    store = source.masks(Path(args.masks))
-    index_of = source.frame_index(args.listing)
+    store = source.masks(Path(args.masks), "FETAL_PLANES")
+    index_of = source.frame_index(args.listing, "FETAL_PLANES")
     masked = masking_transform(store, index_of, "no-text")
     cones, _ = Controls(config, args.controls).grids()
 

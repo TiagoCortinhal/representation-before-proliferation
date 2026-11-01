@@ -144,9 +144,14 @@ class FrameSource:
 
     # ---- labels --------------------------------------------------------------------------------
 
-    def cohort(self, name: str = "FETAL_PLANES", include_catch_all: bool = False,
+    def cohort(self, name: str, include_catch_all: bool = False,
                min_cell: int | None = None, labels_path: Path | None = None) -> CohortLabels:
         """One cohort's labels, restricted, through that cohort's own label source.
+
+        ``name`` has NO default. It carried ``"FETAL_PLANES"``, which is the defect class that
+        produced wrong indices on the external cohorts: a parameter whose default silently
+        substitutes a value the caller did not intend. No call site relied on it, so removing it
+        costs nothing and makes the substitution impossible rather than merely visible.
 
         Dispatched rather than hard-coded. This method used to resolve every cohort's labels to
         FETAL PLANES' ``fp_labels.npz`` whatever ``name`` said, so asking for another cohort
@@ -220,8 +225,14 @@ class FrameSource:
 
     # ---- frames and masks ------------------------------------------------------------------------
 
-    def masks(self, masks_root: Path, cohort_name: str = "FETAL_PLANES"):
+    def masks(self, masks_root: Path, cohort_name: str):
         """The cone and text mask store, from the copy of the reader INSIDE this package.
+
+        ``cohort_name`` has NO default. It defaulted to ``"FETAL_PLANES"`` and twelve scripts
+        called this with no cohort at all, so a run against another cohort silently read FETAL
+        PLANES' masks: the recorded consequence is wrong indices externally, 32 failed HC18 dense
+        cells and three failed external twin jobs. Nothing about that failure is visible at the
+        call site, which is why the default is gone rather than logged.
 
         It used to import ``detector_masks_local``, a loose file that was never in the
         repository: the module passed its equivalence check while importing something a fresh
@@ -233,7 +244,7 @@ class FrameSource:
         return MaskStore(masks_root, cohort_name)
 
     @staticmethod
-    def frame_index(listing, cohort_name: str = "FETAL_PLANES") -> dict:
+    def frame_index(listing, cohort_name: str) -> dict:
         """Path to mask index, out of the frame listing the mask build wrote.
 
         The map is NOT derivable from the store: shards are keyed by the frame's index in the

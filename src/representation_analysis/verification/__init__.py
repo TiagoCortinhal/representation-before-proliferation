@@ -122,3 +122,77 @@ def verification_report() -> dict:
             "counts": counts,
             "fit_for_results": sorted(name for name, (state, _) in STATE.items()
                                       if state == VERIFIED)}
+
+# --------------------------------------------------------------------------------------------- #
+# the checks themselves: which ones gate a paper number, and which are internal hygiene
+# --------------------------------------------------------------------------------------------- #
+
+GATES_PAPER = "gates-paper-number"
+HYGIENE = "internal-hygiene"
+
+DEMONSTRATED = "demonstrated"
+NOT_DEMONSTRATED = "not-demonstrated"
+CANNOT_DEMONSTRATE_HERE = "cannot-demonstrate-on-a-code-only-host"
+
+CHECKS = {
+    # ---- gates a number on the release manifest's IN list -------------------------------------
+    "equivalence_similarity": (
+        GATES_PAPER, CANNOT_DEMONSTRATE_HERE,
+        "The CKNNA and unbiased-CKA estimators. Manifest experiments 3, 4, 10 and 12 all route "
+        "through the metrics module, and the release reimplements it, so this is the check that "
+        "stands behind the 5.6e-17 agreement the methods must cite. Needs the embedding caches; "
+        "demonstrate it on a host that has them."),
+
+    # ---- internal hygiene: structure, wiring, and ports of the PREVIOUS paper's code ----------
+    "verify_refactor": (HYGIENE, DEMONSTRATED,
+                        "reintroduced CohortLabelsLabels, a double-applied rename inside a method "
+                        "body; the undefined-name pass went red where every import-time check "
+                        "stayed green"),
+    "check_public_api_surface": (HYGIENE, DEMONSTRATED,
+                                 "disabled ProbeSuite.label; all six call sites were reported"),
+    "check_encoder_closure": (HYGIENE, DEMONSTRATED,
+                              "caught an unintended PAPER_ENCODERS reorder during its own stage"),
+    "check_cohort_metadata": (HYGIENE, DEMONSTRATED,
+                              "refused HC18 while its manifest cache record was absent"),
+    "check_registry": (HYGIENE, DEMONSTRATED,
+                       "asserts its own refusals positively: duplicate, unnamed and unknown names"),
+    "check_checks": (HYGIENE, DEMONSTRATED,
+                     "emptied check_registry's result list; it still exited 0 on its own and "
+                     "check_checks reported it as evaluating zero items"),
+    "check_cohort_labels": (HYGIENE, NOT_DEMONSTRATED, "compares against a transcribed copy"),
+    "check_analysis_contract": (HYGIENE, NOT_DEMONSTRATED, "asserts refusals, not yet mutated"),
+    "check_hc18_cohort": (HYGIENE, NOT_DEMONSTRATED, "pins counts and row order"),
+    "equivalence_generation_a": (HYGIENE, NOT_DEMONSTRATED,
+                                 "retired helpers against their replacements, tolerance 0"),
+    "equivalence_legacy_ports": (HYGIENE, NOT_DEMONSTRATED,
+                                 "lifted capabilities against the frozen copy, tolerance 0"),
+    "legacy_manifest": (HYGIENE, NOT_DEMONSTRATED,
+                        "the release's own check that legacy/ is byte-identical, 21/21"),
+}
+"""Every check this tree runs, classified and with its demonstration status.
+
+**The classification is scoped to what is in THIS tree, and that is most of the answer.** Of the
+manifest's fourteen IN-list experiments, the code for GCCA sharedness, lattice enrichment, the
+capability probe, slot churn and the autoencoder ladder is not here at all -- it is the working
+repository. What is here and routes to an IN-list number is the CKNNA estimator, so exactly one
+check falls in the gating class.
+
+Everything else is internal hygiene or an equivalence against the PREVIOUS paper's implementation.
+Those are worth having and are not worth the same obligation: a hygiene check that cannot fail
+wastes a reader's trust, while a gating check that cannot fail can put a wrong number in a table.
+
+``NOT_DEMONSTRATED`` is a recorded status, not a failure. It says the check has never been watched
+going red, which is a weaker claim than passing and is written down rather than assumed away.
+"""
+
+
+def check_report() -> dict:
+    """The checks by class and demonstration status, for a release check to assert against."""
+    out: dict = {"by_class": {}, "gating_not_demonstrated": []}
+    for name, (kind, status, detail) in sorted(CHECKS.items()):
+        out["by_class"].setdefault(kind, []).append(
+            {"check": name, "status": status, "detail": detail})
+        if kind == GATES_PAPER and status == NOT_DEMONSTRATED:
+            out["gating_not_demonstrated"].append(name)
+    out["counts"] = {kind: len(rows) for kind, rows in out["by_class"].items()}
+    return out

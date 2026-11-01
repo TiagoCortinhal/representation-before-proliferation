@@ -111,8 +111,8 @@ def main() -> None:
     print("%d rows, %s" % (len(rows), {s: int((scanner == s).sum())
                                        for s in sorted(set(scanner.tolist()))}), flush=True)
 
-    store = source.masks(Path(args.masks))
-    index_of = source.frame_index(args.listing)
+    store = source.masks(Path(args.masks), "FETAL_PLANES")
+    index_of = source.frame_index(args.listing, "FETAL_PLANES")
     masked = masking_transform(store, index_of, "no-text")
 
     side = int(args.side or radial.SAMPLE_SIDE)

@@ -105,8 +105,8 @@ def main() -> None:
     with np.load(cache / "frames.npz", allow_pickle=True) as stored:
         paths = [str(p) for p in np.array([str(q) for q in stored["path"]])[cohort.keep]]
 
-    store = source.masks(Path(args.masks))
-    index_of = source.frame_index(args.listing)
+    store = source.masks(Path(args.masks), "FETAL_PLANES")
+    index_of = source.frame_index(args.listing, "FETAL_PLANES")
     masked = masking_transform(store, index_of, "no-text")
 
     zoo = EncoderZoo(config)

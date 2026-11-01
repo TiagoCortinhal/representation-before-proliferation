@@ -1,0 +1,378 @@
+{
+ "attributes_by_class": {
+  "CohortLabels": [
+   "has"
+  ],
+  "Controls": [
+   "_encoder_spec",
+   "a_prime_areas",
+   "a_prime_keep",
+   "attach_windows",
+   "b_reference",
+   "b_square",
+   "donors",
+   "extract",
+   "grids",
+   "keep_mask_probe",
+   "native_geometry",
+   "prepared"
+  ],
+  "EmbeddingCache": [
+   "cached",
+   "read_frames",
+   "vectors_path",
+   "write_vectors"
+  ],
+  "EncoderZoo": [
+   "_mofo_source",
+   "construction_report",
+   "counterpart",
+   "counterpart_pair",
+   "describe",
+   "fingerprint",
+   "load",
+   "random_spec",
+   "spec"
+  ],
+  "FrameSource": [
+   "cohort",
+   "embedding",
+   "frame",
+   "frame_index",
+   "masks",
+   "shared_fill"
+  ],
+  "ProbeSuite": [
+   "balanced_accuracy",
+   "classes_of",
+   "decodability",
+   "erasure",
+   "fit",
+   "fit_linear",
+   "folds",
+   "label",
+   "leace",
+   "neighbourhood",
+   "neighbours",
+   "out_of_fold",
+   "out_of_fold_ridge",
+   "probes",
+   "r2",
+   "random_erasure",
+   "ridge_label",
+   "scanner_shift"
+  ],
+  "ReleaseSpace": [
+   "build",
+   "load"
+  ],
+  "Resampler": [
+   "jackknife",
+   "leave_one_group_out",
+   "over_patients",
+   "paired",
+   "patient_groups"
+  ],
+  "Similarity": [
+   "centre",
+   "debiased_cka",
+   "load_category_distances",
+   "pearson",
+   "rbf_cka",
+   "spearman"
+  ],
+  "Stitching": [
+   "folds",
+   "matrix",
+   "neighbours_outside_group",
+   "permuted_cka",
+   "plane_probe",
+   "properties",
+   "reduced",
+   "score_all",
+   "spaces",
+   "summarise",
+   "width"
+  ]
+ },
+ "check": "public_api_surface",
+ "failures": [],
+ "n_accesses": 225,
+ "n_failures": 0,
+ "n_pre_existing": 29,
+ "pre_existing": [
+  {
+   "attribute": "select_recipe",
+   "binding": "adaptation",
+   "file": "scripts/run_adaptation.py",
+   "known_broken": true,
+   "line": 158,
+   "module": "representation_analysis.experiments.transfer.adaptation",
+   "resolved": false
+  },
+  {
+   "attribute": "score_arm",
+   "binding": "adaptation",
+   "file": "scripts/run_adaptation.py",
+   "known_broken": true,
+   "line": 271,
+   "module": "representation_analysis.experiments.transfer.adaptation",
+   "resolved": false
+  },
+  {
+   "attribute": "summarise",
+   "binding": "adaptation",
+   "file": "scripts/run_adaptation.py",
+   "known_broken": true,
+   "line": 384,
+   "module": "representation_analysis.experiments.transfer.adaptation",
+   "resolved": false
+  },
+  {
+   "attribute": "score_arm",
+   "binding": "adaptation",
+   "file": "scripts/run_adaptation.py",
+   "known_broken": true,
+   "line": 303,
+   "module": "representation_analysis.experiments.transfer.adaptation",
+   "resolved": false
+  },
+  {
+   "attribute": "neighbours_outside_group",
+   "binding": "stitching",
+   "file": "scripts/run_brain_subplane.py",
+   "known_broken": true,
+   "line": 98,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "whitened",
+   "binding": "stitching",
+   "file": "scripts/run_brain_subplane.py",
+   "known_broken": true,
+   "line": 99,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "purity",
+   "binding": "stitching",
+   "file": "scripts/run_brain_subplane.py",
+   "known_broken": true,
+   "line": 102,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "patient_folds",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 63,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "within_cell_permutation",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 73,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "neighbours_outside_group",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 75,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "mutual_overlap",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 81,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "permuted_overlap",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 84,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "within_cell_overlap",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 88,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "linear_cka",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 90,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "linear_cka",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 91,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "within_cell_cka",
+   "binding": "stitching",
+   "file": "scripts/run_cka.py",
+   "known_broken": true,
+   "line": 92,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "patient_folds",
+   "binding": "stitching",
+   "file": "scripts/run_crop_retention.py",
+   "known_broken": true,
+   "line": 87,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "retention",
+   "binding": "stitching",
+   "file": "scripts/run_crop_retention.py",
+   "known_broken": true,
+   "line": 125,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "whitened",
+   "binding": "stitching",
+   "file": "scripts/run_crop_retention.py",
+   "known_broken": true,
+   "line": 126,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "whitened",
+   "binding": "stitching",
+   "file": "scripts/run_leace_diagnostic.py",
+   "known_broken": true,
+   "line": 152,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "whitened",
+   "binding": "stitching",
+   "file": "scripts/run_pixel_convergence.py",
+   "known_broken": true,
+   "line": 102,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "patient_folds",
+   "binding": "stitching",
+   "file": "scripts/run_pixel_convergence.py",
+   "known_broken": true,
+   "line": 106,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "plane_probe",
+   "binding": "stitching",
+   "file": "scripts/run_pixel_convergence.py",
+   "known_broken": true,
+   "line": 72,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "neighbours_outside_group",
+   "binding": "stitching",
+   "file": "scripts/run_robustness_row.py",
+   "known_broken": true,
+   "line": 55,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "whitened",
+   "binding": "stitching",
+   "file": "scripts/run_robustness_row.py",
+   "known_broken": true,
+   "line": 56,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "chance_factor_rates",
+   "binding": "stitching",
+   "file": "scripts/run_robustness_row.py",
+   "known_broken": true,
+   "line": 58,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "purity",
+   "binding": "stitching",
+   "file": "scripts/run_robustness_row.py",
+   "known_broken": true,
+   "line": 59,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "all_groupings",
+   "binding": "stitching",
+   "file": "scripts/run_stitch_matrix.py",
+   "known_broken": true,
+   "line": 82,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  },
+  {
+   "attribute": "MatrixBuilder",
+   "binding": "stitching",
+   "file": "scripts/run_stitch_matrix.py",
+   "known_broken": true,
+   "line": 76,
+   "module": "representation_analysis.experiments.agreement.stitching",
+   "resolved": false
+  }
+ ],
+ "resolved_against": {
+  "CohortLabels": "class",
+  "Controls": "instance",
+  "EmbeddingCache": "class",
+  "EncoderZoo": "instance",
+  "FrameSource": "instance",
+  "ProbeSuite": "instance",
+  "ReleaseSpace": "instance",
+  "Resampler": "instance",
+  "Similarity": "instance",
+  "Stitching": "instance"
+ }
+}

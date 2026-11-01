@@ -10,6 +10,16 @@ is left of that agreement once the agreement with the raw pixels is taken out. A
 any of them is uninterpretable on its own, so every method returns its null or its ceiling beside
 its value.
 
+**A methods obligation the paper must carry, recorded here because no notes file ships.**
+The published CKNNA numbers were computed with Huh et al.'s reference ``metrics.py``, which is
+vendored in the WORKING repository and is deliberately not in this release: the release is CC BY
+4.0 and carries this implementation instead. The two are not merely similar -- they agree to
+**5.6e-17** -- and that measurement is the evidence that the substitution is sound. The methods
+section must therefore state plainly that the numbers were produced with the reference
+implementation while the released code reimplements it, and cite that agreement. Stating it is not
+optional: a reader who runs this code and reproduces the table would otherwise have no way to know
+the table did not come from this code.
+
 **The CKA estimator is the debiased one, and that is forced rather than preferred.** The standard
 estimator is inflated when the dimension is large relative to the number of images, which is the
 regime here: 150 components against folds of a few hundred to a few thousand rows. On the check's

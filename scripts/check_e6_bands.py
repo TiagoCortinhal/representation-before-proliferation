@@ -100,8 +100,8 @@ def main() -> None:
     scanner_all = np.array([cohort.machine_names[m] for m in cohort.machine])
     names = np.array([Path(p).stem for p in every])
 
-    store = source.masks(Path(args.masks))
-    index_of = source.frame_index(args.listing)
+    store = source.masks(Path(args.masks), "FETAL_PLANES")
+    index_of = source.frame_index(args.listing, "FETAL_PLANES")
     masked = masking_transform(store, index_of, "no-text")
 
     where = np.flatnonzero(names == args.frame)

@@ -1,0 +1,131 @@
+{
+ "check": "check_checks",
+ "claims": [
+  {
+   "check": "check_registry",
+   "count_key": "n_cases",
+   "detail": "evaluated 13 items (n_cases)",
+   "evaluated": 13,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "check_cohort_metadata",
+   "count_key": "n_cohorts",
+   "detail": "evaluated 4 items (n_cohorts)",
+   "evaluated": 4,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "check_cohort_labels",
+   "count_key": "n_claims",
+   "detail": "evaluated 80 items (n_claims)",
+   "evaluated": 80,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "check_encoder_closure",
+   "count_key": "n_claims",
+   "detail": "evaluated 71 items (n_claims)",
+   "evaluated": 71,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "check_public_api_surface",
+   "count_key": "n_accesses",
+   "detail": "evaluated 225 items (n_accesses)",
+   "evaluated": 225,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "check_analysis_contract",
+   "count_key": "n_claims",
+   "detail": "evaluated 24 items (n_claims)",
+   "evaluated": 24,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "check_hc18_cohort",
+   "count_key": "n_claims",
+   "detail": "evaluated 22 items (n_claims)",
+   "evaluated": 22,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "equivalence_generation_a",
+   "count_key": "n_comparisons",
+   "detail": "evaluated 19 items (n_comparisons)",
+   "evaluated": 19,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "equivalence_legacy_ports",
+   "count_key": "n_comparisons",
+   "detail": "evaluated 25 items (n_comparisons)",
+   "evaluated": 25,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  },
+  {
+   "check": "verify_refactor",
+   "count_key": "sum(results[].total)",
+   "detail": "evaluated 231 items (sum(results[].total))",
+   "evaluated": 231,
+   "exit": 0,
+   "passed": true,
+   "ran": true
+  }
+ ],
+ "failures": [],
+ "n_claims": 10,
+ "n_failures": 0,
+ "not_runnable_here": [
+  "check_cache_reextraction",
+  "check_cross_twins",
+  "check_crosscheck",
+  "check_dift_noise_keying",
+  "check_evidence_regime",
+  "check_floor_shard_identity",
+  "check_head_masks",
+  "check_head_windows",
+  "check_host_guard",
+  "check_no_pointer_reads",
+  "check_radial",
+  "check_random_spec_route",
+  "check_required_paths",
+  "check_scripts_run",
+  "check_spectrum",
+  "check_untrained",
+  "equivalence",
+  "equivalence_adaptation",
+  "equivalence_base",
+  "equivalence_controls",
+  "equivalence_encoders",
+  "equivalence_external",
+  "equivalence_geometry",
+  "equivalence_probes",
+  "equivalence_similarity",
+  "equivalence_spatial",
+  "equivalence_stitching",
+  "import_closure",
+  "legacy_manifest",
+  "stamp",
+  "usfm_cache_reproduction"
+ ]
+}

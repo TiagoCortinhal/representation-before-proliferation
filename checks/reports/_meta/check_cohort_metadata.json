@@ -1,0 +1,135 @@
+{
+ "check": "cohort_metadata",
+ "cohorts": [
+  {
+   "claims": {
+    "cache is not a refused one": {
+     "detail": "not refused",
+     "passed": true
+    },
+    "cache matches manifest": {
+     "detail": "class 'afr_emb_notext', manifest 'afr_emb_notext'",
+     "passed": true
+    },
+    "directory exists under the data root": {
+     "detail": "/mnt/data/tiago/hpc_datasets/AFRICAN_PLANES",
+     "passed": true
+    },
+    "registry key equals class name": {
+     "detail": "registry 'AFRICAN_PLANES', class 'AFRICAN_PLANES'",
+     "passed": true
+    },
+    "resolver agrees with the declaration": {
+     "detail": "cohort_cache('AFRICAN_PLANES') -> afr_emb_notext",
+     "passed": true
+    }
+   },
+   "class": "African",
+   "cohort": "AFRICAN_PLANES",
+   "condition": "no-text",
+   "declared_cache": "afr_emb_notext",
+   "declared_directory": "AFRICAN_PLANES",
+   "manifest_cache": "afr_emb_notext",
+   "manifest_digest": "c602dde8c2dbfd257fd44dc7cd781515"
+  },
+  {
+   "claims": {
+    "cache is not a refused one": {
+     "detail": "not refused",
+     "passed": true
+    },
+    "cache matches manifest": {
+     "detail": "class 'fp_emb_notext', manifest 'fp_emb_notext'",
+     "passed": true
+    },
+    "directory exists under the data root": {
+     "detail": "/mnt/data/tiago/hpc_datasets/FETAL_PLANES_ZENODO",
+     "passed": true
+    },
+    "registry key equals class name": {
+     "detail": "registry 'FETAL_PLANES', class 'FETAL_PLANES'",
+     "passed": true
+    },
+    "resolver agrees with the declaration": {
+     "detail": "cohort_cache('FETAL_PLANES') -> fp_emb_notext",
+     "passed": true
+    }
+   },
+   "class": "FetalPlanes",
+   "cohort": "FETAL_PLANES",
+   "condition": "no-text",
+   "declared_cache": "fp_emb_notext",
+   "declared_directory": "FETAL_PLANES_ZENODO",
+   "manifest_cache": "fp_emb_notext",
+   "manifest_digest": "8bdff47b458efb0f88a1119947c97bcd"
+  },
+  {
+   "claims": {
+    "cache is not a refused one": {
+     "detail": "not refused",
+     "passed": true
+    },
+    "cache matches manifest": {
+     "detail": "class 'hc18_emb', manifest 'hc18_emb'",
+     "passed": true
+    },
+    "directory exists under the data root": {
+     "detail": "/mnt/data/tiago/hpc_datasets/MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026",
+     "passed": true
+    },
+    "registry key equals class name": {
+     "detail": "registry 'HC18', class 'HC18'",
+     "passed": true
+    },
+    "resolver agrees with the declaration": {
+     "detail": "cohort_cache('HC18') -> hc18_emb",
+     "passed": true
+    }
+   },
+   "class": "HC18",
+   "cohort": "HC18",
+   "condition": "none",
+   "declared_cache": "hc18_emb",
+   "declared_directory": "MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026",
+   "manifest_cache": "hc18_emb",
+   "manifest_digest": "be4142b7536559eaba9742e5c8dabd60"
+  },
+  {
+   "claims": {
+    "cache is not a refused one": {
+     "detail": "not refused",
+     "passed": true
+    },
+    "cache matches manifest": {
+     "detail": "class 'ucl_emb_notext_v2', manifest 'ucl_emb_notext_v2'",
+     "passed": true
+    },
+    "directory exists under the data root": {
+     "detail": "/mnt/data/tiago/hpc_datasets/MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026",
+     "passed": true
+    },
+    "registry key equals class name": {
+     "detail": "registry 'UCL', class 'UCL'",
+     "passed": true
+    },
+    "resolver agrees with the declaration": {
+     "detail": "cohort_cache('UCL') -> ucl_emb_notext_v2",
+     "passed": true
+    }
+   },
+   "class": "UCL",
+   "cohort": "UCL",
+   "condition": "no-text",
+   "declared_cache": "ucl_emb_notext_v2",
+   "declared_directory": "MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026",
+   "manifest_cache": "ucl_emb_notext_v2",
+   "manifest_digest": "bb1aa2d606b35739dcf913e911295e2e"
+  }
+ ],
+ "data_root": "/mnt/data/tiago/hpc_datasets",
+ "failures": [],
+ "n_cohorts": 4,
+ "n_failures": 0,
+ "n_skipped": 0,
+ "skipped": []
+}

@@ -123,8 +123,8 @@ def main() -> None:
     scanner_all = np.array([cohort.machine_names[m] for m in cohort.machine])
 
     rows = np.load(args.rows)
-    store = source.masks(Path(args.masks))
-    index_of = source.frame_index(args.listing)
+    store = source.masks(Path(args.masks), "FETAL_PLANES")
+    index_of = source.frame_index(args.listing, "FETAL_PLANES")
     masked = masking_transform(store, index_of, "no-text")
     controls = Controls(config, args.controls)
     cones, texts = controls.grids()

@@ -84,8 +84,8 @@ def main():
         all_paths = [str(p) for p in np.array([str(q) for q in stored["path"]])[cohort.keep]]
     machine_all = np.array([cohort.machine_names[m] for m in cohort.machine])
 
-    store = source.masks(Path(a.masks))
-    index_of = source.frame_index(a.listing)
+    store = source.masks(Path(a.masks), "FETAL_PLANES")
+    index_of = source.frame_index(a.listing, "FETAL_PLANES")
     masked = masking_transform(store, index_of, "no-text")
     controls = Controls(config, a.controls)
 
