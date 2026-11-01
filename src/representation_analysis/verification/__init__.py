@@ -159,15 +159,18 @@ CHECKS = {
     "check_checks": (HYGIENE, DEMONSTRATED,
                      "emptied check_registry's result list; it still exited 0 on its own and "
                      "check_checks reported it as evaluating zero items"),
-    "check_cohort_labels": (HYGIENE, NOT_DEMONSTRATED, "compares against a transcribed copy"),
-    "check_analysis_contract": (HYGIENE, NOT_DEMONSTRATED, "asserts refusals, not yet mutated"),
-    "check_hc18_cohort": (HYGIENE, NOT_DEMONSTRATED, "pins counts and row order"),
-    "equivalence_generation_a": (HYGIENE, NOT_DEMONSTRATED,
-                                 "retired helpers against their replacements, tolerance 0"),
-    "equivalence_legacy_ports": (HYGIENE, NOT_DEMONSTRATED,
-                                 "lifted capabilities against the frozen copy, tolerance 0"),
-    "legacy_manifest": (HYGIENE, NOT_DEMONSTRATED,
-                        "the release's own check that legacy/ is byte-identical, 21/21"),
+    "check_cohort_labels": (HYGIENE, DEMONSTRATED,
+                        "left the operator column unrestricted in FetalPlanesLabels; the port no longer matched the transcribed retired body and the check refused"),
+    "check_analysis_contract": (HYGIENE, DEMONSTRATED,
+                        "made Analysis.execute skip its requirement check; the dispatch-refusal claim went red"),
+    "check_hc18_cohort": (HYGIENE, DEMONSTRATED,
+                        "returned HC18's CSV order instead of sorted order; the row-order claim against the cache's frame list went red"),
+    "equivalence_generation_a": (HYGIENE, DEMONSTRATED,
+                        "perturbed ProbeSuite.balanced_accuracy by 1e-12; the tolerance-0 comparison refused"),
+    "equivalence_legacy_ports": (HYGIENE, DEMONSTRATED,
+                        "shifted the ridge penalty by 0.1 per cent; the comparison against the frozen GroupedRidge refused"),
+    "legacy_manifest": (HYGIENE, DEMONSTRATED,
+                        "added one comment to a frozen legacy file; the hash comparison refused. Restored byte-exactly, verified by md5"),
 }
 """Every check this tree runs, classified and with its demonstration status.
 
@@ -183,6 +186,13 @@ wastes a reader's trust, while a gating check that cannot fail can put a wrong n
 
 ``NOT_DEMONSTRATED`` is a recorded status, not a failure. It says the check has never been watched
 going red, which is a weaker claim than passing and is written down rather than assumed away.
+
+**How a demonstration is done here: perturb the SUBJECT, not the check.** Emptying a check's own
+result list proves only that ``check_checks`` notices an empty run. What the rule asks for is that
+the check refuses a wrong input, so each entry below names the change made to the code the check
+watches, and each was run three times -- clean, mutated, restored -- with the file's md5 compared
+before and after. ``legacy_manifest`` was demonstrated by editing a frozen file and is the one
+where that matters: it was restored byte-exactly and re-verified at 21/21.
 """
 
 
