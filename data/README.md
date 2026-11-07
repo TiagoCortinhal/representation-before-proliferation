@@ -41,11 +41,25 @@ data/
 │   ├── labels/                 # Aligned label arrays (fp_labels.npz, afr_labels.npz, etc.)
 │   └── frame_lists/            # Cohort splits and 20 patient-disjoint matched-brain draws
 │
-├── [Baselines & Sweeps]
+├── [Baselines, Comparisons & Sweeps]
 │   ├── baselines_r105_part2/   # Random initialization weights and baseline representations
+│   ├── embeddings/comparison/  # Comparison populations (ladder_3way, rand_HC18, rand_UCL, rand_AFRICAN_PLANES)
 │   ├── sweeps/finetune_cells/  # Cross-scanner adaptation and fine-tuning cell JSONs (87+ cells)
-│   └── embeddings/finetune/    # Adapted multi-cohort embeddings (90 model-machine-arm cells)
+│   ├── embeddings/finetune/    # Adapted multi-cohort embeddings (90 model-machine-arm cells)
+│   ├── checkpoints/finetuned/  # Saved PyTorch fine-tuning checkpoints (ckpt_*.pt, 87 models)
+│   └── results/                # Archived analysis JSONs (125 paper results)
 ```
+
+---
+
+## Baselines, Comparison Populations and Results
+
+- `data/embeddings/comparison/`:
+  - `ladder_3way/`: Latent-dimension and parameter ladder representations (`E_AE2.npy` ... `E_AE256.npy`, `autoencoder_ladder.json`).
+  - `rand_HC18/`, `rand_UCL/`, `rand_AFRICAN_PLANES/`: Untrained randomly-initialized twin representations for external cohorts.
+- `results/` & `data/results/`: 125 result JSONs across all convergence, geometry, restriction, and capability experiments.
+- `data/scratch/`: Intermediate arrays, experimental audits, and reference proof scripts.
+- `jobs_reference/paper_bundle_code/`: HPC paper bundle batch runners (`jobs/`) and analysis driver scripts (`scripts/`).
 
 ---
 
@@ -53,7 +67,7 @@ data/
 
 - `data/sweeps/finetune_cells/`: Contains JSON logs per fine-tuning cell (`cell_<encoder>_<machine>_<arm>.json`). Each records dataset splits (carved whole patients), probe evaluations, and accuracy before/after adaptation across held-out scanners.
 - `data/embeddings/finetune/`: Four-cohort re-embedded features (`E_FETAL_PLANES.npy`, `E_HC18.npy`, `E_UCL.npy`, `E_AFRICAN.npy`) for each adapted cell.
-- `pretrained_models/finetuned/`: Saved PyTorch model checkpoints (`ckpt_<encoder>_<machine>_<arm>.pt`), untracked in Git.
+- `data/checkpoints/finetuned/` (aliased at `checkpoints/finetuned/` and `pretrained_models/finetuned/`): Saved PyTorch model checkpoints (`ckpt_<encoder>_<machine>_<arm>.pt`), untracked in Git.
 - `jobs_reference/finetune/`: Execution scripts, Slurm batch submitters, and verification utilities (`run_finetune_cell.py`, `ft_main.sbatch`, `ft_sam.sbatch`, `ft_worker.sh`, `collect_cells.py`).
 
 ---

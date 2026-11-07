@@ -17,6 +17,8 @@ data/*
 # Remote syncs and large downloaded model weights
 hpc_midl/
 pretrained_models/
+checkpoints
+checkpoints/
 
 # Internal developer documentation and test suites
 STRUCTURE_AND_FLOW.md
