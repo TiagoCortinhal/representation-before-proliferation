@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..registry import Registry
+from ..registry import datasets
 
 PLANES = ("brain", "abdomen", "femur")
 """Planes shared by every cohort, translated from cohort-specific names on load."""
@@ -81,6 +81,23 @@ class Frames:
     def __len__(self) -> int:
         return len(self.paths)
 
+    def has(self, *fields: str) -> bool:
+        """Whether every named column is present."""
+        return all(getattr(self, name, None) is not None for name in fields)
+
+    def envelope(self) -> dict:
+        """Cohort summary block for result envelopes."""
+        return {
+            "cohort": "FRAMES",
+            "n_frames": len(self),
+            "n_patients": int(len(np.unique(self.patient))),
+            "columns": [
+                name
+                for name in ("subplane", "machine", "operator", "centre", "spacing")
+                if self.has(name)
+            ],
+        }
+
     def require(self, *fields: str) -> None:
         """Raise if any of ``fields`` is missing."""
         missing = [name for name in fields if getattr(self, name, None) is None]
@@ -117,16 +134,6 @@ class Frames:
             spacing=take(self.spacing),
             extra={key: value[keep] for key, value in self.extra.items()},
         )
-
-
-datasets: Registry = Registry("dataset")
-"""Every cohort, by released name, populated by decoration.
-
-Here in ``base`` rather than in the package ``__init__`` so that a concrete cohort needs one
-import to declare itself, and so that the package ``__init__`` can be nothing but a list of
-imports for their side effect. ``cohorts.COHORTS`` is a view of this and is no longer a
-hand-written tuple.
-"""
 
 
 class Cohort(ABC):

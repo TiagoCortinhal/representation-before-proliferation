@@ -170,3 +170,80 @@ class Resampler:
         full = float(statistic(rows))
         replicates = [float(statistic(keep)) for keep in self.leave_one_group_out(patient, rows)]
         return self.jackknife(full, replicates)
+
+
+def encoder_bootstrap(
+    pairs: Sequence[tuple[str, str]],
+    values: Sequence[float] | np.ndarray,
+    encoders: Sequence[str] | None = None,
+    draws: int = 2000,
+    seed: int = 0,
+    percentiles: tuple[float, float] = (2.5, 97.5),
+) -> dict:
+    """Encoder-bootstrap interval for a mean over pairs. Section 1, panel-level statements.
+
+    pairs    sequence of (a, b) encoder names, aligned with values
+    values   the per-pair statistic
+    encoders the panel; defaults to every unique name appearing in pairs
+
+    The ENCODERS are resampled with replacement, not the pairs, because each encoder appears in
+    15 of the 120 pairs and resampling pairs would treat those as independent. Self-pairs are
+    dropped, and the retained pair count per replicate is reported rather than assumed constant.
+    Approved 5 Nov 2026.
+    """
+    values = np.asarray(values, dtype=float)
+    if len(pairs) != len(values):
+        raise ValueError(
+            f"encoder_bootstrap: {len(pairs)} pairs against {len(values)} values"
+        )
+    if encoders is None:
+        seen = []
+        for a, b in pairs:
+            for name in (a, b):
+                if name not in seen:
+                    seen.append(name)
+        encoders = seen
+    encoders = list(encoders)
+
+    lookup = {}
+    for index, (a, b) in enumerate(pairs):
+        lookup[(a, b)] = index
+        lookup[(b, a)] = index
+
+    rng = np.random.default_rng(seed)
+    means, retained = [], []
+    finite = np.isfinite(values)
+    for _ in range(int(draws)):
+        drawn = rng.choice(len(encoders), size=len(encoders), replace=True)
+        names = [encoders[i] for i in drawn]
+        taken = []
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                if names[i] == names[j]:
+                    continue  # a self-pair: dropped, never counted
+                index = lookup.get((names[i], names[j]))
+                if index is not None and finite[index]:
+                    taken.append(index)
+        retained.append(len(taken))
+        means.append(float(np.mean(values[taken])) if taken else float("nan"))
+
+    means = np.asarray(means, dtype=float)
+    usable = means[np.isfinite(means)]
+    low, high = (
+        (float(np.percentile(usable, percentiles[0])), float(np.percentile(usable, percentiles[1])))
+        if usable.size
+        else (float("nan"), float("nan"))
+    )
+    return {
+        "interval": [low, high],
+        "unit": "encoder bootstrap: the 16 encoder labels resampled with replacement",
+        "draws": int(draws),
+        "replicates_usable": int(usable.size),
+        "pairs_retained_mean": float(np.mean(retained)) if retained else float("nan"),
+        "pairs_retained_min": int(min(retained)) if retained else 0,
+        "pairs_retained_max": int(max(retained)) if retained else 0,
+        "pairs_observed": int(len(pairs)),
+        "self_pairs": "dropped",
+        "seed": int(seed),
+    }
+

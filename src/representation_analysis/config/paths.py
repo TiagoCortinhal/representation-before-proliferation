@@ -52,7 +52,12 @@ def cohort_root(cohort: str) -> Path:
 
 def cohort_cache(cohort: str) -> Path:
     """One cohort's embedding cache (the text-filled cache used for the paper)."""
-    return cache_root() / _registry()[cohort].cache
+    name = _registry()[cohort].cache
+    root = cache_root()
+    for candidate in [root / "embeddings" / "pooled" / name, root / "embeddings" / name, root / name]:
+        if candidate.exists():
+            return candidate
+    return root / "embeddings" / "pooled" / name
 
 
 def result(name: str) -> Path:

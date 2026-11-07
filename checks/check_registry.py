@@ -34,6 +34,10 @@ def main() -> int:
     args = parser.parse_args()
 
     from representation_analysis.registry import DuplicateName, Registry, UnknownName
+    from representation_analysis import registry as shared_registries
+    from representation_analysis.cohorts import base as cohort_base
+    from representation_analysis.cohorts import labels as cohort_labels
+    from representation_analysis.encoders import registry as encoder_registry
 
     results = []
 
@@ -104,6 +108,16 @@ def main() -> int:
     record("describe() reports origin",
            shelf.describe()["entries"]["explicit"]["module"].startswith("__main__")
            or "check_registry" in shelf.describe()["entries"]["explicit"]["module"])
+
+    record("cohorts share the dataset registry",
+           cohort_base.datasets is shared_registries.datasets
+           and len(shared_registries.datasets) == 4)
+    record("label sources share their registry",
+           cohort_labels.label_sources is shared_registries.label_sources
+           and len(shared_registries.label_sources) >= 1)
+    record("encoders share their registry",
+           encoder_registry.encoders is shared_registries.encoders
+           and len(shared_registries.encoders) == 16)
 
     # ---- report ----------------------------------------------------------------------------------
     failures = [r["case"] for r in results if not r["passed"]]

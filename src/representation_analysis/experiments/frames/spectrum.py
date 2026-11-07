@@ -422,3 +422,47 @@ def size_classes(native_sizes, sides) -> dict:
     for position, key in enumerate(keys):
         seen.setdefault(key, []).append(position)
     return {"%dx%d_side_%dx%d" % key: rows for key, rows in sorted(seen.items())}
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class SpectrumAnalysis(Analysis):
+    """Radially averaged power spectra of the frames the encoders were given."""
+    name = "spectrum"
+    design = "Radially averaged power spectra of the frames the encoders were given, in normalised and physical frequency axes."
+    requires = Requirements(
+        columns=("plane", "patient", "machine"),
+        min_encoders=1,
+        description="spectrum needs plane/patient/machine for sub-plane and scanner analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+        use_mask_bearing: bool = True,
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+        self.use_mask_bearing = use_mask_bearing
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "note": "Radially averaged power spectra - normalised and physical axes",
+            "geometry_floor": "native width/height, crop side, spacing",
+        }

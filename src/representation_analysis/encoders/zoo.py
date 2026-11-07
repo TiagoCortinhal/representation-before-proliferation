@@ -343,7 +343,7 @@ class EncoderZoo:
         So there is now ONE way to obtain an untrained counterpart, and both the build and the
         check call it. A check that constructs its own is checking its own construction.
         """
-        from .encoders import loading
+        from . import loading
 
         trained = loading.load(self.spec(name), device)
         random = loading.load(self.random_spec(name, seed), device)

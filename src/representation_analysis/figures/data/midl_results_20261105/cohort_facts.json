@@ -1,0 +1,185 @@
+{
+ "design": "Plane composition of the FETAL PLANES analysis set, for the row-E control question.\n\nAnswers one thing: if FETAL PLANES is restricted to its brain-plane frames, how many frames and how\nmany patients remain. That subset would be the clean control for row E -- same category as HC18,\ndifferent site -- and the decision on whether it goes in depends on whether its n is large enough\nnot to be noise. Nothing is run on it here.\n\nAlso reports every plane's count, because the brain share is only interpretable against the others,\nand the per-plane patient counts, since a subset with many frames from few patients is not the same\ncontrol as one with frames spread across patients.\n",
+ "n_frames": 12058,
+ "n_patients": 1670,
+ "planes": {
+  "Other": {
+   "frames": 4197,
+   "patients": 718,
+   "share": 0.3480676729142478,
+   "d_over_n_at_150": 0.035739814152966405,
+   "k_at_0p406pct": 17,
+   "chance_at_that_k": 0.004051477597712107
+  },
+  "Fetal brain": {
+   "frames": 2965,
+   "patients": 1018,
+   "share": 0.24589484159893846,
+   "d_over_n_at_150": 0.050590219224283306,
+   "k_at_0p406pct": 12,
+   "chance_at_that_k": 0.004048582995951417
+  },
+  "Fetal thorax": {
+   "frames": 1689,
+   "patients": 736,
+   "share": 0.14007298059379664,
+   "d_over_n_at_150": 0.08880994671403197,
+   "k_at_0p406pct": 7,
+   "chance_at_that_k": 0.004146919431279621
+  },
+  "Maternal cervix": {
+   "frames": 1540,
+   "patients": 844,
+   "share": 0.12771603914413668,
+   "d_over_n_at_150": 0.09740259740259741,
+   "k_at_0p406pct": 6,
+   "chance_at_that_k": 0.003898635477582846
+  },
+  "Fetal femur": {
+   "frames": 991,
+   "patients": 706,
+   "share": 0.08218610051418146,
+   "d_over_n_at_150": 0.15136226034308778,
+   "k_at_0p406pct": 4,
+   "chance_at_that_k": 0.00404040404040404
+  },
+  "Fetal abdomen": {
+   "frames": 676,
+   "patients": 571,
+   "share": 0.05606236523469896,
+   "d_over_n_at_150": 0.22189349112426035,
+   "k_at_0p406pct": 3,
+   "chance_at_that_k": 0.0044444444444444444
+  }
+ },
+ "brain_label_matches": [
+  "Fetal brain"
+ ],
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+  "executable": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/bin/python",
+  "sys_path": [
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030/src",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python311.zip",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/lib-dynload",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmpvt0k8_8p"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu121",
+   "torch.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "repository": {
+   "worktree": "unavailable (CalledProcessError)",
+   "branch": "unavailable (CalledProcessError)",
+   "commit": "unavailable (CalledProcessError)",
+   "is_linked_worktree": false,
+   "dirty_tracked": 1,
+   "dirty_tracked_files": [
+    "vailable (CalledProcessError)"
+   ],
+   "untracked": 0,
+   "clean_source": false
+  },
+  "machine": {
+   "host": "hpc-node7",
+   "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+   "processor": "Intel(R) Xeon(R) Gold 5220R CPU @ 2.20GHz",
+   "cpu_count": 48,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX\n    not found = AVX512_CNL,AVX512_ICL\n",
+    "threadpools": [
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 8,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "12.1",
+   "cuda_available": false,
+   "cudnn_enabled": true,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "cudnn_allow_tf32": true,
+   "matmul_allow_tf32": false,
+   "float32_matmul_precision": "highest",
+   "driver_version": "unavailable (FileNotFoundError)",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "ACQAUDIT_CACHE": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "REFACTOR_RESULTS": "results_refactor",
+   "ACQAUDIT_FRAMES": null,
+   "frames_rebased": false,
+   "FETAL_PLANES_cache": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ }
+}

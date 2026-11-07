@@ -200,7 +200,14 @@ class DiftExtractor:
         )
         return self.scheduler.add_noise(latents, noise, steps)
 
-    def __call__(self, images: Sequence) -> np.ndarray:
+    def activation(self, images: Sequence):
+        """The hooked block's output for one batch, ``(n, channels, height, width)``.
+
+        This was the body of :meth:`__call__` up to its final mean. It is a method of its own
+        because the pooled embedding is defined AS the spatial mean of this tensor, so the dense
+        map is not a second extraction to be kept in step with the first -- it is the same forward
+        pass read one line earlier. DIFT is a dense-correspondence method; the pooling is ours.
+        """
         import torch
 
         batch = self._to_model_range(images)
@@ -215,9 +222,24 @@ class DiftExtractor:
             self.unet(latents, steps, encoder_hidden_states=conditioning)
         if not self.captured:
             raise RuntimeError("the DIFT hook captured nothing; the block never ran")
+        return self.captured[-1]
 
-        activation = self.captured[-1]
-        return activation.mean(dim=(2, 3)).float().cpu().numpy()
+    def __call__(self, images: Sequence) -> np.ndarray:
+        return self.activation(images).mean(dim=(2, 3)).float().cpu().numpy()
+
+    def dense(self, images: Sequence) -> np.ndarray:
+        """The same batch as ``(n, height, width, channels)``, for the spatial panel.
+
+        Measured on a Tesla K80 with the registry's own settings (timestep 100, block ``mid``,
+        side 512): the hooked module is ``UNetMidBlock2DCrossAttn`` and the grid is 8 x 8 with
+        1,280 channels.
+
+        The caller must still drive ``set_row_ids``: a DIFT row is a function of the image AND its
+        position in its batch, so a dense map carries the same per-row requirement as the pooled
+        row it belongs to.
+        """
+        activation = self.activation(images)
+        return activation.permute(0, 2, 3, 1).float().cpu().numpy()
 
 
 def build(encoder, device: str):

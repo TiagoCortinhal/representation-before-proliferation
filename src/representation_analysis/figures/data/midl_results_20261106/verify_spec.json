@@ -1,0 +1,83 @@
+{
+ "design": "Verify the Q1 specification line by line against the code. Disagreements are findings.\n\nNothing is edited. Each claim is checked against what the scripts actually do, and reported as\nCONFIRMED, CORRECTED, or CODE-DOES-OTHERWISE. Where a script cannot comply, the exception is named\nso it can go in the spec rather than staying implicit in the source.\n",
+ "findings": [
+  {
+   "section": "1",
+   "claim": "panel-only at 12,058; AE arms at 4,878",
+   "status": "CONFIRMED",
+   "detail": "defaults: {'ladder_effect_sizes': 4878, 'calibration_levels': 0, 'width_sweep': 0, 'granularity': 0, 'f2_heatmap': 0}"
+  },
+  {
+   "section": "1",
+   "claim": "every output prints COHORT: n frames / m patients",
+   "status": "CODE-DOES-OTHERWISE",
+   "detail": "only 2 of 16 Q1 scripts print it (ladder_effect_sizes, calibration_levels); and none print the PATIENT count"
+  },
+  {
+   "section": "2",
+   "claim": "native is canonical, mean-pooled is a labelled arm",
+   "status": "PARTIAL",
+   "detail": "native: ['f2_heatmap', 'gcca_spectrum', 'knn_lattice', 'knn_measures', 'ladder_effect_sizes', 'normalisation_audit', 'rank_matched_null'] | mean-pooled: ['calibration_levels', 'granularity'] | BOTH (so explicitly labelled): ['crossing_2x2', 'knn_reconcile', 'width_sweep']"
+  },
+  {
+   "section": "3",
+   "claim": "standardised -> 150 components -> unwhitened",
+   "status": "CODE-DOES-OTHERWISE",
+   "detail": "VIEW_WIDTH values seen: ['150']; .unwhitened in 10 scripts; .whitened in 2"
+  },
+  {
+   "section": "4",
+   "claim": "width derived at runtime, never hard-coded",
+   "status": "CODE-DOES-OTHERWISE",
+   "detail": "derives: ['gcca_spectrum', 'width_sweep', 'crossing_2x2'] | still hard-coded: ['normalisation_audit', 'rank_matched_null']"
+  },
+  {
+   "section": "5",
+   "claim": "distance is linear_gram (Euclidean, magnitude preserved), not cosine",
+   "status": "CHECK",
+   "detail": "scripts using linear_gram: ['normalisation_audit', 'ladder_effect_sizes']"
+  },
+  {
+   "section": "5",
+   "claim": "CKNNA uses the corrected denominator",
+   "status": "CONFIRMED",
+   "detail": "cknna_sparse imported by: ['normalisation_audit', 'knn_measures', 'ladder_effect_sizes', 'spatial_consensus']"
+  },
+  {
+   "section": "6",
+   "claim": "k = 0.4% of n (k=49 at n=12,058)",
+   "status": "CODE-DOES-OTHERWISE",
+   "detail": "K is a FIXED CONSTANT 49 in ['calibration_levels', 'f2_heatmap', 'knn_reconcile', 'ladder_effect_sizes', 'normalisation_audit']. At n=12,058 that is 0.406%, matching the spec; at n=4,878 it is 1.005%, so the chance floor DIFFERS BY 2.5x between the two cohorts and k is not scaled as the spec states."
+  },
+  {
+   "section": "6",
+   "claim": "within the lattice, k = round(f x pool) so the floor is ~f",
+   "status": "PARTIAL",
+   "detail": "fraction-scaled k only in: ['granularity']"
+  },
+  {
+   "section": "7",
+   "claim": "nulls matched in n to the observed configuration",
+   "status": "CONFIRMED",
+   "detail": "permutation nulls re-embed a matrix of the same size in mds_* and width/crossing arms"
+  },
+  {
+   "section": "7",
+   "claim": "block means use a patient-grouped bootstrap, never over pairs",
+   "status": "PARTIAL",
+   "detail": "calibration_levels bootstraps patients; ladder_effect_sizes bootstraps PANEL MEMBERS (stated in its own output as covering encoder variation, not frames) -- a second legitimate unit the spec does not mention"
+  },
+  {
+   "section": "9",
+   "claim": "every output prints cohort, pooling, space, width, measure, cache, check counts",
+   "status": "CODE-DOES-OTHERWISE",
+   "detail": "NOT IMPLEMENTED anywhere as a block. Partial: COHORT in 2 scripts, pooling printed in width_sweep only, resolved width printed by derive_shared_rank, cache identity printed nowhere, check item counts in knn_measures only."
+  }
+ ],
+ "summary": {
+  "PARTIAL": 3,
+  "CHECK": 1,
+  "CODE-DOES-OTHERWISE": 5,
+  "CONFIRMED": 3
+ }
+}

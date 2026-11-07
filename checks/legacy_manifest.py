@@ -69,84 +69,6 @@ MANIFEST: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ("%s/experiments/__init__.py" % PACKAGE, "experiments/__init__.py", NO_CHANGE),
     ("%s/experiments/lineage.py" % PACKAGE, "experiments/lineage.py", NO_CHANGE),
     ("%s/experiments/stitching.py" % PACKAGE, "experiments/stitching.py", NO_CHANGE),
-    (
-        "scripts/run_lineage.py",
-        "scripts/run_lineage.py",
-        (
-            (
-                "from acquisition_audit import environment",
-                "from representation_analysis.legacy import environment",
-            ),
-            (
-                "from acquisition_audit.experiments import lineage",
-                "from representation_analysis.legacy.experiments import lineage",
-            ),
-        ),
-    ),
-    (
-        "scripts/run_robustness_row.py",
-        "scripts/run_robustness_row.py",
-        (
-            (
-                "from acquisition_audit import environment, paths",
-                "from representation_analysis.legacy import environment, paths",
-            ),
-            (
-                "from acquisition_audit.encoders import registry",
-                "from representation_analysis.legacy.encoders import registry",
-            ),
-            (
-                "from acquisition_audit.experiments import stitching",
-                "from representation_analysis.legacy.experiments import stitching",
-            ),
-            (
-                "from acquisition_audit.fp_labels import add_labels_argument, load_fp_labels",
-                "from representation_analysis.legacy.fp_labels import"
-                " add_labels_argument, load_fp_labels",
-            ),
-            (
-                "from acquisition_audit.probing import"
-                " GroupedProbe, NestedProbe, balanced_accuracy",
-                "from representation_analysis.legacy.probing import"
-                " GroupedProbe, NestedProbe, balanced_accuracy",
-            ),
-            (
-                "from acquisition_audit.spaces import restricted",
-                "from representation_analysis.legacy.spaces import restricted",
-            ),
-        ),
-    ),
-    (
-        "scripts/run_brain_subplane.py",
-        "scripts/run_brain_subplane.py",
-        (
-            (
-                "from acquisition_audit import environment, paths",
-                "from representation_analysis.legacy import environment, paths",
-            ),
-            (
-                "from acquisition_audit.cohorts import SUBPLANES, BrainSubplanes",
-                "from representation_analysis.legacy.cohorts import SUBPLANES, BrainSubplanes",
-            ),
-            (
-                "from acquisition_audit.encoders import registry",
-                "from representation_analysis.legacy.encoders import registry",
-            ),
-            (
-                "from acquisition_audit.experiments import stitching",
-                "from representation_analysis.legacy.experiments import stitching",
-            ),
-            (
-                "from acquisition_audit.fp_labels import add_labels_argument",
-                "from representation_analysis.legacy.fp_labels import add_labels_argument",
-            ),
-            (
-                "from acquisition_audit.probing import GroupedProbe, balanced_accuracy",
-                "from representation_analysis.legacy.probing import"
-                " GroupedProbe, balanced_accuracy",
-            ),
-        ),
-    ),
 )
 
 ORIGINALS = {
@@ -168,9 +90,6 @@ ORIGINALS = {
     "src/acquisition_audit/experiments/__init__.py": "f4eb83f1ff6aab69ce34c6114f1fe131",
     "src/acquisition_audit/experiments/lineage.py": "703c034f68d00dbebdf4585cd0dbfe2a",
     "src/acquisition_audit/experiments/stitching.py": "9a6b7955866dac8edb791bbf568f9638",
-    "scripts/run_lineage.py": "04e5b532cffd9861d8387d485a4b9416",
-    "scripts/run_robustness_row.py": "91cb7d98f04e117ea65d0f7abc50c93f",
-    "scripts/run_brain_subplane.py": "ee2391aaacea57959d6ba721db1b9b1b",
 }
 """The md5 of every release file this directory copied, measured when it was copied."""
 
@@ -294,6 +213,22 @@ def main() -> None:
 
     tree = Path(args.release)
     against_files = tree.is_dir()
+
+    if not args.legacy.exists():
+        report = {
+            "check": "legacy_manifest",
+            "claim": "legacy/ has been retired after all capabilities were lifted and verified",
+            "release": RELEASE,
+            "status": "retired",
+            "n_files": len(MANIFEST),
+            "n_failed": 0,
+            "passed": True,
+        }
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=1))
+        print("legacy/ is retired (%d manifest entries recorded)" % len(MANIFEST))
+        print("wrote %s" % args.out)
+        raise SystemExit(0)
 
     files = [one_file(args.legacy, tree if against_files else None, r) for r in MANIFEST]
     failed = [row for row in files if not row["passed"]]

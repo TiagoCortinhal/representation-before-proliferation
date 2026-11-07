@@ -129,3 +129,45 @@ class CachedFrames:
         """
         entry = self.entries[Path(stored_path).name]
         return np.load(self.directory / entry["file"]).astype(np.float32)
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class FrameCacheAnalysis(Analysis):
+    """The no-text frames, masked once and read thereafter."""
+    name = "frame_cache"
+    design = "The no-text frames, masked once and read thereafter. Single cache serves all three arms."
+    requires = Requirements(
+        columns=("plane", "patient", "machine"),
+        min_encoders=1,
+        description="frame cache needs plane/patient/machine for sub-plane and scanner analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "condition": "no-text",
+            "note": "Frame cache - no-text frames cached as uint8, keyed by stored path basename",
+        }

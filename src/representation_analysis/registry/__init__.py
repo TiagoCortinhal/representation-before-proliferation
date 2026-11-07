@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>, <tiago.cortinhal@icloud.com>
 
-"""One registry, used for datasets, encoders and analyses.
+"""Shared registry instances for each registered kind.
 
-Three things in this package are open sets that grow: the cohorts, the encoders and the analyses.
-Each had its own way of being enumerated, and all three ways were a hand-maintained table in a
-central file:
+Four things in this package are open sets that grow: the cohorts, label sources, encoders and analyses.
+Each had its own way of being enumerated, and those ways were hand-maintained tables in central
+files:
 
     COHORTS = {cohort.name: cohort for cohort in (FetalPlanes, UCL, African)}
     COHORT_DIRECTORIES = {"FETAL_PLANES": "FETAL_PLANES", "AFRICAN": "AFRICAN", ...}
@@ -30,8 +30,8 @@ identified from its own output.
 
 **Nothing is registered by importing this module.** Registration happens in each subpackage's
 ``__init__``, which imports its members for the side effect. That keeps the import graph pointing
-one way: ``registry`` knows nothing about cohorts, encoders or analyses, and all three know about
-``registry``.
+one way: ``registry`` knows nothing about cohorts, label sources, encoders or analyses, and each
+of those packages knows about ``registry``.
 """
 
 from __future__ import annotations
@@ -169,3 +169,13 @@ class Registry(Generic[T]):
 
     def __repr__(self) -> str:
         return "Registry(%r, %d registered)" % (self.kind, len(self._entries))
+
+
+# One shared registry instance per kind.
+analyses: Registry = Registry("analysis")
+datasets: Registry = Registry("dataset")
+label_sources: Registry = Registry("label source", key="cohort")
+encoders: Registry = Registry("encoder")
+
+# Export analysis base classes
+from .analysis_base import (Analysis, Requirements, Result, Unmet, SCHEMA, check_cell_size, sanitize_for_json)

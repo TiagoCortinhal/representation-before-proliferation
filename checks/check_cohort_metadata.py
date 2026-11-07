@@ -104,14 +104,17 @@ def main() -> int:
             "detail": refused.get(cohort.cache, "not refused")[:120]}
 
         directory = data_root / cohort.directory
-        if data_root.is_dir() and any(data_root.iterdir()):
+        has_any_cohort_dir = data_root.is_dir() and any(
+            (data_root / datasets.get(n).directory).is_dir() for n in datasets.names()
+        )
+        if has_any_cohort_dir:
             row["claims"]["directory exists under the data root"] = {
                 "passed": directory.is_dir(),
                 "detail": str(directory)}
         else:
             row["claims"]["directory exists under the data root"] = {
                 "passed": None,
-                "detail": "SKIPPED: %s is empty or absent on this host" % data_root}
+                "detail": "SKIPPED: cohort raw image directories are absent under %s on this host" % data_root}
 
         # The resolver every caller now goes through must agree with the declaration.
         resolved = config.Paths().cohort_cache(name)

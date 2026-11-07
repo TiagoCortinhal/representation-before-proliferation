@@ -1,0 +1,429 @@
+{
+ "design": "The heatmap's calibration as THREE LEVELS of relatedness, on two measures.\n\nThe two-block version was wrong and the reason is measured: the autoencoder rungs put **0.996 of\ntheir variance on one direction**, so eight models differing in a single scalar cannot stand for\n\"shared process\". They are near-identity. Using them as the reference would have calibrated the\npanel against architectural sameness and called the result convergence.\n\n**Three levels, all already cells in this matrix.**\n\n``near_identity``   the eight autoencoder rungs. ONE architecture, ONE objective, ONE corpus, one\n                    differing scalar. A CEILING, labelled as such.\n``shared_lineage``  the SAM family (SAM, MedSAM, UltraSAM -- shared base weights, different\n                    fine-tuning) and the DINOv2 pair (same method, two sizes). The same process with\n                    genuinely different training, which is the honest reference.\n``unrelated``       the cross-architecture panel, which is what we observe.\n``cross``           panel against rungs: neither within-block, reported so the gap cannot be an\n                    artefact of comparing two within-blocks only.\n\n**A caution on `shared_lineage` that the number cannot carry by itself.** It is FOUR PAIRS: three\ninside the SAM family and one DINOv2 pair. Four pairs over sixteen encoders is a thin reference, the\npatient bootstrap will be wide, and the within-level spread is close to meaningless at that count.\nWorse, the two sub-levels are different KINDS of relatedness -- a fine-tune of shared weights is not\nthe same relation as two sizes of one method -- so they are reported separately as well as pooled,\nand the caption must not present four pairs as though it were a population.\n\n**Both measures, so the internal scale can be read against the published one.** The same-recipe band\nin the literature is 0.245 to 0.603 on mutual k-NN and our cross-architecture value is 0.124. That\ncomparison is only possible on mutual k-NN, so every level is reported on mutual k-NN as well as on\nProcrustes similarity.\n\n**The interval is a PATIENT bootstrap over the whole matrix.** A level mean over 120 pairs looks\nlike 120 observations and is not: the pairs share encoders -- every pair involving DINOv2 moves\ntogether -- and all come from one frame set. A pair-level interval would be the 49-correlated-cells\nerror again.\n\n**PRE-REGISTERED FAILURE CONDITION, stated before the numbers: if `shared_lineage` does not separate\nfrom `unrelated`, the calibration does not support the caption and the caption changes.**\n\n**The ladder's collinearity is recomputed in the RAW geometry.** My 0.996 came from the 2-D MDS\ncoordinates, so it was projection-dependent -- the very dependence it was being used to remove.\nHere it is the eigenvalue spectrum of the double-centred squared-dissimilarity matrix over the eight\nrungs, at full dimensionality, which answers the question without any projection. The consecutive\nrung-to-rung RAW dissimilarities are reported for the step decay, replacing the embedded step\nlengths.\n",
+ "n_replicates": 2000,
+ "encoder_bootstrap_pairs": {
+  "pairs_in_observed_matrix": 120,
+  "retained_pairs_min": 96,
+  "retained_pairs_max": 118,
+  "retained_pairs_mean": 112.5425,
+  "retained_pairs_median": 113.0,
+  "distinct_encoders_min": 6,
+  "distinct_encoders_max": 14,
+  "distinct_encoders_mean": 10.3315,
+  "dropped_duplicate_pairs_total": 14915,
+  "caption_note": "Each replicate resamples the 16 encoders with replacement; pairs whose two draws are the same encoder are dropped as diagonal (similarity 1.0, which no measurement produced). The effective denominator therefore varies across replicates and is reported as a range."
+ },
+ "interval_unit": "encoder (16 models resampled with replacement off the observed 16x16 matrices; pairs resolving to the same original encoder dropped as diagonal). NOT a frame- or patient-level uncertainty: 16 units give a coarse sampling distribution and percentile intervals from 16 units under-cover.",
+ "n_rows": 12058,
+ "n_patients": 1670,
+ "published_same_recipe_band": [
+  0.245,
+  0.603
+ ],
+ "published_cross_architecture": 0.124,
+ "levels": {
+  "procrustes": {
+   "independent_117": {
+    "n_pairs": 117,
+    "mean": 0.5566668849307245,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.4941886280666117,
+     0.6082523109177203
+    ],
+    "sd_over_pairs": 0.09280672424435069,
+    "min": 0.29367794571456257,
+    "max": 0.7269923767368075
+   },
+   "lineage_measured_3": {
+    "n_pairs": 3,
+    "mean": 0.6026979190087451,
+    "resamples_finite": 1431,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.566807349262803,
+     0.6486764632481206
+    ],
+    "sd_over_pairs": 0.041856461606547095,
+    "min": 0.566807349262803,
+    "max": 0.6486764632481206
+   },
+   "all_panel": {
+    "n_pairs": 120,
+    "mean": 0.557817660782675,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.49766910725148306,
+     0.6086322821947501
+    ],
+    "sd_over_pairs": 0.09207321695534013,
+    "min": 0.29367794571456257,
+    "max": 0.7269923767368075
+   },
+   "sensitivity_document_vitb16_111": {
+    "n_pairs": 111,
+    "mean": 0.5546752568756708,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.4912744851266989,
+     0.6081282345936674
+    ],
+    "sd_over_pairs": 0.09461654963478676,
+    "min": 0.29367794571456257,
+    "max": 0.7269923767368075
+   },
+   "sensitivity_independent_116_radino": {
+    "n_pairs": 116,
+    "mean": 0.5566399982957766,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.493914728255526,
+     0.6085497704706573
+    ],
+    "sd_over_pairs": 0.0932089006972874,
+    "min": 0.29367794571456257,
+    "max": 0.7269923767368075
+   },
+   "sensitivity_registry_coarse_41": {
+    "n_pairs": 41,
+    "mean": 0.5715035925538857,
+    "resamples_finite": 1931,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.509532093500602,
+     0.6267892318548308
+    ],
+    "sd_over_pairs": 0.09007251339961676,
+    "min": 0.29367794571456257,
+    "max": 0.7257750952087767
+   },
+   "sensitivity_zoo_backbone_116": {
+    "n_pairs": 116,
+    "mean": 0.5559686327095759,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.4929472069166531,
+     0.6076206411474044
+    ],
+    "sd_over_pairs": 0.09290018501754216,
+    "min": 0.29367794571456257,
+    "max": 0.7269923767368075
+   },
+   "lineage_minus_unrelated": {
+    "comparison": "lineage_measured_3 minus independent_117",
+    "interval_unit": "encoder",
+    "resamples_finite": 1431,
+    "resamples_total": 2000,
+    "observed": 0.04603103407802067,
+    "ci95": [
+     -0.017627540623675803,
+     0.12482252700988443
+    ],
+    "estimable": true,
+    "separates": false,
+    "not_estimable_reason": null
+   }
+  },
+  "mutual_knn": {
+   "independent_117": {
+    "n_pairs": 117,
+    "mean": 0.1290477182830807,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.09337418370654299,
+     0.162619631872566
+    ],
+    "sd_over_pairs": 0.05664322883164444,
+    "min": 0.020166135785878458,
+    "max": 0.2867839456233646
+   },
+   "lineage_measured_3": {
+    "n_pairs": 3,
+    "mean": 0.10933718320633944,
+    "resamples_finite": 1431,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.08318298292944645,
+     0.14559899262408563
+    ],
+    "sd_over_pairs": 0.03241238017268275,
+    "min": 0.08318298292944645,
+    "max": 0.14559899262408563
+   },
+   "all_panel": {
+    "n_pairs": 120,
+    "mean": 0.12855495490616217,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.09412484958843645,
+     0.16250161113121375
+    ],
+    "sd_over_pairs": 0.05616739130487985,
+    "min": 0.020166135785878458,
+    "max": 0.2867839456233646
+   },
+   "sensitivity_document_vitb16_111": {
+    "n_pairs": 111,
+    "mean": 0.12683456692176454,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.09152564966132443,
+     0.1611640278861438
+    ],
+    "sd_over_pairs": 0.05700853890175782,
+    "min": 0.020166135785878458,
+    "max": 0.2867839456233646
+   },
+   "sensitivity_independent_116_radino": {
+    "n_pairs": 116,
+    "mean": 0.12927022090858295,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.09337418370654299,
+     0.16286941512935313
+    ],
+    "sd_over_pairs": 0.05683759537528022,
+    "min": 0.020166135785878458,
+    "max": 0.2867839456233646
+   },
+   "sensitivity_registry_coarse_41": {
+    "n_pairs": 41,
+    "mean": 0.15107394069530042,
+    "resamples_finite": 1931,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.1168260603204717,
+     0.18262464506597312
+    ],
+    "sd_over_pairs": 0.05393171756165409,
+    "min": 0.02374408048175316,
+    "max": 0.2867839456233646
+   },
+   "sensitivity_zoo_backbone_116": {
+    "n_pairs": 116,
+    "mean": 0.12845745621473692,
+    "resamples_finite": 2000,
+    "resamples_total": 2000,
+    "interval_unit": "encoder (16 resampled with replacement off the observed matrix; same-encoder pairs dropped as diagonal)",
+    "ci95": [
+     0.09325904516742514,
+     0.16200147956041563
+    ],
+    "sd_over_pairs": 0.0565264241449594,
+    "min": 0.020166135785878458,
+    "max": 0.2867839456233646
+   },
+   "lineage_minus_unrelated": {
+    "comparison": "lineage_measured_3 minus independent_117",
+    "interval_unit": "encoder",
+    "resamples_finite": 1431,
+    "resamples_total": 2000,
+    "observed": -0.019710535076741267,
+    "ci95": [
+     -0.06372604542573534,
+     0.03396513451277042
+    ],
+    "estimable": true,
+    "separates": false,
+    "not_estimable_reason": null
+   }
+  }
+ },
+ "against_published": {
+  "our_cross_architecture_mutual_knn": 0.1290477182830807,
+  "published_same_recipe_band": [
+   0.245,
+   0.603
+  ],
+  "our_shared_lineage_mutual_knn": 0.10933718320633944,
+  "cross_architecture_inside_published_band": false
+ },
+ "ladder_geometry": "moved: see ladder_geometry.py, which runs at 4,878",
+ "verdict": "shared lineage DOES NOT separate from cross-architecture on Procrustes. The calibration does NOT support the caption and the caption changes -- with four pairs in the lineage level this is the outcome the pre-registration anticipated.",
+ "patient_bootstrap_procrustes": {
+  "independent_117": {
+   "replicates": 200,
+   "resamples_finite": 200,
+   "interval_unit": "patient (1670 resampled with replacement)",
+   "interval_over": "frame/patient sampling uncertainty",
+   "mean_of_draws": 0.5619803988268763,
+   "ci95": [
+    0.5554886285969359,
+    0.5693790904846517
+   ]
+  },
+  "lineage_measured_3": {
+   "replicates": 200,
+   "resamples_finite": 200,
+   "interval_unit": "patient (1670 resampled with replacement)",
+   "interval_over": "frame/patient sampling uncertainty",
+   "mean_of_draws": 0.6048305239429242,
+   "ci95": [
+    0.5959381070668773,
+    0.6139690465347262
+   ]
+  },
+  "gap": {
+   "replicates": 200,
+   "resamples_finite": 200,
+   "interval_unit": "patient (1670 resampled with replacement)",
+   "interval_over": "frame/patient sampling uncertainty",
+   "mean_of_draws": 0.04285012511604787,
+   "ci95": [
+    0.037643720365250065,
+    0.04758961517497159
+   ],
+   "estimable": true,
+   "separates": true
+  }
+ },
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+  "executable": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/bin/python",
+  "sys_path": [
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030/src",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python311.zip",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/lib-dynload",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmptjtxax_2"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu121",
+   "torch.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "repository": {
+   "worktree": "unavailable (CalledProcessError)",
+   "branch": "unavailable (CalledProcessError)",
+   "commit": "unavailable (CalledProcessError)",
+   "is_linked_worktree": false,
+   "dirty_tracked": 1,
+   "dirty_tracked_files": [
+    "vailable (CalledProcessError)"
+   ],
+   "untracked": 0,
+   "clean_source": false
+  },
+  "machine": {
+   "host": "hpc-node4",
+   "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+   "processor": "Intel(R) Xeon(R) Gold 5220R CPU @ 2.20GHz",
+   "cpu_count": 48,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX\n    not found = AVX512_CNL,AVX512_ICL\n",
+    "threadpools": [
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 16,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 16,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "12.1",
+   "cuda_available": false,
+   "cudnn_enabled": true,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "cudnn_allow_tf32": true,
+   "matmul_allow_tf32": false,
+   "float32_matmul_precision": "highest",
+   "driver_version": "unavailable (FileNotFoundError)",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "ACQAUDIT_CACHE": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "REFACTOR_RESULTS": "results_refactor",
+   "ACQAUDIT_FRAMES": null,
+   "frames_rebased": false,
+   "FETAL_PLANES_cache": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ }
+}

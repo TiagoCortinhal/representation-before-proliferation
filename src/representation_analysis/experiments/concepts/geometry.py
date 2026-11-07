@@ -876,3 +876,52 @@ class Geometry:
         record = got.as_dict()
         record["excludes_zero"] = not got.includes_zero
         return record
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class GeometryAnalysis(Analysis):
+    """Whether the category geometry is organised by the anatomical plane or by the acquisition."""
+    name = "geometry"
+    design = "Whether the category geometry is organised by the anatomical plane or by the acquisition."
+    requires = Requirements(
+        columns=("plane", "machine", "patient"),
+        min_encoders=2,
+        description="geometry needs plane/machine/patient for category centroid distances"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+        balanced: bool = True,
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+        self.balanced = balanced
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--balanced", action="store_true",
+                            help="Use balanced category design (default: True)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "balanced": self.balanced,
+            "note": "Category geometry - anatomical vs acquisition organisation",
+            "hypotheses": ["H.1: plane change with acquisition fixed", 
+                          "H.2: acquisition change with plane fixed",
+                          "H.0: balanced design"],
+        }

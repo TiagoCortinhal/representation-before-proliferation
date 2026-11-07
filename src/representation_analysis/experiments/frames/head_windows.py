@@ -369,3 +369,51 @@ def load_crops(path, rows, side: int, grid: tuple) -> dict:
                 "" if stored["%s_placed" % condition][index] else "not placed when cached")
         out[condition] = placed
     return out
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class HeadWindowsAnalysis(Analysis):
+    """The two crops of the head-only control, and the geometry that decides where they go."""
+    name = "head_windows"
+    design = "The two crops of the head-only control: head_window (inside Brain) and outside_window (outside Brain, inside cone, no text)."
+    requires = Requirements(
+        columns=("plane", "patient", "machine"),
+        min_encoders=1,
+        description="head windows need plane/patient/machine for sub-plane and scanner analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+        use_mask_bearing: bool = True,
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+        self.use_mask_bearing = use_mask_bearing
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        from .head_masks import ANNOTATION_GRID
+        return {
+            "cohort": self.cohort,
+            "n_frames": len(labels),
+            "head_window_side": CHOSEN_SIDE,
+            "outside_window_side": CHOSEN_SIDE,
+            "grid": list(ANNOTATION_GRID),
+            "note": "Head window and outside window crops",
+        }

@@ -1,0 +1,983 @@
+{
+ "design": "Mean CKA unwhitened vs whitened on identical rows, and the lineage stratum's three pair values.\n\nTwo questions, one matrix pass each, because both are reads off the same cached features and the\nonly thing that differs between them is the rescaling of the 150 components.\n\n**1. The whitened space is the paper's largest unmeasured convention effect.** ISBI reported a mean\nCKA of 0.26 on rescaled components; the unwhitened measurement on the same 150 is 0.484. Methods\npromises the rescaled space as a sensitivity and it has no number. Here both are computed on\nIDENTICAL rows, pooling, cohort and width, so the rescaling is the only difference and the gap is\nattributable to it rather than to anything else.\n\n**2. The lineage stratum's mean must be READ, not derived.** From the two reported means one can\nderive 120*0.484322 - 117*0.485777 = 1.2827 over three pairs = 0.4276, which would mean shared\ninitialisation buys LESS agreement than independent initialisation and the stratum is not an upper\nreference at all. That inverts how the paper frames it, so it is measured directly and the three\npairs are reported individually rather than as a mean that hides whether one pair drives it.\n\nNo matrix was on disk to read: the previous run was killed before its single end-of-run write, so\nit is recomputed here and SAVED per space, with a flush after each.\n\nCKA is the library's `Similarity.debiased_cka`. The whitened and unwhitened views come from the\nsame `ReleaseSpace` build, so they differ only in the `.whitened` / `.unwhitened` attribute.\n",
+ "n_frames": 12058,
+ "components": 150,
+ "pooling": "native",
+ "measure": "Similarity.debiased_cka",
+ "isbi_reported_whitened_mean": 0.26,
+ "spaces": {
+  "pc150_unwhitened": {
+   "matrix_16x16": [
+    [
+     1.0,
+     0.5679789610839611,
+     0.5401446995073806,
+     0.5533376562384557,
+     0.48344345096902624,
+     0.5253882315241203,
+     0.6889066759992066,
+     0.48718902994048896,
+     0.5908863169587233,
+     0.5598655196594424,
+     0.4769941125061317,
+     0.340023106855654,
+     0.42415472013273625,
+     0.3117291193820666,
+     0.3240294336596936,
+     0.6115631632304005
+    ],
+    [
+     0.5679789610839611,
+     1.0,
+     0.73530620739795,
+     0.6348579582050666,
+     0.582788610568826,
+     0.5855975288463074,
+     0.5603336958516881,
+     0.5157605484072478,
+     0.6280989490894119,
+     0.7118960329492485,
+     0.516818472590444,
+     0.40303214920703656,
+     0.4291300300137093,
+     0.3212027255544254,
+     0.2849977412977829,
+     0.6547830377159847
+    ],
+    [
+     0.5401446995073806,
+     0.73530620739795,
+     1.0,
+     0.5933608416873021,
+     0.5033095981481808,
+     0.5779775618492328,
+     0.4969491029171449,
+     0.5345572474649962,
+     0.5719691620802442,
+     0.6353902911634105,
+     0.5175824392009093,
+     0.3764496770771403,
+     0.3709361698217092,
+     0.2719064664437933,
+     0.1955623609480242,
+     0.6163066866923297
+    ],
+    [
+     0.5533376562384557,
+     0.6348579582050666,
+     0.5933608416873021,
+     1.0,
+     0.6412213847882284,
+     0.6002441105993732,
+     0.5278193248540544,
+     0.5448433095540742,
+     0.6629067815373784,
+     0.6500430936977897,
+     0.611214919861481,
+     0.560632909075542,
+     0.6626244931768318,
+     0.4317245794430437,
+     0.2568678666603008,
+     0.7486861906410198
+    ],
+    [
+     0.48344345096902624,
+     0.582788610568826,
+     0.5033095981481808,
+     0.6412213847882284,
+     1.0,
+     0.5258122781049855,
+     0.501964268944592,
+     0.460962390047315,
+     0.6045214910773046,
+     0.6095751791440253,
+     0.5012906967223537,
+     0.44186207009057427,
+     0.5167968006041604,
+     0.3738958364836452,
+     0.3004634333827118,
+     0.6207698499394699
+    ],
+    [
+     0.5253882315241203,
+     0.5855975288463074,
+     0.5779775618492328,
+     0.6002441105993732,
+     0.5258122781049855,
+     1.0,
+     0.5654104007533381,
+     0.5218062372527844,
+     0.5471206809756524,
+     0.5564913676482527,
+     0.5166025981804161,
+     0.3773438522774044,
+     0.4501763457383888,
+     0.38247011760009364,
+     0.3288666603704464,
+     0.6145771963097966
+    ],
+    [
+     0.6889066759992066,
+     0.5603336958516881,
+     0.4969491029171449,
+     0.5278193248540544,
+     0.501964268944592,
+     0.5654104007533381,
+     1.0,
+     0.5140058310209369,
+     0.556077305409202,
+     0.546678006079433,
+     0.42968254982290177,
+     0.3058837670126131,
+     0.45424602075611453,
+     0.3724778576509812,
+     0.4584883558400802,
+     0.5735572377513998
+    ],
+    [
+     0.48718902994048896,
+     0.5157605484072478,
+     0.5345572474649962,
+     0.5448433095540742,
+     0.460962390047315,
+     0.5218062372527844,
+     0.5140058310209369,
+     1.0,
+     0.5207470196856037,
+     0.49876775684003344,
+     0.47524640788354033,
+     0.35310802782824613,
+     0.4389512264223482,
+     0.3198127487949093,
+     0.2610504529611431,
+     0.5370565990341326
+    ],
+    [
+     0.5908863169587233,
+     0.6280989490894119,
+     0.5719691620802442,
+     0.6629067815373784,
+     0.6045214910773046,
+     0.5471206809756524,
+     0.556077305409202,
+     0.5207470196856037,
+     1.0,
+     0.6604769025311131,
+     0.5471588476407747,
+     0.4170252540693759,
+     0.45177412036351067,
+     0.34604615099867203,
+     0.24033636788291357,
+     0.6836026182536409
+    ],
+    [
+     0.5598655196594424,
+     0.7118960329492485,
+     0.6353902911634105,
+     0.6500430936977897,
+     0.6095751791440253,
+     0.5564913676482527,
+     0.546678006079433,
+     0.49876775684003344,
+     0.6604769025311131,
+     1.0,
+     0.5075141006252951,
+     0.4072654238225028,
+     0.44759149209989463,
+     0.3212477878156307,
+     0.28318993307019275,
+     0.6507320158347717
+    ],
+    [
+     0.4769941125061317,
+     0.516818472590444,
+     0.5175824392009093,
+     0.611214919861481,
+     0.5012906967223537,
+     0.5166025981804161,
+     0.42968254982290177,
+     0.47524640788354033,
+     0.5471588476407747,
+     0.5075141006252951,
+     1.0,
+     0.5513289378786852,
+     0.4403701775150144,
+     0.39149234246216963,
+     0.1873015209004614,
+     0.6697401591248382
+    ],
+    [
+     0.340023106855654,
+     0.40303214920703656,
+     0.3764496770771403,
+     0.560632909075542,
+     0.44186207009057427,
+     0.3773438522774044,
+     0.3058837670126131,
+     0.35310802782824613,
+     0.4170252540693759,
+     0.4072654238225028,
+     0.5513289378786852,
+     1.0,
+     0.5271506227955678,
+     0.33997721424814137,
+     0.15150969663966388,
+     0.5460570677434411
+    ],
+    [
+     0.42415472013273625,
+     0.4291300300137093,
+     0.3709361698217092,
+     0.6626244931768318,
+     0.5167968006041604,
+     0.4501763457383888,
+     0.45424602075611453,
+     0.4389512264223482,
+     0.45177412036351067,
+     0.44759149209989463,
+     0.4403701775150144,
+     0.5271506227955678,
+     1.0,
+     0.3964464495524225,
+     0.305412099161277,
+     0.5348038601856894
+    ],
+    [
+     0.3117291193820666,
+     0.3212027255544254,
+     0.2719064664437933,
+     0.4317245794430437,
+     0.3738958364836452,
+     0.38247011760009364,
+     0.3724778576509812,
+     0.3198127487949093,
+     0.34604615099867203,
+     0.3212477878156307,
+     0.39149234246216963,
+     0.33997721424814137,
+     0.3964464495524225,
+     1.0,
+     0.31607218349887883,
+     0.3941786990243845
+    ],
+    [
+     0.3240294336596936,
+     0.2849977412977829,
+     0.1955623609480242,
+     0.2568678666603008,
+     0.3004634333827118,
+     0.3288666603704464,
+     0.4584883558400802,
+     0.2610504529611431,
+     0.24033636788291357,
+     0.28318993307019275,
+     0.1873015209004614,
+     0.15150969663966388,
+     0.305412099161277,
+     0.31607218349887883,
+     1.0,
+     0.2569264888305017
+    ],
+    [
+     0.6115631632304005,
+     0.6547830377159847,
+     0.6163066866923297,
+     0.7486861906410198,
+     0.6207698499394699,
+     0.6145771963097966,
+     0.5735572377513998,
+     0.5370565990341326,
+     0.6836026182536409,
+     0.6507320158347717,
+     0.6697401591248382,
+     0.5460570677434411,
+     0.5348038601856894,
+     0.3941786990243845,
+     0.2569264888305017,
+     1.0
+    ]
+   ],
+   "panel_order": [
+    "FetalCLIP",
+    "DINOv2",
+    "DINOv2-B",
+    "MAE-B",
+    "Sup-ViT-B",
+    "CLIP-LAION-B",
+    "BiomedCLIP",
+    "RAD-DINO",
+    "ResNet50",
+    "ConvNeXt-B",
+    "SAM",
+    "MedSAM",
+    "USFM",
+    "UltraSAM",
+    "MOFO",
+    "SD-DIFT"
+   ],
+   "sets": {
+    "all_120": {
+     "n_pairs": 120,
+     "mean": 0.4843222492644742,
+     "encoder_ci95": [
+      0.4061229928455159,
+      0.5652799387069563
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "without_lineage_117": {
+     "n_pairs": 117,
+     "mean": 0.485776678779042,
+     "encoder_ci95": [
+      0.4061641362421476,
+      0.5652799387069563
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "lineage_measured_3": {
+     "n_pairs": 3,
+     "mean": 0.4275994981963321,
+     "encoder_ci95": [
+      0.33997721424814137,
+      0.5513289378786852
+     ],
+     "resamples_finite": 1390,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_document_vitb16_111": {
+     "n_pairs": 111,
+     "mean": 0.4817423391811112,
+     "encoder_ci95": [
+      0.4021142613037041,
+      0.5649374132078439
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_independent_116_radino": {
+     "n_pairs": 116,
+     "mean": 0.48535615663519766,
+     "encoder_ci95": [
+      0.40491771604099946,
+      0.5656412501758912
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_registry_coarse_41": {
+     "n_pairs": 41,
+     "mean": 0.5398420805535541,
+     "encoder_ci95": [
+      0.46280161898270955,
+      0.6074083350315018
+     ],
+     "resamples_finite": 1936,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_zoo_backbone_116": {
+     "n_pairs": 116,
+     "mean": 0.48443663820999733,
+     "encoder_ci95": [
+      0.40509257823614414,
+      0.5649554592589646
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    }
+   },
+   "lineage_pairs": {
+    "SAM|MedSAM": 0.5513289378786852,
+    "SAM|UltraSAM": 0.39149234246216963,
+    "MedSAM|UltraSAM": 0.33997721424814137
+   },
+   "lineage_mean": 0.4275994981963321,
+   "independent_117_mean": 0.485776678779042,
+   "lineage_minus_independent": -0.05817718058270993,
+   "lineage_is_upper_reference": false
+  },
+  "pc150_whitened": {
+   "matrix_16x16": [
+    [
+     1.0,
+     0.19241414457934297,
+     0.19737560162899476,
+     0.22196565651169753,
+     0.19972303584667891,
+     0.21846293394163446,
+     0.2194730208503017,
+     0.1930134828201731,
+     0.20578828043200037,
+     0.21162473775429413,
+     0.20450949780338237,
+     0.18971880480587777,
+     0.2158976019011234,
+     0.19318064617781,
+     0.0861180241022344,
+     0.2244581388330475
+    ],
+    [
+     0.19241414457934297,
+     1.0,
+     0.2809468032571935,
+     0.24490080902459974,
+     0.20570104387639299,
+     0.18264345349019503,
+     0.1628233339580716,
+     0.14867254736920685,
+     0.20296925555626713,
+     0.24640073649301794,
+     0.18774445719561159,
+     0.16563195319304094,
+     0.19195779340261188,
+     0.1674119955950597,
+     0.06862300331219243,
+     0.2233333818089614
+    ],
+    [
+     0.19737560162899476,
+     0.2809468032571935,
+     1.0,
+     0.23148990345104292,
+     0.19713913278608663,
+     0.18608238514560788,
+     0.16211553050285835,
+     0.1507042317658693,
+     0.20268427994093227,
+     0.24515953053939116,
+     0.18557763864988205,
+     0.16446455994279574,
+     0.18370092530614535,
+     0.16359175529600695,
+     0.06900571344923988,
+     0.2205196661278649
+    ],
+    [
+     0.22196565651169753,
+     0.24490080902459974,
+     0.23148990345104292,
+     1.0,
+     0.2245884434426122,
+     0.20475404092600072,
+     0.19440042562989457,
+     0.18082518135100012,
+     0.21784130228022247,
+     0.23483749501601991,
+     0.2559831231627036,
+     0.22773091987871902,
+     0.2814054358949947,
+     0.2248280964630075,
+     0.07816249630347018,
+     0.2905461553357403
+    ],
+    [
+     0.19972303584667891,
+     0.20570104387639299,
+     0.19713913278608663,
+     0.2245884434426122,
+     1.0,
+     0.1788929470533464,
+     0.17309959886203902,
+     0.15512587092195165,
+     0.2114097696711063,
+     0.22179154816483507,
+     0.18327395616128053,
+     0.17602860511788979,
+     0.2037802720203354,
+     0.17372571566301864,
+     0.0702679109069187,
+     0.20551680113577045
+    ],
+    [
+     0.21846293394163446,
+     0.18264345349019503,
+     0.18608238514560788,
+     0.20475404092600072,
+     0.1788929470533464,
+     1.0,
+     0.18685154656908684,
+     0.15823069190716174,
+     0.18171715487390788,
+     0.19274386900726953,
+     0.18787446936963467,
+     0.16476421971660796,
+     0.1781914410535164,
+     0.1623253027399221,
+     0.06913588913724575,
+     0.20890163110116552
+    ],
+    [
+     0.2194730208503017,
+     0.1628233339580716,
+     0.16211553050285835,
+     0.19440042562989457,
+     0.17309959886203902,
+     0.18685154656908684,
+     1.0,
+     0.16342179887413877,
+     0.16638491571812786,
+     0.1697069245028815,
+     0.17322220673701344,
+     0.17110042517721577,
+     0.19283410542080903,
+     0.17171666901493923,
+     0.076584443024582,
+     0.18916934519016085
+    ],
+    [
+     0.1930134828201731,
+     0.14867254736920685,
+     0.1507042317658693,
+     0.18082518135100012,
+     0.15512587092195165,
+     0.15823069190716174,
+     0.16342179887413877,
+     1.0,
+     0.15364538055738422,
+     0.154735400590955,
+     0.1695936444534123,
+     0.1673128495202469,
+     0.19064816937535328,
+     0.16130800344383492,
+     0.06843865435261785,
+     0.18148058066233066
+    ],
+    [
+     0.20578828043200037,
+     0.20296925555626713,
+     0.20268427994093227,
+     0.21784130228022247,
+     0.2114097696711063,
+     0.18171715487390788,
+     0.16638491571812786,
+     0.15364538055738422,
+     1.0,
+     0.24531069294885918,
+     0.19004489983232958,
+     0.16747142522156208,
+     0.1857719515596933,
+     0.16620579111524364,
+     0.07058577224969641,
+     0.21116164196414702
+    ],
+    [
+     0.21162473775429413,
+     0.24640073649301794,
+     0.24515953053939116,
+     0.23483749501601991,
+     0.22179154816483507,
+     0.19274386900726953,
+     0.1697069245028815,
+     0.154735400590955,
+     0.24531069294885918,
+     1.0,
+     0.1914563264886394,
+     0.16853486906176926,
+     0.18912098894961063,
+     0.1664937942745566,
+     0.07173625163262051,
+     0.22193558210120962
+    ],
+    [
+     0.20450949780338237,
+     0.18774445719561159,
+     0.18557763864988205,
+     0.2559831231627036,
+     0.18327395616128053,
+     0.18787446936963467,
+     0.17322220673701344,
+     0.1695936444534123,
+     0.19004489983232958,
+     0.1914563264886394,
+     1.0,
+     0.2240136433817684,
+     0.23365054660019824,
+     0.21307245248190101,
+     0.07074991763436997,
+     0.2647172282548787
+    ],
+    [
+     0.18971880480587777,
+     0.16563195319304094,
+     0.16446455994279574,
+     0.22773091987871902,
+     0.17602860511788979,
+     0.16476421971660796,
+     0.17110042517721577,
+     0.1673128495202469,
+     0.16747142522156208,
+     0.16853486906176926,
+     0.2240136433817684,
+     1.0,
+     0.24720020966236111,
+     0.2257160678415993,
+     0.07395071626029544,
+     0.22238289923296567
+    ],
+    [
+     0.2158976019011234,
+     0.19195779340261188,
+     0.18370092530614535,
+     0.2814054358949947,
+     0.2037802720203354,
+     0.1781914410535164,
+     0.19283410542080903,
+     0.19064816937535328,
+     0.1857719515596933,
+     0.18912098894961063,
+     0.23365054660019824,
+     0.24720020966236111,
+     1.0,
+     0.2506515830512807,
+     0.08531255804761562,
+     0.2461936980726944
+    ],
+    [
+     0.19318064617781,
+     0.1674119955950597,
+     0.16359175529600695,
+     0.2248280964630075,
+     0.17372571566301864,
+     0.1623253027399221,
+     0.17171666901493923,
+     0.16130800344383492,
+     0.16620579111524364,
+     0.1664937942745566,
+     0.21307245248190101,
+     0.2257160678415993,
+     0.2506515830512807,
+     1.0,
+     0.0788775192331921,
+     0.2196410723832811
+    ],
+    [
+     0.0861180241022344,
+     0.06862300331219243,
+     0.06900571344923988,
+     0.07816249630347018,
+     0.0702679109069187,
+     0.06913588913724575,
+     0.076584443024582,
+     0.06843865435261785,
+     0.07058577224969641,
+     0.07173625163262051,
+     0.07074991763436997,
+     0.07395071626029544,
+     0.08531255804761562,
+     0.0788775192331921,
+     1.0,
+     0.07696766048590474
+    ],
+    [
+     0.2244581388330475,
+     0.2233333818089614,
+     0.2205196661278649,
+     0.2905461553357403,
+     0.20551680113577045,
+     0.20890163110116552,
+     0.18916934519016085,
+     0.18148058066233066,
+     0.21116164196414702,
+     0.22193558210120962,
+     0.2647172282548787,
+     0.22238289923296567,
+     0.2461936980726944,
+     0.2196410723832811,
+     0.07696766048590474,
+     1.0
+    ]
+   ],
+   "panel_order": [
+    "FetalCLIP",
+    "DINOv2",
+    "DINOv2-B",
+    "MAE-B",
+    "Sup-ViT-B",
+    "CLIP-LAION-B",
+    "BiomedCLIP",
+    "RAD-DINO",
+    "ResNet50",
+    "ConvNeXt-B",
+    "SAM",
+    "MedSAM",
+    "USFM",
+    "UltraSAM",
+    "MOFO",
+    "SD-DIFT"
+   ],
+   "sets": {
+    "all_120": {
+     "n_pairs": 120,
+     "mean": 0.1831291919325282,
+     "encoder_ci95": [
+      0.148930051125655,
+      0.2112030561118701
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "without_lineage_117": {
+     "n_pairs": 117,
+     "mean": 0.18215983648032577,
+     "encoder_ci95": [
+      0.14787484065404102,
+      0.21096513495511413
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "lineage_measured_3": {
+     "n_pairs": 3,
+     "mean": 0.22093405456842294,
+     "encoder_ci95": [
+      0.21307245248190101,
+      0.22571606784159934
+     ],
+     "resamples_finite": 1390,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_document_vitb16_111": {
+     "n_pairs": 111,
+     "mean": 0.18153255734878498,
+     "encoder_ci95": [
+      0.14610258739589094,
+      0.21155929854954394
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_independent_116_radino": {
+     "n_pairs": 116,
+     "mean": 0.1824310054864849,
+     "encoder_ci95": [
+      0.1478735354762458,
+      0.21117682026603035
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_registry_coarse_41": {
+     "n_pairs": 41,
+     "mean": 0.194970442296938,
+     "encoder_ci95": [
+      0.16441446815896896,
+      0.224617274984278
+     ],
+     "resamples_finite": 1936,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    },
+    "sensitivity_zoo_backbone_116": {
+     "n_pairs": 116,
+     "mean": 0.18179407262720262,
+     "encoder_ci95": [
+      0.14719958107088404,
+      0.2106842892537936
+     ],
+     "resamples_finite": 2000,
+     "retained_pairs_range": [
+      101,
+      118
+     ],
+     "interval_unit": "encoder (16 resampled, same-encoder pairs dropped as diagonal)"
+    }
+   },
+   "lineage_pairs": {
+    "SAM|MedSAM": 0.2240136433817684,
+    "SAM|UltraSAM": 0.21307245248190101,
+    "MedSAM|UltraSAM": 0.2257160678415993
+   },
+   "lineage_mean": 0.22093405456842294,
+   "independent_117_mean": 0.18215983648032577,
+   "lineage_minus_independent": 0.03877421808809717,
+   "lineage_is_upper_reference": true
+  }
+ },
+ "whitening_effect": {
+  "unwhitened_mean": 0.4843222492644742,
+  "whitened_mean": 0.1831291919325282,
+  "difference": 0.301193057331946,
+  "isbi_reported_whitened": 0.26,
+  "whitened_vs_isbi": -0.07687080806747182,
+  "note": "identical rows, pooling, cohort and width; the rescaling of the 150 components is the only difference, so the gap is attributable to it."
+ },
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+  "executable": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/bin/python",
+  "sys_path": [
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030/src",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python311.zip",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/lib-dynload",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmpsklb7j8j"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu121",
+   "torch.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "repository": {
+   "worktree": "unavailable (CalledProcessError)",
+   "branch": "unavailable (CalledProcessError)",
+   "commit": "unavailable (CalledProcessError)",
+   "is_linked_worktree": false,
+   "dirty_tracked": 1,
+   "dirty_tracked_files": [
+    "vailable (CalledProcessError)"
+   ],
+   "untracked": 0,
+   "clean_source": false
+  },
+  "machine": {
+   "host": "hpc-node7",
+   "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+   "processor": "Intel(R) Xeon(R) Gold 5220R CPU @ 2.20GHz",
+   "cpu_count": 48,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX\n    not found = AVX512_CNL,AVX512_ICL\n",
+    "threadpools": [
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 16,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     },
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "12.1",
+   "cuda_available": false,
+   "cudnn_enabled": true,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "cudnn_allow_tf32": true,
+   "matmul_allow_tf32": false,
+   "float32_matmul_precision": "highest",
+   "driver_version": "unavailable (FileNotFoundError)",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "ACQAUDIT_CACHE": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "REFACTOR_RESULTS": "results_refactor",
+   "ACQAUDIT_FRAMES": null,
+   "frames_rebased": false,
+   "FETAL_PLANES_cache": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ }
+}

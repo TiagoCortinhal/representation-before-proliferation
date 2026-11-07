@@ -1,0 +1,7169 @@
+{
+ "design": "A capacity ladder of plain convolutional autoencoders. Does agreement rise or fall with width?\n\n**THE PREDICTION, FIXED BEFORE ANY NUMBER EXISTS.** A reconstruction objective must preserve what\ncarries the most PIXEL VARIANCE, which in this cohort is brightness and gross layout -- exactly what\nthe shared subspace has been measured to contain (brightness +0.2347 corrected margin, scanner\n+0.1654, plane +0.0999, sub-plane +0.0486). **So the NARROWEST autoencoder should agree with the\npanel MOST, and agreement should FALL as the bottleneck widens. PRH predicts the opposite.** The\ndirection of the effect is the test; either outcome is a result.\n\n**THE CONFOUND, which cannot be removed and is therefore stated in the output.** These\nautoencoders are trained on this cohort; the sixteen panel encoders are not. So autoencoder-to-panel\nagreement is IN-DOMAIN where every other agreement figure in this project is out-of-domain. It is a\nproperty of the design rather than a nuisance to control for, and it biases the comparison in a\ndirection that FLATTERS the autoencoders. Any reading that compares autoencoder-to-panel agreement\nwith panel-to-panel agreement inherits that bias.\n\n**The architecture is deliberately plain and identical across widths.** Four stride-2 convolutional\nblocks down, a single linear map to the bottleneck, and the mirror back up. Only the bottleneck\nwidth changes, so capacity is the only varying quantity -- not depth, not kernel size, not\nnormalisation. The pooled feature is the bottleneck activation.\n\n**THREE-WAY patient-disjoint split, and the middle block exists because of a measured defect.** The\nfirst version of this script passed the ANALYSIS rows as `train_one`'s `holdout_rows`, so every\nrung's weights were early-stopped on the very 4,878 frames the agreement is then measured on.\nPatient-disjoint from training, so no fetus leaked -- but each rung was SELECTED for those frames.\nThat is not a level shift that cancels across rungs: **selection pressure scales with capacity**, a\nwidth-256 model fits 4,878 specific frames far more closely than a width-8 model can, so the bias is\na function of the exact variable every within-ladder trend is plotted against and can bend a curve\nrather than shift it.\n\nThe fix keeps the analysis block FIXED and carves early stopping out of the training patients:\n\n    all patients  ->  train patients (60%)  ->  fit patients      (train minus early-stop)\n                                            ->  early-stop patients (`--stop-share` of train)\n                  ->  analysis patients (40%, UNTOUCHED)\n\nSo the 4,878 analysis rows are identical to the contaminated run's and the two are comparable\nrung-for-rung; only the fitting set shrinks. All three blocks are asserted pairwise patient-disjoint\nand the script REFUSES on any overlap. Both the early-stop MSE and the analysis MSE are reported per\nrung, because their gap IS the selection bias and it is the quantity the defect was about.\n\n**Two capacity axes, selected by `--axis`.** `width` varies the bottleneck with the channel stack\nfixed; `parameters` fixes the bottleneck and scales every convolutional channel by one global\nmultiplier with DEPTH HELD CONSTANT, which is the axis that answers whether convergence tracks model\nsize rather than code size. Only one changes per run, and the resolved value of every rung's\nparameter count is printed rather than assumed.\n\n**Reconstruction loss per width anchors the capacity axis to something measurable.** Parameter count\nalone would not distinguish a width that learned from one that did not; held-out reconstruction MSE\ndoes.\n\n**Frames are cached once, masked and resized, before any training.** One pass over 12,058 images at\n128x128 uint8 is 197 MB and makes six trainings cheap; re-reading JPEGs per epoch per width would\ndominate the cost and measure the filesystem rather than the model.\n\n`--timing-probe` trains the narrowest and widest rungs for a few epochs and reports seconds per\nepoch for each, so the full ladder can be costed before it is started rather than after.\n",
+ "side": 128,
+ "axis": "width",
+ "widths_requested": [
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256
+ ],
+ "widths_run": [
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256
+ ],
+ "ladder": [
+  {
+   "rung_id": 2,
+   "width": 2,
+   "channel_mult": 1.0
+  },
+  {
+   "rung_id": 4,
+   "width": 4,
+   "channel_mult": 1.0
+  },
+  {
+   "rung_id": 8,
+   "width": 8,
+   "channel_mult": 1.0
+  },
+  {
+   "rung_id": 16,
+   "width": 16,
+   "channel_mult": 1.0
+  },
+  {
+   "rung_id": 32,
+   "width": 32,
+   "channel_mult": 1.0
+  },
+  {
+   "rung_id": 64,
+   "width": 64,
+   "channel_mult": 1.0
+  },
+  {
+   "rung_id": 128,
+   "width": 128,
+   "channel_mult": 1.0
+  },
+  {
+   "rung_id": 256,
+   "width": 256,
+   "channel_mult": 1.0
+  }
+ ],
+ "fixed_width": 64,
+ "base_channels": [
+  32,
+  64,
+  128,
+  256
+ ],
+ "epochs": 400,
+ "batch": 64,
+ "n_frames": 12058,
+ "n_train_frames": 7180,
+ "n_fit_frames": 5365,
+ "n_stop_frames": 1815,
+ "n_analysis_frames": 4878,
+ "n_train_patients": 1002,
+ "n_fit_patients": 752,
+ "n_stop_patients": 250,
+ "stop_share": 0.25,
+ "train_share": 0.6,
+ "patient_overlap": 0,
+ "split": "THREE-WAY patient-disjoint: fit / early-stop / analysis. The analysis block is derived first from the same seed and permutation as the earlier two-way run, so its rows are identical and the two ladders are comparable rung for rung; early stopping is carved out of the TRAINING patients. The earlier run selected every rung on the analysis rows, and because selection pressure scales with capacity that bias was a function of the very axis the trends are plotted against -- so this retrain settles the TRENDS, not only the levels.",
+ "timing_probe": false,
+ "confound": "THE AUTOENCODERS ARE TRAINED ON THIS COHORT AND THE SIXTEEN PANEL ENCODERS ARE NOT. Autoencoder-to-panel agreement is therefore IN-DOMAIN where every other agreement figure in this project is out-of-domain. This is a property of the design, cannot be removed, and biases the comparison in a direction that FLATTERS the autoencoders.",
+ "prediction": "A reconstruction objective preserves what carries the most pixel variance -- here brightness and gross layout, which is what the shared subspace was measured to contain. So the NARROWEST autoencoder should agree with the panel MOST and agreement should FALL as the bottleneck widens. PRH predicts the opposite. Recorded before any number existed.",
+ "rungs": {
+  "2": {
+   "width": 2,
+   "parameters": 1459907,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 37,
+   "best_epoch": 22,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 0.9278666650926745,
+   "seconds_per_epoch_median": 0.9138906002044678,
+   "final_train_mse": 0.01945941880178696,
+   "best_stop_mse": 0.021590747850492965,
+   "best_holdout_mse": 0.021590747850492965,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.03810243585215532,
+     "holdout_mse": 0.02606395918557795,
+     "seconds": 1.4800841808319092
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.023495812173186345,
+     "holdout_mse": 0.0227788425386773,
+     "seconds": 0.905318021774292
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.022242099113366588,
+     "holdout_mse": 0.022476592879567922,
+     "seconds": 0.9060654640197754
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.021968350814306502,
+     "holdout_mse": 0.022414296980403342,
+     "seconds": 0.9072504043579102
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.021780261630322595,
+     "holdout_mse": 0.02234458202501302,
+     "seconds": 0.901897668838501
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.02170344485388331,
+     "holdout_mse": 0.02229849142804947,
+     "seconds": 0.9051828384399414
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.0215806332134745,
+     "holdout_mse": 0.022175045825602594,
+     "seconds": 0.9100263118743896
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.02150097609378696,
+     "holdout_mse": 0.022108838593294797,
+     "seconds": 0.9129624366760254
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.021372568448319796,
+     "holdout_mse": 0.021952982780526164,
+     "seconds": 0.9084324836730957
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.021305636891822667,
+     "holdout_mse": 0.021933469034669813,
+     "seconds": 0.9100871086120605
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.02122734467301931,
+     "holdout_mse": 0.021932297323114615,
+     "seconds": 0.908700704574585
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.021198381099221536,
+     "holdout_mse": 0.021865020582539647,
+     "seconds": 0.9139308929443359
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.021068393748743114,
+     "holdout_mse": 0.02184849079113361,
+     "seconds": 0.9117093086242676
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.020971680987358982,
+     "holdout_mse": 0.02183397815924538,
+     "seconds": 0.9138906002044678
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.02090960397226224,
+     "holdout_mse": 0.021798122702961782,
+     "seconds": 0.9110214710235596
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.020841516039828107,
+     "holdout_mse": 0.021655874280643857,
+     "seconds": 0.9136528968811035
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.02074434040053526,
+     "holdout_mse": 0.02187482362751626,
+     "seconds": 0.9126932621002197
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.02064767829094773,
+     "holdout_mse": 0.02159401100775427,
+     "seconds": 0.9126701354980469
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.020562562300977257,
+     "holdout_mse": 0.02162709282121054,
+     "seconds": 0.9155035018920898
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.020529333456573037,
+     "holdout_mse": 0.02173043568477486,
+     "seconds": 0.9164774417877197
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.020408166110001763,
+     "holdout_mse": 0.02161459733139385,
+     "seconds": 0.9159426689147949
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.02036332635439842,
+     "holdout_mse": 0.021590747850492965,
+     "seconds": 0.9160072803497314
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.020294346066342818,
+     "holdout_mse": 0.021597552502697164,
+     "seconds": 0.9143548011779785
+    },
+    {
+     "epoch": 24,
+     "train_mse": 0.020135755552272316,
+     "holdout_mse": 0.021629582333170676,
+     "seconds": 0.9151506423950195
+    },
+    {
+     "epoch": 25,
+     "train_mse": 0.020139861529396164,
+     "holdout_mse": 0.021652205650676708,
+     "seconds": 0.9146335124969482
+    },
+    {
+     "epoch": 26,
+     "train_mse": 0.02004267605783666,
+     "holdout_mse": 0.02169377712979297,
+     "seconds": 0.9136168956756592
+    },
+    {
+     "epoch": 27,
+     "train_mse": 0.02004366950283846,
+     "holdout_mse": 0.02175495674315399,
+     "seconds": 0.9140653610229492
+    },
+    {
+     "epoch": 28,
+     "train_mse": 0.019929843002588307,
+     "holdout_mse": 0.021718739640203717,
+     "seconds": 0.9149205684661865
+    },
+    {
+     "epoch": 29,
+     "train_mse": 0.0199329811923435,
+     "holdout_mse": 0.021832447764835738,
+     "seconds": 0.913271427154541
+    },
+    {
+     "epoch": 30,
+     "train_mse": 0.019784106755453855,
+     "holdout_mse": 0.021682756397226624,
+     "seconds": 0.9142537117004395
+    },
+    {
+     "epoch": 31,
+     "train_mse": 0.019710598938785084,
+     "holdout_mse": 0.021760296987846862,
+     "seconds": 0.91347336769104
+    },
+    {
+     "epoch": 32,
+     "train_mse": 0.019660496095478368,
+     "holdout_mse": 0.021980624093825497,
+     "seconds": 0.9153022766113281
+    },
+    {
+     "epoch": 33,
+     "train_mse": 0.019617676236020107,
+     "holdout_mse": 0.021896868471066484,
+     "seconds": 0.9163832664489746
+    },
+    {
+     "epoch": 34,
+     "train_mse": 0.0196030381754499,
+     "holdout_mse": 0.021917649447794788,
+     "seconds": 0.9151084423065186
+    },
+    {
+     "epoch": 35,
+     "train_mse": 0.019553407037219264,
+     "holdout_mse": 0.021796817258616125,
+     "seconds": 0.9152572154998779
+    },
+    {
+     "epoch": 36,
+     "train_mse": 0.019480100328593975,
+     "holdout_mse": 0.02201504591985839,
+     "seconds": 0.9159555435180664
+    },
+    {
+     "epoch": 37,
+     "train_mse": 0.01945941880178696,
+     "holdout_mse": 0.02210495545844401,
+     "seconds": 0.9158124923706055
+    }
+   ],
+   "analysis_mse": 0.02138100132611918,
+   "selection_gap": -0.00020974652437378422,
+   "rung_id": 2,
+   "bottleneck": 2,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE2.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 1459907,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.05562641723356009,
+    "trained_vs_panel_cka_mean": 0.25968851172752994,
+    "untrained_vs_panel_mutual_knn_mean": 0.01654397921530236,
+    "untrained_vs_panel_cka_mean": 0.05599557542177242,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.05166051660516605,
+     "cka": 0.13535297514003533
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.03187154320522797,
+      "cka": 0.29261227483162094
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.04485361180142414,
+      "cka": 0.18502498095177675
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.0517985792102819,
+      "cka": 0.27210185455144703
+     },
+     "DINOv2": {
+      "mutual_knn": 0.05825823564358092,
+      "cka": 0.24244396333462612
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.049288350026357404,
+      "cka": 0.1639255334049841
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.03308063692881827,
+      "cka": 0.25249198719272403
+     },
+     "MAE-B": {
+      "mutual_knn": 0.08660709056070152,
+      "cka": 0.36513152367754187
+     },
+     "MOFO": {
+      "mutual_knn": 0.021169599451096553,
+      "cka": 0.09517888704956451
+     },
+     "MedSAM": {
+      "mutual_knn": 0.09816669595267381,
+      "cka": 0.2831960214485087
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.058818853494657396,
+      "cka": 0.2090487264722454
+     },
+     "ResNet50": {
+      "mutual_knn": 0.042251340880755744,
+      "cka": 0.2968890469139248
+     },
+     "SAM": {
+      "mutual_knn": 0.05098693844081298,
+      "cka": 0.2342607558068974
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.05755118775677553,
+      "cka": 0.3260714276772454
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.053267063282877725,
+      "cka": 0.29661783649024165
+     },
+     "USFM": {
+      "mutual_knn": 0.11988017839362067,
+      "cka": 0.5014562184645732
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.03217277070729891,
+      "cka": 0.138565149372557
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.016195161951619515,
+      "cka": 0.030364209064024185
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.018994067491695327,
+      "cka": 0.06208067334473909
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.01463463614227979,
+      "cka": 0.03647105286194597
+     },
+     "DINOv2": {
+      "mutual_knn": 0.015149233124984311,
+      "cka": 0.04379321366525919
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.014513308398390106,
+      "cka": 0.0383021563017966
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.013977792839152882,
+      "cka": 0.03409656010152534
+     },
+     "MAE-B": {
+      "mutual_knn": 0.022859820434939043,
+      "cka": 0.09635113345104528
+     },
+     "MOFO": {
+      "mutual_knn": 0.010262653646944633,
+      "cka": 0.0032107706909998116
+     },
+     "MedSAM": {
+      "mutual_knn": 0.01647547087715775,
+      "cka": 0.06748740336366824
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.016550777752675487,
+      "cka": 0.04287889843928142
+     },
+     "ResNet50": {
+      "mutual_knn": 0.0167264937955502,
+      "cka": 0.0437756047163141
+     },
+     "SAM": {
+      "mutual_knn": 0.015078109964773117,
+      "cka": 0.0631276277755548
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.015835362435257006,
+      "cka": 0.058985748049625746
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.017257825639480886,
+      "cka": 0.06573502240279816
+     },
+     "USFM": {
+      "mutual_knn": 0.029482641765193163,
+      "cka": 0.15537769468408244
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.010710311184744501,
+      "cka": 0.05389143783569835
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.05562641723356009,
+      "ci95": [
+       0.044274396028399055,
+       0.06863994867627243
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": 0.0039659006283940396,
+      "own_twin_value": 0.05166051660516605,
+      "ci95": [
+       -0.007386120576766998,
+       0.01697943207110638
+      ],
+      "excludes_zero": false,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.25968851172752994,
+      "ci95": [
+       0.21547050091901096,
+       0.30554706244434937
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": 0.1243355365874946,
+      "own_twin_value": 0.13535297514003533,
+      "ci95": [
+       0.08011752577897563,
+       0.17019408730431404
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.8610729017753561,
+    "random": 0.00648880120033056,
+    "untrained_shared": 0.30891591062794993,
+    "untrained_random": 0.007609891006473775,
+    "margin": 0.8545841005750255,
+    "relative_to_panel_mean": 1.3926363659845622
+   },
+   "capability_plane_accuracy": 0.284926319416588,
+   "capability_per_fold": [
+    0.275683245740965,
+    0.2760151422715398,
+    0.2885256350578849,
+    0.29561970265526066,
+    0.2887878713572897
+   ],
+   "segmentation_in_bottom_four": 2
+  },
+  "4": {
+   "width": 4,
+   "parameters": 1525445,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 39,
+   "best_epoch": 24,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 0.920810192059248,
+   "seconds_per_epoch_median": 0.9215922355651855,
+   "final_train_mse": 0.016061136564665162,
+   "best_stop_mse": 0.017958699440783706,
+   "best_holdout_mse": 0.017958699440783706,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.046392982204870876,
+     "holdout_mse": 0.02443601540276991,
+     "seconds": 0.9064946174621582
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.020935298496543082,
+     "holdout_mse": 0.019834152339205924,
+     "seconds": 0.9170525074005127
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.0190677419096537,
+     "holdout_mse": 0.019139452278614043,
+     "seconds": 0.9160676002502441
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.01868175924525623,
+     "holdout_mse": 0.01895930317048363,
+     "seconds": 0.9168055057525635
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.018440896706987182,
+     "holdout_mse": 0.01880751829235186,
+     "seconds": 0.9175372123718262
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.01830149414009117,
+     "holdout_mse": 0.018648931274277778,
+     "seconds": 0.9167516231536865
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.018176298644411042,
+     "holdout_mse": 0.01858513138408339,
+     "seconds": 0.9168214797973633
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.018076040234003575,
+     "holdout_mse": 0.018499367339305642,
+     "seconds": 0.9206569194793701
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.017956822917545832,
+     "holdout_mse": 0.018459449954761946,
+     "seconds": 0.9238626956939697
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.017883627965199204,
+     "holdout_mse": 0.018385420208052828,
+     "seconds": 0.9192852973937988
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.01771828395844839,
+     "holdout_mse": 0.01830428176490236,
+     "seconds": 0.9226028919219971
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.017661386735230433,
+     "holdout_mse": 0.01830808565061611,
+     "seconds": 0.920809268951416
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.017536708476839507,
+     "holdout_mse": 0.01820205641351127,
+     "seconds": 0.9219648838043213
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.017442461955886186,
+     "holdout_mse": 0.01818840956679717,
+     "seconds": 0.9206502437591553
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.01732984744255385,
+     "holdout_mse": 0.01815991884523351,
+     "seconds": 0.9215922355651855
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.017272148489646564,
+     "holdout_mse": 0.018061305898608583,
+     "seconds": 0.9197182655334473
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.01714306702995317,
+     "holdout_mse": 0.018088080377905495,
+     "seconds": 0.9216976165771484
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.01708572351713105,
+     "holdout_mse": 0.018097528129733954,
+     "seconds": 0.9208707809448242
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.016980017785882127,
+     "holdout_mse": 0.017977804717281963,
+     "seconds": 0.9202589988708496
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.016968639404664834,
+     "holdout_mse": 0.018035165483219238,
+     "seconds": 0.9211509227752686
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.016894661154309834,
+     "holdout_mse": 0.01801310742155908,
+     "seconds": 0.922400712966919
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.01679262480588295,
+     "holdout_mse": 0.017997630108814923,
+     "seconds": 0.9230918884277344
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.0167662848839111,
+     "holdout_mse": 0.017993385470972574,
+     "seconds": 0.9215571880340576
+    },
+    {
+     "epoch": 24,
+     "train_mse": 0.01670275107546877,
+     "holdout_mse": 0.017958699440783706,
+     "seconds": 0.9241724014282227
+    },
+    {
+     "epoch": 25,
+     "train_mse": 0.01660774634961813,
+     "holdout_mse": 0.018055321510173073,
+     "seconds": 0.921534538269043
+    },
+    {
+     "epoch": 26,
+     "train_mse": 0.016571644807489586,
+     "holdout_mse": 0.018146926116393288,
+     "seconds": 0.9216225147247314
+    },
+    {
+     "epoch": 27,
+     "train_mse": 0.016528455577339396,
+     "holdout_mse": 0.01806127178808546,
+     "seconds": 0.923119068145752
+    },
+    {
+     "epoch": 28,
+     "train_mse": 0.01650516350561786,
+     "holdout_mse": 0.01809784020643589,
+     "seconds": 0.9223582744598389
+    },
+    {
+     "epoch": 29,
+     "train_mse": 0.016430401974613713,
+     "holdout_mse": 0.018126576018234915,
+     "seconds": 0.9246528148651123
+    },
+    {
+     "epoch": 30,
+     "train_mse": 0.016378046678794063,
+     "holdout_mse": 0.018058265322824483,
+     "seconds": 0.9222331047058105
+    },
+    {
+     "epoch": 31,
+     "train_mse": 0.016362231383438657,
+     "holdout_mse": 0.01813578257444969,
+     "seconds": 0.9209887981414795
+    },
+    {
+     "epoch": 32,
+     "train_mse": 0.016310666578249852,
+     "holdout_mse": 0.018255595769476628,
+     "seconds": 0.9218978881835938
+    },
+    {
+     "epoch": 33,
+     "train_mse": 0.016271355561391282,
+     "holdout_mse": 0.018126980178366024,
+     "seconds": 0.9233613014221191
+    },
+    {
+     "epoch": 34,
+     "train_mse": 0.016187593972402426,
+     "holdout_mse": 0.018257871983424035,
+     "seconds": 0.9238147735595703
+    },
+    {
+     "epoch": 35,
+     "train_mse": 0.016198707587898944,
+     "holdout_mse": 0.018175702127461262,
+     "seconds": 0.921044111251831
+    },
+    {
+     "epoch": 36,
+     "train_mse": 0.01618516268026351,
+     "holdout_mse": 0.018137633737905296,
+     "seconds": 0.922804594039917
+    },
+    {
+     "epoch": 37,
+     "train_mse": 0.016063444745160103,
+     "holdout_mse": 0.018268542005051923,
+     "seconds": 0.9230456352233887
+    },
+    {
+     "epoch": 38,
+     "train_mse": 0.016010255806967407,
+     "holdout_mse": 0.018466230970358388,
+     "seconds": 0.9224967956542969
+    },
+    {
+     "epoch": 39,
+     "train_mse": 0.016061136564665162,
+     "holdout_mse": 0.018709012891676473,
+     "seconds": 0.9227495193481445
+    }
+   ],
+   "analysis_mse": 0.018098754687643336,
+   "selection_gap": 0.00014005524685963,
+   "rung_id": 4,
+   "bottleneck": 4,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE4.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 1525445,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.07478887926634367,
+    "trained_vs_panel_cka_mean": 0.3118736807409872,
+    "untrained_vs_panel_mutual_knn_mean": 0.02289302867518471,
+    "untrained_vs_panel_cka_mean": 0.059945354173847,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.06630352017805892,
+     "cka": 0.1634062363167816
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.051668884035779135,
+      "cka": 0.33517337861921376
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.06782220883433324,
+      "cka": 0.2521207695968212
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.0698262084661663,
+      "cka": 0.31984820947160214
+     },
+     "DINOv2": {
+      "mutual_knn": 0.07229041678171884,
+      "cka": 0.2939825905773524
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.06401084419007455,
+      "cka": 0.23595974369664643
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.05147224941637171,
+      "cka": 0.3005815609890619
+     },
+     "MAE-B": {
+      "mutual_knn": 0.10863853536494548,
+      "cka": 0.4493445208168846
+     },
+     "MOFO": {
+      "mutual_knn": 0.02759578616194325,
+      "cka": 0.10946695189624527
+     },
+     "MedSAM": {
+      "mutual_knn": 0.11652065500246839,
+      "cka": 0.30692726605022114
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.0796663068671503,
+      "cka": 0.2778860119488663
+     },
+     "ResNet50": {
+      "mutual_knn": 0.06220347917764892,
+      "cka": 0.3592720918249772
+     },
+     "SAM": {
+      "mutual_knn": 0.0710562207662893,
+      "cka": 0.29281865679636665
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.08235225209394952,
+      "cka": 0.3702591765833365
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.07420237467680799,
+      "cka": 0.34559091066141795
+     },
+     "USFM": {
+      "mutual_knn": 0.14485695877366936,
+      "cka": 0.5390867990185474
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.052438687652182646,
+      "cka": 0.20166025330823462
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.021596338412363716,
+      "cka": 0.04268637707118499
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.024462183397344177,
+      "cka": 0.05990020505243176
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.021441540946021704,
+      "cka": 0.045776530329355664
+     },
+     "DINOv2": {
+      "mutual_knn": 0.023294926826819287,
+      "cka": 0.051961392755458996
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.020571328162261215,
+      "cka": 0.03815424981692397
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.02054622587042197,
+      "cka": 0.03877199586112468
+     },
+     "MAE-B": {
+      "mutual_knn": 0.03109337215821138,
+      "cka": 0.09416272994612276
+     },
+     "MOFO": {
+      "mutual_knn": 0.012739413108416798,
+      "cka": 0.013916250256769723
+     },
+     "MedSAM": {
+      "mutual_knn": 0.02390993297688079,
+      "cka": 0.07596276176126444
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.023725849503392994,
+      "cka": 0.04814518624508218
+     },
+     "ResNet50": {
+      "mutual_knn": 0.022186242270585972,
+      "cka": 0.05506526892227999
+     },
+     "SAM": {
+      "mutual_knn": 0.023219619951301555,
+      "cka": 0.05849851201778513
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.02334931512580432,
+      "cka": 0.06273344375375074
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.022566960363481187,
+      "cka": 0.07208530170578475
+     },
+     "USFM": {
+      "mutual_knn": 0.03672465296081532,
+      "cka": 0.13986285002011484
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.014860556768832994,
+      "cka": 0.06144261126611728
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.07478887926634367,
+      "ci95": [
+       0.06218308356552953,
+       0.08891705705960118
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": 0.008485359088284752,
+      "own_twin_value": 0.06630352017805892,
+      "ci95": [
+       -0.0041204366125293865,
+       0.02261353688154226
+      ],
+      "excludes_zero": false,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.3118736807409872,
+      "ci95": [
+       0.265993946933397,
+       0.3581051740797864
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": 0.1484674444242056,
+      "own_twin_value": 0.1634062363167816,
+      "ci95": [
+       0.1025877106166154,
+       0.19469893776300481
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.7784465055528373,
+    "random": 0.006579912668210355,
+    "untrained_shared": 0.25022509697760925,
+    "untrained_random": 0.007174263135850906,
+    "margin": 0.771866592884627,
+    "relative_to_panel_mean": 1.259002472811892
+   },
+   "capability_plane_accuracy": 0.33817153597282096,
+   "capability_per_fold": [
+    0.33759840699502314,
+    0.33549741143902395,
+    0.3196079246794888,
+    0.35831996185221326,
+    0.3398339748983556
+   ],
+   "segmentation_in_bottom_four": 2
+  },
+  "8": {
+   "width": 8,
+   "parameters": 1656521,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 32,
+   "best_epoch": 17,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 0.926848016679287,
+   "seconds_per_epoch_median": 0.9274152517318726,
+   "final_train_mse": 0.012538484341090846,
+   "best_stop_mse": 0.014793194757553828,
+   "best_holdout_mse": 0.014793194757553828,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.035941276995453006,
+     "holdout_mse": 0.021198656341220066,
+     "seconds": 0.9172608852386475
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.01799945768215394,
+     "holdout_mse": 0.01679001420777363,
+     "seconds": 0.925938606262207
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.01600758948511785,
+     "holdout_mse": 0.015878569156177774,
+     "seconds": 0.9254932403564453
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.015485733310724127,
+     "holdout_mse": 0.01609731597040803,
+     "seconds": 0.9272744655609131
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.015272170126104843,
+     "holdout_mse": 0.015542091856153871,
+     "seconds": 0.929236650466919
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.01505638229654614,
+     "holdout_mse": 0.01555417377922489,
+     "seconds": 0.928715705871582
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.014846416578418944,
+     "holdout_mse": 0.015286089284935602,
+     "seconds": 0.927556037902832
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.014620435136680224,
+     "holdout_mse": 0.01519993900349646,
+     "seconds": 0.9276754856109619
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.014470212061204649,
+     "holdout_mse": 0.015051653330565812,
+     "seconds": 0.9305388927459717
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.014406617689714572,
+     "holdout_mse": 0.015071648546076346,
+     "seconds": 0.9289190769195557
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.01430798177169037,
+     "holdout_mse": 0.015040530923230589,
+     "seconds": 0.9300875663757324
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.014142839376921422,
+     "holdout_mse": 0.014913317455445768,
+     "seconds": 0.9275784492492676
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.014083098325937403,
+     "holdout_mse": 0.014984935639072055,
+     "seconds": 0.9252574443817139
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.01399290168923495,
+     "holdout_mse": 0.014876854645483422,
+     "seconds": 0.931450605392456
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.0138817355003753,
+     "holdout_mse": 0.014876391621660595,
+     "seconds": 0.9290525913238525
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.01383242927151424,
+     "holdout_mse": 0.01482874192707959,
+     "seconds": 0.9302608966827393
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.013739392800883278,
+     "holdout_mse": 0.014793194757553828,
+     "seconds": 0.9296910762786865
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.013710016072081109,
+     "holdout_mse": 0.014836668020971222,
+     "seconds": 0.9294795989990234
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.013590138489927295,
+     "holdout_mse": 0.014842010099574225,
+     "seconds": 0.9290707111358643
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.01349623501005705,
+     "holdout_mse": 0.014957731805187611,
+     "seconds": 0.9284968376159668
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.013453544874546246,
+     "holdout_mse": 0.014796368025510107,
+     "seconds": 0.9280190467834473
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.013332138673679248,
+     "holdout_mse": 0.014826369967014008,
+     "seconds": 0.9251434803009033
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.013305735003067752,
+     "holdout_mse": 0.014794219868160149,
+     "seconds": 0.9262917041778564
+    },
+    {
+     "epoch": 24,
+     "train_mse": 0.01318256206192486,
+     "holdout_mse": 0.014797785920257739,
+     "seconds": 0.9251656532287598
+    },
+    {
+     "epoch": 25,
+     "train_mse": 0.013189050093994502,
+     "holdout_mse": 0.014877187264647037,
+     "seconds": 0.9261467456817627
+    },
+    {
+     "epoch": 26,
+     "train_mse": 0.013059886874421,
+     "holdout_mse": 0.015177384500209622,
+     "seconds": 0.9252245426177979
+    },
+    {
+     "epoch": 27,
+     "train_mse": 0.013069488706704288,
+     "holdout_mse": 0.014981326347950734,
+     "seconds": 0.9233081340789795
+    },
+    {
+     "epoch": 28,
+     "train_mse": 0.012869133465408668,
+     "holdout_mse": 0.01490226651518798,
+     "seconds": 0.925391435623169
+    },
+    {
+     "epoch": 29,
+     "train_mse": 0.012842414133382643,
+     "holdout_mse": 0.015141013000909618,
+     "seconds": 0.9246976375579834
+    },
+    {
+     "epoch": 30,
+     "train_mse": 0.012994548801995834,
+     "holdout_mse": 0.014911195512645501,
+     "seconds": 0.9240031242370605
+    },
+    {
+     "epoch": 31,
+     "train_mse": 0.012605029033828537,
+     "holdout_mse": 0.014959417313296275,
+     "seconds": 0.9232218265533447
+    },
+    {
+     "epoch": 32,
+     "train_mse": 0.012538484341090846,
+     "holdout_mse": 0.014942406726482815,
+     "seconds": 0.9234883785247803
+    }
+   ],
+   "analysis_mse": 0.01496081690289853,
+   "selection_gap": 0.0001676221453447025,
+   "rung_id": 8,
+   "bottleneck": 8,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE8.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 1656521,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.11143979424488122,
+    "trained_vs_panel_cka_mean": 0.33998742358623835,
+    "untrained_vs_panel_mutual_knn_mean": 0.035826723063149005,
+    "untrained_vs_panel_cka_mean": 0.09642589757183492,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.09218816677962698,
+     "cka": 0.2674038142206425
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.08918007547422413,
+      "cka": 0.3276551063557209
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.10561789291362302,
+      "cka": 0.2870310714510565
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.10686882379027872,
+      "cka": 0.3319546200493331
+     },
+     "DINOv2": {
+      "mutual_knn": 0.11135376659889047,
+      "cka": 0.3012047875210558
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.09202081816736535,
+      "cka": 0.2339206123735558
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.09540962756566342,
+      "cka": 0.31749600846190573
+     },
+     "MAE-B": {
+      "mutual_knn": 0.15897699793324463,
+      "cka": 0.46692326338320195
+     },
+     "MOFO": {
+      "mutual_knn": 0.03513484114432981,
+      "cka": 0.16923041845013498
+     },
+     "MedSAM": {
+      "mutual_knn": 0.14267305938365507,
+      "cka": 0.42328664175294484
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.11293102726945636,
+      "cka": 0.26555874131278195
+     },
+     "ResNet50": {
+      "mutual_knn": 0.10627473621674992,
+      "cka": 0.3564457358548585
+     },
+     "SAM": {
+      "mutual_knn": 0.10676841462292173,
+      "cka": 0.34658258041177864
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.13073273589878756,
+      "cka": 0.4117766524574742
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.11029528662633566,
+      "cka": 0.37638977312938693
+     },
+     "USFM": {
+      "mutual_knn": 0.19903188827806645,
+      "cka": 0.5599877431600322
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.07976671603450729,
+      "cka": 0.2643550212545922
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.032047259248102686,
+      "cka": 0.07014692027699668
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.035661989272953956,
+      "cka": 0.08863409781161867
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.03264971425224456,
+      "cka": 0.0753729860408285
+     },
+     "DINOv2": {
+      "mutual_knn": 0.03538586406272226,
+      "cka": 0.0772677826463496
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.03114776045719641,
+      "cka": 0.06174400053222445
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.033687275648266686,
+      "cka": 0.07175465139180678
+     },
+     "MAE-B": {
+      "mutual_knn": 0.04961886353557413,
+      "cka": 0.16321004772159034
+     },
+     "MOFO": {
+      "mutual_knn": 0.018069466408949804,
+      "cka": 0.03338900448509139
+     },
+     "MedSAM": {
+      "mutual_knn": 0.04219695258177072,
+      "cka": 0.138332826158742
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.03713047334554978,
+      "cka": 0.07193913283414169
+     },
+     "ResNet50": {
+      "mutual_knn": 0.03234848675017363,
+      "cka": 0.08487877910477051
+     },
+     "SAM": {
+      "mutual_knn": 0.033109922935964056,
+      "cka": 0.08393586958554002
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.037875174670114045,
+      "cka": 0.10493543570673589
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.035687091564793195,
+      "cka": 0.11520046514104273
+     },
+     "USFM": {
+      "mutual_knn": 0.06149643129084352,
+      "cka": 0.2203231399569206
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.025114842985164545,
+      "cka": 0.08174922175495894
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.11143979424488122,
+      "ci95": [
+       0.0947535621721013,
+       0.12885404507744053
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": 0.019251627465254245,
+      "own_twin_value": 0.09218816677962698,
+      "ci95": [
+       0.002565395392474329,
+       0.03666587829781355
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.33998742358623835,
+      "ci95": [
+       0.2963021630254281,
+       0.38547370173897616
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": 0.07258360936559582,
+      "own_twin_value": 0.2674038142206425,
+      "ci95": [
+       0.02889834880478559,
+       0.11806988751833364
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.6576583310434053,
+    "random": 0.007218056884689105,
+    "untrained_shared": 0.27249306790725897,
+    "untrained_random": 0.006893444925281569,
+    "margin": 0.6504402741587162,
+    "relative_to_panel_mean": 1.063648509104636
+   },
+   "capability_plane_accuracy": 0.49839159852095183,
+   "capability_per_fold": [
+    0.5030599581904858,
+    0.5095047030842995,
+    0.48270208745154203,
+    0.5056710952965497,
+    0.4910201485818822
+   ],
+   "segmentation_in_bottom_four": 2
+  },
+  "16": {
+   "width": 16,
+   "parameters": 1918673,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 23,
+   "best_epoch": 8,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 0.9226775480353314,
+   "seconds_per_epoch_median": 0.9228851795196533,
+   "final_train_mse": 0.007458407855666445,
+   "best_stop_mse": 0.011747364700866797,
+   "best_holdout_mse": 0.011747364700866797,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.022074381263626312,
+     "holdout_mse": 0.01548041634097408,
+     "seconds": 0.9184615612030029
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.013714558108321773,
+     "holdout_mse": 0.012836872590269596,
+     "seconds": 0.9250156879425049
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.012172236205022243,
+     "holdout_mse": 0.012567640446926936,
+     "seconds": 0.9254651069641113
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.011519477710488902,
+     "holdout_mse": 0.011992836100647108,
+     "seconds": 0.922440767288208
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.011100578092156674,
+     "holdout_mse": 0.01188887052915313,
+     "seconds": 0.923541784286499
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.01075786714809222,
+     "holdout_mse": 0.011895442457443756,
+     "seconds": 0.9239578247070312
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.010423309562028232,
+     "holdout_mse": 0.011768182020726775,
+     "seconds": 0.9231677055358887
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.010282066029401883,
+     "holdout_mse": 0.011747364700866797,
+     "seconds": 0.9224298000335693
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.00990524493237716,
+     "holdout_mse": 0.011966460466015438,
+     "seconds": 0.922982931137085
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.009673230580548094,
+     "holdout_mse": 0.011785732294861278,
+     "seconds": 0.9241721630096436
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.009432873548028464,
+     "holdout_mse": 0.012563608690439505,
+     "seconds": 0.9229850769042969
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.009479652346916435,
+     "holdout_mse": 0.011949893559224021,
+     "seconds": 0.9213440418243408
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.008997540580384773,
+     "holdout_mse": 0.011940784160222232,
+     "seconds": 0.9235682487487793
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.0087848042045049,
+     "holdout_mse": 0.012077822216039846,
+     "seconds": 0.9228851795196533
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.00857194473677057,
+     "holdout_mse": 0.012133893881701241,
+     "seconds": 0.9239540100097656
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.008490627174650189,
+     "holdout_mse": 0.012261719936017492,
+     "seconds": 0.9228034019470215
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.008276147353449856,
+     "holdout_mse": 0.012353794119697958,
+     "seconds": 0.9232001304626465
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.008040384936102173,
+     "holdout_mse": 0.012412708951545155,
+     "seconds": 0.9223296642303467
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.007973146676246462,
+     "holdout_mse": 0.012468335595874748,
+     "seconds": 0.9220046997070312
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.007882328911442292,
+     "holdout_mse": 0.012564026296508215,
+     "seconds": 0.9216995239257812
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.007635834805566717,
+     "holdout_mse": 0.01277967841972497,
+     "seconds": 0.9201037883758545
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.007552946142015592,
+     "holdout_mse": 0.012730315397429401,
+     "seconds": 0.9215681552886963
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.007458407855666445,
+     "holdout_mse": 0.012869516285982999,
+     "seconds": 0.9215023517608643
+    }
+   ],
+   "analysis_mse": 0.011816434554951193,
+   "selection_gap": 6.906985408439668e-05,
+   "rung_id": 16,
+   "bottleneck": 16,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE16.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 1918673,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.14443361908108876,
+    "trained_vs_panel_cka_mean": 0.35359246839028363,
+    "untrained_vs_panel_mutual_knn_mean": 0.05620089364158948,
+    "untrained_vs_panel_cka_mean": 0.13788580931541583,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.15114508287940023,
+     "cka": 0.43639026497837624
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.13167407184275925,
+      "cka": 0.3473227535609424
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.14725004392901073,
+      "cka": 0.32859684029756686
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.14029252537423334,
+      "cka": 0.34572483307211266
+     },
+     "DINOv2": {
+      "mutual_knn": 0.14025068822116793,
+      "cka": 0.3235939119797935
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.12142815305704077,
+      "cka": 0.25996595069897344
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.1445724661328246,
+      "cka": 0.3193531109639693
+     },
+     "MAE-B": {
+      "mutual_knn": 0.20656257582983992,
+      "cka": 0.4720357006159775
+     },
+     "MOFO": {
+      "mutual_knn": 0.051125001045928826,
+      "cka": 0.1992400204909165
+     },
+     "MedSAM": {
+      "mutual_knn": 0.15368041435516397,
+      "cka": 0.412925928858522
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.14199948121930198,
+      "cka": 0.3043029204248596
+     },
+     "ResNet50": {
+      "mutual_knn": 0.14256009907037845,
+      "cka": 0.3559235621901526
+     },
+     "SAM": {
+      "mutual_knn": 0.1335274577235568,
+      "cka": 0.33834300010102597
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.16509777342671386,
+      "cka": 0.3990418005814971
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.14343031185413896,
+      "cka": 0.385281940828401
+     },
+     "USFM": {
+      "mutual_knn": 0.24113679912309327,
+      "cka": 0.5754911455833119
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.10635004309226766,
+      "cka": 0.29033607399651606
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.05001213277438897,
+      "cka": 0.09510009948779709
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.05555555555555555,
+      "cka": 0.12118670279658185
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.051267247366351215,
+      "cka": 0.10355138429417376
+     },
+     "DINOv2": {
+      "mutual_knn": 0.051664700320472594,
+      "cka": 0.10369037053364058
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.045468617951485636,
+      "cka": 0.08161976791127859
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.051263063651044674,
+      "cka": 0.09323164314106193
+     },
+     "MAE-B": {
+      "mutual_knn": 0.08155734618570676,
+      "cka": 0.23701406507992587
+     },
+     "MOFO": {
+      "mutual_knn": 0.020876739379638694,
+      "cka": 0.03957392262786854
+     },
+     "MedSAM": {
+      "mutual_knn": 0.06730342813632217,
+      "cka": 0.2032957033463735
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.05965559655596556,
+      "cka": 0.11635148811028584
+     },
+     "ResNet50": {
+      "mutual_knn": 0.05185715122457347,
+      "cka": 0.12042303868277922
+     },
+     "SAM": {
+      "mutual_knn": 0.05273573143894704,
+      "cka": 0.11665058436625124
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.0599568240580365,
+      "cka": 0.14618716268764684
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.0554676975341182,
+      "cka": 0.16071223561769754
+     },
+     "USFM": {
+      "mutual_knn": 0.10437951318288693,
+      "cka": 0.3613978894596546
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.04019295294993766,
+      "cka": 0.10618689090363599
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.14443361908108876,
+      "ci95": [
+       0.12534348956372218,
+       0.16372803157240756
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.006711463798311473,
+      "own_twin_value": 0.15114508287940023,
+      "ci95": [
+       -0.02580159331567805,
+       0.012582948693007329
+      ],
+      "excludes_zero": false,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.35359246839028363,
+      "ci95": [
+       0.314647908709223,
+       0.39566646039523173
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.08279779658809261,
+      "own_twin_value": 0.43639026497837624,
+      "ci95": [
+       -0.12174235626915325,
+       -0.04072380458314451
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.525926227044361,
+    "random": 0.007513392721762111,
+    "untrained_shared": 0.29719301357934286,
+    "untrained_random": 0.007115185295646798,
+    "margin": 0.5184128343225989,
+    "relative_to_panel_mean": 0.8505946338537913
+   },
+   "capability_plane_accuracy": 0.6225639574924081,
+   "capability_per_fold": [
+    0.6413449940101993,
+    0.6178283312264511,
+    0.6255970217927842,
+    0.6233558619591855,
+    0.6046935784734206
+   ],
+   "segmentation_in_bottom_four": 2
+  },
+  "32": {
+   "width": 32,
+   "parameters": 2442977,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 25,
+   "best_epoch": 10,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 0.9297775554656983,
+   "seconds_per_epoch_median": 0.9303760528564453,
+   "final_train_mse": 0.005808187530524439,
+   "best_stop_mse": 0.009215627892389278,
+   "best_holdout_mse": 0.009215627892389278,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.024892598872124205,
+     "holdout_mse": 0.016055025333749032,
+     "seconds": 0.9204461574554443
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.013167833260504419,
+     "holdout_mse": 0.011627183245500093,
+     "seconds": 0.9284021854400635
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.010787812803367644,
+     "holdout_mse": 0.010346601142986746,
+     "seconds": 0.930701494216919
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.009702684531181022,
+     "holdout_mse": 0.009808978134607153,
+     "seconds": 0.9292304515838623
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.00926448785945537,
+     "holdout_mse": 0.009845341652241784,
+     "seconds": 0.9309022426605225
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.008910356436136552,
+     "holdout_mse": 0.009442612706855473,
+     "seconds": 0.930260181427002
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.008597195781038281,
+     "holdout_mse": 0.009365198449757637,
+     "seconds": 0.9311056137084961
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.008304576451637595,
+     "holdout_mse": 0.00926037662901169,
+     "seconds": 0.9327247142791748
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.008154202665255265,
+     "holdout_mse": 0.009324661807539377,
+     "seconds": 0.9310348033905029
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.007879825395628296,
+     "holdout_mse": 0.009215627892389278,
+     "seconds": 0.9304182529449463
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.0076795300844629735,
+     "holdout_mse": 0.009263969734618979,
+     "seconds": 0.9306862354278564
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.007592514533730083,
+     "holdout_mse": 0.00928806176988957,
+     "seconds": 0.9308958053588867
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.00749400119936894,
+     "holdout_mse": 0.009383634599977616,
+     "seconds": 0.9311981201171875
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.007247822323704672,
+     "holdout_mse": 0.009401533137442488,
+     "seconds": 0.9310047626495361
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.00710473979987336,
+     "holdout_mse": 0.009431023413915772,
+     "seconds": 0.929828405380249
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.006935122081157574,
+     "holdout_mse": 0.00941971653749135,
+     "seconds": 0.9304640293121338
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.006782945235522823,
+     "holdout_mse": 0.009545997942261623,
+     "seconds": 0.9298486709594727
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.006685691699212051,
+     "holdout_mse": 0.009640199229757484,
+     "seconds": 0.9303760528564453
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.006475514353349291,
+     "holdout_mse": 0.009571351230493425,
+     "seconds": 0.9300458431243896
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.006345938525326682,
+     "holdout_mse": 0.009640406019800951,
+     "seconds": 0.9302260875701904
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.006276399480267484,
+     "holdout_mse": 0.00975016528129906,
+     "seconds": 0.9283554553985596
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.006398564068998061,
+     "holdout_mse": 0.009981716934273395,
+     "seconds": 0.927670955657959
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.006142811487252648,
+     "holdout_mse": 0.009965940406828216,
+     "seconds": 0.9285335540771484
+    },
+    {
+     "epoch": 24,
+     "train_mse": 0.005895860912668877,
+     "holdout_mse": 0.00984271812578535,
+     "seconds": 0.9288051128387451
+    },
+    {
+     "epoch": 25,
+     "train_mse": 0.005808187530524439,
+     "holdout_mse": 0.009905034426815253,
+     "seconds": 0.9312736988067627
+    }
+   ],
+   "analysis_mse": 0.009203461497905999,
+   "selection_gap": -1.2166394483278595e-05,
+   "rung_id": 32,
+   "bottleneck": 32,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE32.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 2442977,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.14760958196316656,
+    "trained_vs_panel_cka_mean": 0.33406659200132804,
+    "untrained_vs_panel_mutual_knn_mean": 0.0837930190526395,
+    "untrained_vs_panel_cka_mean": 0.19203655217487514,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.21046179849553598,
+     "cka": 0.4816016906501462
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.14053936457731925,
+      "cka": 0.34587923293068035
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.15745412556166377,
+      "cka": 0.31834476415184093
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.15114508287940023,
+      "cka": 0.34402127646592395
+     },
+     "DINOv2": {
+      "mutual_knn": 0.15089405996100777,
+      "cka": 0.32578603400333245
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.1270468827137251,
+      "cka": 0.26031152173672734
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.15778045535557397,
+      "cka": 0.32993153243947476
+     },
+     "MAE-B": {
+      "mutual_knn": 0.20083506957518554,
+      "cka": 0.41051329253395
+     },
+     "MOFO": {
+      "mutual_knn": 0.05395319259315042,
+      "cka": 0.18922511889783353
+     },
+     "MedSAM": {
+      "mutual_knn": 0.14887332546794857,
+      "cka": 0.38316647572333395
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.14479420304407126,
+      "cka": 0.27849260715996643
+     },
+     "ResNet50": {
+      "mutual_knn": 0.15419082762256195,
+      "cka": 0.35576489292923
+     },
+     "SAM": {
+      "mutual_knn": 0.1360878914911598,
+      "cka": 0.3409577482837769
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.17837688580967442,
+      "cka": 0.3998487909937648
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.15021629808134815,
+      "cka": 0.3640042962104813
+     },
+     "USFM": {
+      "mutual_knn": 0.20256712771209345,
+      "cka": 0.41925852156451904
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.10699851896478148,
+      "cka": 0.2795593659964126
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.07441574415744158,
+      "cka": 0.1540275359684521
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.08377471529817339,
+      "cka": 0.1648972178076448
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.07705148480056229,
+      "cka": 0.1540670225649834
+     },
+     "DINOv2": {
+      "mutual_knn": 0.08106366777953494,
+      "cka": 0.15382730571296074
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.06758373706186041,
+      "cka": 0.11343673177170092
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.07901783099463648,
+      "cka": 0.1502388898076369
+     },
+     "MAE-B": {
+      "mutual_knn": 0.12519349683292752,
+      "cka": 0.3099580544172866
+     },
+     "MOFO": {
+      "mutual_knn": 0.027474458418053568,
+      "cka": 0.07223932107772564
+     },
+     "MedSAM": {
+      "mutual_knn": 0.09888211127009229,
+      "cka": 0.27090630029678064
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.08692923663930517,
+      "cka": 0.15756420231666377
+     },
+     "ResNet50": {
+      "mutual_knn": 0.07808067876597133,
+      "cka": 0.17671506542934665
+     },
+     "SAM": {
+      "mutual_knn": 0.07090560701525382,
+      "cka": 0.16202154568531565
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.09296633782664357,
+      "cka": 0.20664102283897856
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.0825656215745831,
+      "cka": 0.22063165315191982
+     },
+     "USFM": {
+      "mutual_knn": 0.15470542460526646,
+      "cka": 0.44943081347876873
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.06007815180192618,
+      "cka": 0.1559821524718375
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.14760958196316656,
+      "ci95": [
+       0.12996447502740335,
+       0.1629115403080051
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.06285221653236941,
+      "own_twin_value": 0.21046179849553598,
+      "ci95": [
+       -0.08049732346813263,
+       -0.04755025818753089
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.33406659200132804,
+      "ci95": [
+       0.3043430099801804,
+       0.3609728018297611
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.14753509864881814,
+      "own_twin_value": 0.4816016906501462,
+      "ci95": [
+       -0.1772586806699658,
+       -0.12062888882038508
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.38616621267878964,
+    "random": 0.007225237401572412,
+    "untrained_shared": 0.3371538516922383,
+    "untrained_random": 0.007085296356169043,
+    "margin": 0.3789409752772172,
+    "relative_to_panel_mean": 0.6245570032249302
+   },
+   "capability_plane_accuracy": 0.6312342228029716,
+   "capability_per_fold": [
+    0.6631398063109059,
+    0.6477805150004384,
+    0.6180232001791525,
+    0.6225787730602154,
+    0.6046488194641458
+   ],
+   "segmentation_in_bottom_four": 3
+  },
+  "64": {
+   "width": 64,
+   "parameters": 3491585,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 32,
+   "best_epoch": 17,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 0.9472282230854034,
+   "seconds_per_epoch_median": 0.947050929069519,
+   "final_train_mse": 0.004884108421735584,
+   "best_stop_mse": 0.0071625911715355785,
+   "best_holdout_mse": 0.0071625911715355785,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.05243663657473996,
+     "holdout_mse": 0.021972423950954244,
+     "seconds": 0.9318537712097168
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.017235776205883055,
+     "holdout_mse": 0.014299343743928536,
+     "seconds": 0.9510531425476074
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.01284850502433559,
+     "holdout_mse": 0.011783500353372129,
+     "seconds": 0.9512388706207275
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.010904440745877975,
+     "holdout_mse": 0.010425335768168951,
+     "seconds": 0.9489519596099854
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.009792734563128479,
+     "holdout_mse": 0.009470314067626788,
+     "seconds": 0.9494268894195557
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.00906292070953205,
+     "holdout_mse": 0.00881947087324109,
+     "seconds": 0.9500789642333984
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.008229738836960463,
+     "holdout_mse": 0.008235234125791831,
+     "seconds": 0.949995756149292
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.007801056113736383,
+     "holdout_mse": 0.007999318690339395,
+     "seconds": 0.9511361122131348
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.007469449399554719,
+     "holdout_mse": 0.007689617774846961,
+     "seconds": 0.9499709606170654
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.007210693455006986,
+     "holdout_mse": 0.007786277084824303,
+     "seconds": 0.9482028484344482
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.006978134317662071,
+     "holdout_mse": 0.007438838225340383,
+     "seconds": 0.9480669498443604
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.006841112302663109,
+     "holdout_mse": 0.007463466365290575,
+     "seconds": 0.949596643447876
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.006855825615920064,
+     "holdout_mse": 0.007328585247937641,
+     "seconds": 0.9491164684295654
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.006510386291113643,
+     "holdout_mse": 0.0072351241971753515,
+     "seconds": 0.9508528709411621
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.006416524428169469,
+     "holdout_mse": 0.007225750962954743,
+     "seconds": 0.9480173587799072
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.006334503494439176,
+     "holdout_mse": 0.007295233599287419,
+     "seconds": 0.9480526447296143
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.0061937840275278966,
+     "holdout_mse": 0.0071625911715355785,
+     "seconds": 0.9467389583587646
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.006063360326905203,
+     "holdout_mse": 0.0072032968593202015,
+     "seconds": 0.9462828636169434
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.0060091690800889615,
+     "holdout_mse": 0.0072493123629492175,
+     "seconds": 0.9466583728790283
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.006039264234597035,
+     "holdout_mse": 0.0072626852422706355,
+     "seconds": 0.9449684619903564
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.005774449053301172,
+     "holdout_mse": 0.007250424922436229,
+     "seconds": 0.9456472396850586
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.005675606350679183,
+     "holdout_mse": 0.007308939860276776,
+     "seconds": 0.9468774795532227
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.006054561308829005,
+     "holdout_mse": 0.007355557398013668,
+     "seconds": 0.946263313293457
+    },
+    {
+     "epoch": 24,
+     "train_mse": 0.005538190402896018,
+     "holdout_mse": 0.007339678243438895,
+     "seconds": 0.9472243785858154
+    },
+    {
+     "epoch": 25,
+     "train_mse": 0.005452899141836033,
+     "holdout_mse": 0.007320460387231069,
+     "seconds": 0.9456894397735596
+    },
+    {
+     "epoch": 26,
+     "train_mse": 0.005343403003221067,
+     "holdout_mse": 0.007363243299451741,
+     "seconds": 0.9460277557373047
+    },
+    {
+     "epoch": 27,
+     "train_mse": 0.005250640027572202,
+     "holdout_mse": 0.007373489350716766,
+     "seconds": 0.945732831954956
+    },
+    {
+     "epoch": 28,
+     "train_mse": 0.0052304663741396945,
+     "holdout_mse": 0.007695621192024266,
+     "seconds": 0.946807861328125
+    },
+    {
+     "epoch": 29,
+     "train_mse": 0.005849334786022004,
+     "holdout_mse": 0.0074691222036467764,
+     "seconds": 0.9455091953277588
+    },
+    {
+     "epoch": 30,
+     "train_mse": 0.00513134786515442,
+     "holdout_mse": 0.00741264943300282,
+     "seconds": 0.9462525844573975
+    },
+    {
+     "epoch": 31,
+     "train_mse": 0.004961262376959898,
+     "holdout_mse": 0.0074847503880823936,
+     "seconds": 0.9446849822998047
+    },
+    {
+     "epoch": 32,
+     "train_mse": 0.004884108421735584,
+     "holdout_mse": 0.00750265714017156,
+     "seconds": 0.9443252086639404
+    }
+   ],
+   "analysis_mse": 0.007150078806361736,
+   "selection_gap": -1.2512365173842667e-05,
+   "rung_id": 64,
+   "bottleneck": 64,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE64.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 3491585,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.16752406682230087,
+    "trained_vs_panel_cka_mean": 0.3726585278803283,
+    "untrained_vs_panel_mutual_knn_mean": 0.10308779108199245,
+    "untrained_vs_panel_cka_mean": 0.22394377107672864,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.31599601710302816,
+     "cka": 0.6636504803295856
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.15434980880421048,
+      "cka": 0.34296147991524745
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.17856515299846876,
+      "cka": 0.3510866874904202
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.16460827873584857,
+      "cka": 0.34902740799972853
+     },
+     "DINOv2": {
+      "mutual_knn": 0.16523165231652318,
+      "cka": 0.3351630431751472
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.13656483503610548,
+      "cka": 0.273954397949002
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.17442327484499334,
+      "cka": 0.3210333997179336
+     },
+     "MAE-B": {
+      "mutual_knn": 0.2426136506263022,
+      "cka": 0.5028858354034774
+     },
+     "MOFO": {
+      "mutual_knn": 0.049807130724368466,
+      "cka": 0.16656081186854166
+     },
+     "MedSAM": {
+      "mutual_knn": 0.172030189689652,
+      "cka": 0.4520995015735529
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.15791015053007673,
+      "cka": 0.31086985019299834
+     },
+     "ResNet50": {
+      "mutual_knn": 0.1709968120089364,
+      "cka": 0.37640194518765324
+     },
+     "SAM": {
+      "mutual_knn": 0.15358000518780698,
+      "cka": 0.38522506464104544
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.20415693952857897,
+      "cka": 0.44220281464938305
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.16880454518830904,
+      "cka": 0.41503132214858024
+     },
+     "USFM": {
+      "mutual_knn": 0.2664608278735849,
+      "cka": 0.6292811359988992
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.1202818150630486,
+      "cka": 0.3087517481736426
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.09269021261641187,
+      "cka": 0.18415559789919642
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.10177724226221854,
+      "cka": 0.1937808670730392
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.09628820778003698,
+      "cka": 0.18559945842589853
+     },
+     "DINOv2": {
+      "mutual_knn": 0.09844282116290551,
+      "cka": 0.1793192084960891
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.08119754666934424,
+      "cka": 0.13718681980522077
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.10062253683761327,
+      "cka": 0.17918374051034705
+     },
+     "MAE-B": {
+      "mutual_knn": 0.1512873291998226,
+      "cka": 0.3539444726282276
+     },
+     "MOFO": {
+      "mutual_knn": 0.034708102183062646,
+      "cka": 0.08243016522614285
+     },
+     "MedSAM": {
+      "mutual_knn": 0.11936558141091615,
+      "cka": 0.31102928878150915
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.10720352101480199,
+      "cka": 0.19480109615329766
+     },
+     "ResNet50": {
+      "mutual_knn": 0.09820853310573922,
+      "cka": 0.20850256277632578
+     },
+     "SAM": {
+      "mutual_knn": 0.08866966220682615,
+      "cka": 0.19262104919006212
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.11622361121570399,
+      "cka": 0.23622540507906314
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.10027110475186385,
+      "cka": 0.2495758402441298
+     },
+     "USFM": {
+      "mutual_knn": 0.18943444536486181,
+      "cka": 0.5226944083376176
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.0730141995297504,
+      "cka": 0.17205035660149118
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.16752406682230087,
+      "ci95": [
+       0.1442031748123604,
+       0.18957664592589804
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.1484719502807273,
+      "own_twin_value": 0.31599601710302816,
+      "ci95": [
+       -0.17179284229066777,
+       -0.12641937117713012
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.3726585278803283,
+      "ci95": [
+       0.3248638077109034,
+       0.42285133131331354
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.2909919524492573,
+      "own_twin_value": 0.6636504803295856,
+      "ci95": [
+       -0.3387866726186822,
+       -0.24079914901627208
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.4039770425050025,
+    "random": 0.007262480746720428,
+    "untrained_shared": 0.31505463297888786,
+    "untrained_random": 0.0068820995724877595,
+    "margin": 0.39671456175828207,
+    "relative_to_panel_mean": 0.6533629373952029
+   },
+   "capability_plane_accuracy": 0.6453797366845164,
+   "capability_per_fold": [
+    0.663254171961278,
+    0.6684941404859502,
+    0.6114263753760283,
+    0.6488487365119733,
+    0.6348752590873524
+   ],
+   "segmentation_in_bottom_four": 3
+  },
+  "128": {
+   "width": 128,
+   "parameters": 5588801,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 35,
+   "best_epoch": 20,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 0.9983446189335414,
+   "seconds_per_epoch_median": 0.9990792274475098,
+   "final_train_mse": 0.0035931230154676573,
+   "best_stop_mse": 0.005298029078996789,
+   "best_holdout_mse": 0.005298029078996789,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.04846551976021716,
+     "holdout_mse": 0.020524127105091886,
+     "seconds": 0.976527214050293
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.016527137396213115,
+     "holdout_mse": 0.014433940939256311,
+     "seconds": 0.9956951141357422
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.012697026468570391,
+     "holdout_mse": 0.01165106759532342,
+     "seconds": 0.9955637454986572
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.010728148824925026,
+     "holdout_mse": 0.01018262754961561,
+     "seconds": 0.9971919059753418
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.009339814444609813,
+     "holdout_mse": 0.0089096014405865,
+     "seconds": 0.9966311454772949
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.008358355078547637,
+     "holdout_mse": 0.007999091394266149,
+     "seconds": 0.9963183403015137
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.00753488478711689,
+     "holdout_mse": 0.008021956299413662,
+     "seconds": 0.9992778301239014
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.0068811786174426985,
+     "holdout_mse": 0.006850520399791643,
+     "seconds": 0.9981329441070557
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.0063505574864685145,
+     "holdout_mse": 0.006479693272410181,
+     "seconds": 0.9966192245483398
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.0061874614472137305,
+     "holdout_mse": 0.006588894320195208,
+     "seconds": 0.9978957176208496
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.005770799277813798,
+     "holdout_mse": 0.005957869563980372,
+     "seconds": 0.9988267421722412
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.005450523868532988,
+     "holdout_mse": 0.005826349821731899,
+     "seconds": 0.9984827041625977
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.0052627149347011055,
+     "holdout_mse": 0.005675496935290246,
+     "seconds": 1.000730037689209
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.0051640446763051686,
+     "holdout_mse": 0.005540832224976754,
+     "seconds": 0.999091386795044
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.004967334363540116,
+     "holdout_mse": 0.005459573943445013,
+     "seconds": 0.9976496696472168
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.004845545509047216,
+     "holdout_mse": 0.00544598434613017,
+     "seconds": 1.0008046627044678
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.004888374779724064,
+     "holdout_mse": 0.005451999773007123,
+     "seconds": 0.9993093013763428
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.004680244347648235,
+     "holdout_mse": 0.00540526873244809,
+     "seconds": 0.9977529048919678
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.004742388684000518,
+     "holdout_mse": 0.00540965194801079,
+     "seconds": 0.9994194507598877
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.0045261411105681,
+     "holdout_mse": 0.005298029078996789,
+     "seconds": 0.9994523525238037
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.004450395410812745,
+     "holdout_mse": 0.00561600798438239,
+     "seconds": 1.0003564357757568
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.004558709519242613,
+     "holdout_mse": 0.005373454045699319,
+     "seconds": 0.9982044696807861
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.004387772278834173,
+     "holdout_mse": 0.005327937145494233,
+     "seconds": 0.9990792274475098
+    },
+    {
+     "epoch": 24,
+     "train_mse": 0.0042328756319086405,
+     "holdout_mse": 0.00530728265263407,
+     "seconds": 0.99947190284729
+    },
+    {
+     "epoch": 25,
+     "train_mse": 0.004157573363560582,
+     "holdout_mse": 0.005306637553195405,
+     "seconds": 0.9998953342437744
+    },
+    {
+     "epoch": 26,
+     "train_mse": 0.004148007257089005,
+     "holdout_mse": 0.0056186152529741126,
+     "seconds": 1.003138542175293
+    },
+    {
+     "epoch": 27,
+     "train_mse": 0.004117466464989367,
+     "holdout_mse": 0.005440273125381427,
+     "seconds": 1.0005567073822021
+    },
+    {
+     "epoch": 28,
+     "train_mse": 0.004025474340869296,
+     "holdout_mse": 0.0054163279935471285,
+     "seconds": 1.0009207725524902
+    },
+    {
+     "epoch": 29,
+     "train_mse": 0.004000472194686157,
+     "holdout_mse": 0.007088007288407689,
+     "seconds": 1.001072883605957
+    },
+    {
+     "epoch": 30,
+     "train_mse": 0.00467407874379373,
+     "holdout_mse": 0.00543310421803766,
+     "seconds": 1.001981496810913
+    },
+    {
+     "epoch": 31,
+     "train_mse": 0.003872967058079246,
+     "holdout_mse": 0.0054500775134637336,
+     "seconds": 0.9983789920806885
+    },
+    {
+     "epoch": 32,
+     "train_mse": 0.0037574660133671118,
+     "holdout_mse": 0.005498223050854094,
+     "seconds": 0.9996449947357178
+    },
+    {
+     "epoch": 33,
+     "train_mse": 0.004025666957820062,
+     "holdout_mse": 0.005511181301773416,
+     "seconds": 0.9988384246826172
+    },
+    {
+     "epoch": 34,
+     "train_mse": 0.0036951986738660296,
+     "holdout_mse": 0.00554729296104885,
+     "seconds": 0.999072790145874
+    },
+    {
+     "epoch": 35,
+     "train_mse": 0.0035931230154676573,
+     "holdout_mse": 0.005546008061217375,
+     "seconds": 1.0000762939453125
+    }
+   ],
+   "analysis_mse": 0.005294537378109261,
+   "selection_gap": -3.4917008875281347e-06,
+   "rung_id": 128,
+   "bottleneck": 128,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE128.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 5588801,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.1645936357322757,
+    "trained_vs_panel_cka_mean": 0.3458101341219497,
+    "untrained_vs_panel_mutual_knn_mean": 0.11810209938834082,
+    "untrained_vs_panel_cka_mean": 0.24667208880401004,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.42877643062144905,
+     "cka": 0.7915699400242603
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.15144631038147116,
+      "cka": 0.30229455371816305
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.17265774698563313,
+      "cka": 0.33205377216833426
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.16165875944473732,
+      "cka": 0.3177124076516306
+     },
+     "DINOv2": {
+      "mutual_knn": 0.16106048815590196,
+      "cka": 0.3008517925494338
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.13282040983675142,
+      "cka": 0.2567796729146886
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.17329367171222732,
+      "cka": 0.28888746995115694
+     },
+     "MAE-B": {
+      "mutual_knn": 0.24199446076093414,
+      "cka": 0.48748693780710656
+     },
+     "MOFO": {
+      "mutual_knn": 0.04934273832534244,
+      "cka": 0.14579681814395348
+     },
+     "MedSAM": {
+      "mutual_knn": 0.16803055785659898,
+      "cka": 0.4222384295979219
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.15579319058496707,
+      "cka": 0.28862115206162725
+     },
+     "ResNet50": {
+      "mutual_knn": 0.16656207378400315,
+      "cka": 0.3388089023587952
+     },
+     "SAM": {
+      "mutual_knn": 0.146764732953452,
+      "cka": 0.3462512465780056
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.20104007162520604,
+      "cka": 0.3993908718092081
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.16306448778773502,
+      "cka": 0.3827876990328592
+     },
+     "USFM": {
+      "mutual_knn": 0.27018433449640616,
+      "cka": 0.6438415102019162
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.11778413702504371,
+      "cka": 0.27915890940639404
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.10572248579628653,
+      "cka": 0.20116519036297256
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.11907690505476483,
+      "cka": 0.21519496575137703
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.11143325718971475,
+      "cka": 0.20541180202235523
+     },
+     "DINOv2": {
+      "mutual_knn": 0.11386399578281498,
+      "cka": 0.1988030478664185
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.09352695567772004,
+      "cka": 0.15685718781261565
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.1188175147057593,
+      "cka": 0.20209278896093344
+     },
+     "MAE-B": {
+      "mutual_knn": 0.1764481930533591,
+      "cka": 0.3886898977908962
+     },
+     "MOFO": {
+      "mutual_knn": 0.03617658625565848,
+      "cka": 0.08724048960718885
+     },
+     "MedSAM": {
+      "mutual_knn": 0.1348578791910368,
+      "cka": 0.3335414172030309
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.11957058346093664,
+      "cka": 0.21126515605089136
+     },
+     "ResNet50": {
+      "mutual_knn": 0.11244571629389763,
+      "cka": 0.23252241677593474
+     },
+     "SAM": {
+      "mutual_knn": 0.0996519148864958,
+      "cka": 0.21474425921244045
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.13518420898494699,
+      "cka": 0.2653917782718251
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.11463798311452503,
+      "cka": 0.2736252727177234
+     },
+     "USFM": {
+      "mutual_knn": 0.21683359690739765,
+      "cka": 0.5787754666156335
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.08138581385813858,
+      "cka": 0.18143228384192417
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.1645936357322757,
+      "ci95": [
+       0.14122334319644217,
+       0.18717714138238317
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.26418279488917334,
+      "own_twin_value": 0.42877643062144905,
+      "ci95": [
+       -0.28755308742500685,
+       -0.24159928923906587
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.3458101341219497,
+      "ci95": [
+       0.2965160141866559,
+       0.4006007574792264
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.44575980590231057,
+      "own_twin_value": 0.7915699400242603,
+      "ci95": [
+       -0.4950539258376044,
+       -0.3909691825450339
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.3483636062656608,
+    "random": 0.007251743981627729,
+    "untrained_shared": 0.322005034299851,
+    "untrained_random": 0.007111737321870859,
+    "margin": 0.34111186228403306,
+    "relative_to_panel_mean": 0.5634178310231567
+   },
+   "capability_plane_accuracy": 0.6356488257106199,
+   "capability_per_fold": [
+    0.6610773127261896,
+    0.6459423281995144,
+    0.5918523017695544,
+    0.6632065645020409,
+    0.6161656213557999
+   ],
+   "segmentation_in_bottom_four": 3
+  },
+  "256": {
+   "width": 256,
+   "parameters": 9783233,
+   "channel_mult": 1.0,
+   "channels": [
+    32,
+    64,
+    128,
+    256
+   ],
+   "n_fit_frames": 5365,
+   "n_stop_frames": 1815,
+   "epochs_run": 33,
+   "best_epoch": 18,
+   "stopped_early": true,
+   "patience": 15,
+   "max_epochs": 400,
+   "seconds_per_epoch_mean": 1.137466098323013,
+   "seconds_per_epoch_median": 1.1379368305206299,
+   "final_train_mse": 0.0023603176952401335,
+   "best_stop_mse": 0.005299995355205431,
+   "best_holdout_mse": 0.005299995355205431,
+   "history": [
+    {
+     "epoch": 1,
+     "train_mse": 0.022912244392491232,
+     "holdout_mse": 0.014165263722545516,
+     "seconds": 1.1302478313446045
+    },
+    {
+     "epoch": 2,
+     "train_mse": 0.012098435692503035,
+     "holdout_mse": 0.010557557704548042,
+     "seconds": 1.1370863914489746
+    },
+    {
+     "epoch": 3,
+     "train_mse": 0.00934042889513735,
+     "holdout_mse": 0.008600449494853328,
+     "seconds": 1.140841007232666
+    },
+    {
+     "epoch": 4,
+     "train_mse": 0.007750812035838606,
+     "holdout_mse": 0.007629147047284714,
+     "seconds": 1.1340794563293457
+    },
+    {
+     "epoch": 5,
+     "train_mse": 0.006818316397773586,
+     "holdout_mse": 0.006944280569813633,
+     "seconds": 1.1374976634979248
+    },
+    {
+     "epoch": 6,
+     "train_mse": 0.006227739611753408,
+     "holdout_mse": 0.006341312909319217,
+     "seconds": 1.1335222721099854
+    },
+    {
+     "epoch": 7,
+     "train_mse": 0.005748120980477872,
+     "holdout_mse": 0.0060524885129624815,
+     "seconds": 1.1318755149841309
+    },
+    {
+     "epoch": 8,
+     "train_mse": 0.005274436146000058,
+     "holdout_mse": 0.0058338899268017,
+     "seconds": 1.138749122619629
+    },
+    {
+     "epoch": 9,
+     "train_mse": 0.00493693477790959,
+     "holdout_mse": 0.005631381903900752,
+     "seconds": 1.1391403675079346
+    },
+    {
+     "epoch": 10,
+     "train_mse": 0.004717743675201048,
+     "holdout_mse": 0.005517022476400718,
+     "seconds": 1.1372151374816895
+    },
+    {
+     "epoch": 11,
+     "train_mse": 0.004433302183263177,
+     "holdout_mse": 0.005470724218106795,
+     "seconds": 1.1364946365356445
+    },
+    {
+     "epoch": 12,
+     "train_mse": 0.004305923476082664,
+     "holdout_mse": 0.005404146908225682,
+     "seconds": 1.1347918510437012
+    },
+    {
+     "epoch": 13,
+     "train_mse": 0.004080414803887875,
+     "holdout_mse": 0.0053557714360147795,
+     "seconds": 1.1362764835357666
+    },
+    {
+     "epoch": 14,
+     "train_mse": 0.0038858885160766242,
+     "holdout_mse": 0.005319188723273924,
+     "seconds": 1.138786792755127
+    },
+    {
+     "epoch": 15,
+     "train_mse": 0.003770490472256193,
+     "holdout_mse": 0.005403104870895709,
+     "seconds": 1.1393754482269287
+    },
+    {
+     "epoch": 16,
+     "train_mse": 0.0036335551355273672,
+     "holdout_mse": 0.005311827378260285,
+     "seconds": 1.137725830078125
+    },
+    {
+     "epoch": 17,
+     "train_mse": 0.0038140125189042493,
+     "holdout_mse": 0.005405297993936322,
+     "seconds": 1.1375327110290527
+    },
+    {
+     "epoch": 18,
+     "train_mse": 0.0033547889242488598,
+     "holdout_mse": 0.005299995355205431,
+     "seconds": 1.136800765991211
+    },
+    {
+     "epoch": 19,
+     "train_mse": 0.0031897657015339193,
+     "holdout_mse": 0.0053347417333011946,
+     "seconds": 1.1379368305206299
+    },
+    {
+     "epoch": 20,
+     "train_mse": 0.003096395574999628,
+     "holdout_mse": 0.005359588596538818,
+     "seconds": 1.1385395526885986
+    },
+    {
+     "epoch": 21,
+     "train_mse": 0.0030394071456173372,
+     "holdout_mse": 0.005421187010781003,
+     "seconds": 1.1379070281982422
+    },
+    {
+     "epoch": 22,
+     "train_mse": 0.0029501277356228867,
+     "holdout_mse": 0.0053888754770364975,
+     "seconds": 1.13932466506958
+    },
+    {
+     "epoch": 23,
+     "train_mse": 0.0031427062899030515,
+     "holdout_mse": 0.005765869357102338,
+     "seconds": 1.1388707160949707
+    },
+    {
+     "epoch": 24,
+     "train_mse": 0.0029449524648681993,
+     "holdout_mse": 0.005417157556687176,
+     "seconds": 1.1392571926116943
+    },
+    {
+     "epoch": 25,
+     "train_mse": 0.002739334551579313,
+     "holdout_mse": 0.005434809589743121,
+     "seconds": 1.1377365589141846
+    },
+    {
+     "epoch": 26,
+     "train_mse": 0.0026804313352652666,
+     "holdout_mse": 0.005495683815504729,
+     "seconds": 1.1388440132141113
+    },
+    {
+     "epoch": 27,
+     "train_mse": 0.0026340468085778034,
+     "holdout_mse": 0.005468594617423276,
+     "seconds": 1.13838529586792
+    },
+    {
+     "epoch": 28,
+     "train_mse": 0.0025936123220647537,
+     "holdout_mse": 0.005540959871587018,
+     "seconds": 1.1382017135620117
+    },
+    {
+     "epoch": 29,
+     "train_mse": 0.002718436704707251,
+     "holdout_mse": 0.005511842507448243,
+     "seconds": 1.1394460201263428
+    },
+    {
+     "epoch": 30,
+     "train_mse": 0.002538599086168525,
+     "holdout_mse": 0.005478484476031351,
+     "seconds": 1.1376473903656006
+    },
+    {
+     "epoch": 31,
+     "train_mse": 0.0024609194190101653,
+     "holdout_mse": 0.0055533863419343615,
+     "seconds": 1.1394731998443604
+    },
+    {
+     "epoch": 32,
+     "train_mse": 0.0024133314987434505,
+     "holdout_mse": 0.005561522075767852,
+     "seconds": 1.1383662223815918
+    },
+    {
+     "epoch": 33,
+     "train_mse": 0.0023603176952401335,
+     "holdout_mse": 0.005561344020745971,
+     "seconds": 1.1384055614471436
+    }
+   ],
+   "analysis_mse": 0.005307926397347558,
+   "selection_gap": 7.931042142126678e-06,
+   "rung_id": 256,
+   "bottleneck": 256,
+   "features": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/ladder_3way/E_AE256.npy",
+   "twin_channel_mult": 1.0,
+   "twin_parameters": 9783233,
+   "agreement": {
+    "k": 49,
+    "n_rows": 4878,
+    "trained_vs_panel_mutual_knn_mean": 0.15178519132130097,
+    "trained_vs_panel_cka_mean": 0.2845773011609156,
+    "untrained_vs_panel_mutual_knn_mean": 0.12313432445548946,
+    "untrained_vs_panel_cka_mean": 0.25810130926613684,
+    "trained_vs_untrained": {
+     "mutual_knn": 0.4583092769703207,
+     "cka": 0.8161962003954172
+    },
+    "per_encoder_trained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.14271489653672048,
+      "cka": 0.2545332686035594
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.1605835446109563,
+      "cka": 0.2745246635452818
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.1471245324698145,
+      "cka": 0.2557048779223646
+     },
+     "DINOv2": {
+      "mutual_knn": 0.14740065768004618,
+      "cka": 0.2450402144521882
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.12357858272460276,
+      "cka": 0.20822559202698002
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.16072160721607215,
+      "cka": 0.24593448376855953
+     },
+     "MAE-B": {
+      "mutual_knn": 0.22089180075474224,
+      "cka": 0.41791625926883746
+     },
+     "MOFO": {
+      "mutual_knn": 0.04771108935579152,
+      "cka": 0.10996107967795815
+     },
+     "MedSAM": {
+      "mutual_knn": 0.1521659094141962,
+      "cka": 0.33714805570541395
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.14548869978495704,
+      "cka": 0.2509890961746782
+     },
+     "ResNet50": {
+      "mutual_knn": 0.15332061483880144,
+      "cka": 0.276248245421609
+     },
+     "SAM": {
+      "mutual_knn": 0.13247734518161508,
+      "cka": 0.2559916301708155
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.17872413418011732,
+      "cka": 0.3129109854008758
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.15017446092828277,
+      "cka": 0.31759211319459524
+     },
+     "USFM": {
+      "mutual_knn": 0.25611868363581597,
+      "cka": 0.5814808990740928
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.10936650182828359,
+      "cka": 0.20903535416683997
+     }
+    },
+    "per_encoder_untrained": {
+     "BiomedCLIP": {
+      "mutual_knn": 0.11036640978654684,
+      "cka": 0.21898511855486763
+     },
+     "CLIP-LAION-B": {
+      "mutual_knn": 0.12311000661027019,
+      "cka": 0.2236349288350796
+     },
+     "ConvNeXt-B": {
+      "mutual_knn": 0.11508145693701835,
+      "cka": 0.217155513031767
+     },
+     "DINOv2": {
+      "mutual_knn": 0.11811883424956698,
+      "cka": 0.20903650177000924
+     },
+     "DINOv2-B": {
+      "mutual_knn": 0.09689066278417886,
+      "cka": 0.16557319615890087
+     },
+     "FetalCLIP": {
+      "mutual_knn": 0.1224155098693844,
+      "cka": 0.2181232705262651
+     },
+     "MAE-B": {
+      "mutual_knn": 0.1835395904979458,
+      "cka": 0.39926437234571216
+     },
+     "MOFO": {
+      "mutual_knn": 0.03770782605785242,
+      "cka": 0.0883510804556469
+     },
+     "MedSAM": {
+      "mutual_knn": 0.1408740618018425,
+      "cka": 0.3467050443275074
+     },
+     "RAD-DINO": {
+      "mutual_knn": 0.12587544242789367,
+      "cka": 0.23069731943728183
+     },
+     "ResNet50": {
+      "mutual_knn": 0.11693484281781594,
+      "cka": 0.2484822937439874
+     },
+     "SAM": {
+      "mutual_knn": 0.10393185564508706,
+      "cka": 0.22559284040848823
+     },
+     "SD-DIFT": {
+      "mutual_knn": 0.13892863418430101,
+      "cka": 0.2744045284457053
+     },
+     "Sup-ViT-B": {
+      "mutual_knn": 0.11873384039962849,
+      "cka": 0.2875343111549131
+     },
+     "USFM": {
+      "mutual_knn": 0.23211252520688472,
+      "cka": 0.5967184748248018
+     },
+     "UltraSAM": {
+      "mutual_knn": 0.08552769201161399,
+      "cka": 0.17936215423725613
+     }
+    }
+   },
+   "specificity": {
+    "mutual_knn": {
+     "panel_mean": {
+      "mean": 0.15178519132130097,
+      "ci95": [
+       0.13041077939478374,
+       0.17293290471170017
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.30652408564901973,
+      "own_twin_value": 0.4583092769703207,
+      "ci95": [
+       -0.32789849757553696,
+       -0.28537637225862056
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    },
+    "cka": {
+     "panel_mean": {
+      "mean": 0.2845773011609156,
+      "ci95": [
+       0.2396049087316851,
+       0.3365242464257639
+      ],
+      "n_pairs": 16,
+      "draws": 20000,
+      "excludes_zero": true,
+      "scope": "resampling of THESE 16 panel encoders, not of encoders in general"
+     },
+     "vs_own_twin": {
+      "excess": -0.5316188992345016,
+      "own_twin_value": 0.8161962003954172,
+      "ci95": [
+       -0.5765912916637321,
+       -0.4796719539696533
+      ],
+      "excludes_zero": true,
+      "interval_basis": "bootstrap over the sixteen AE-vs-panel pairs with the own-twin value held FIXED -- it is a single pair and has no pairing to resample, so this interval UNDERSTATES the uncertainty in the difference and must not be read as a significance test"
+     }
+    }
+   },
+   "inside_shared_basis": {
+    "shared": 0.2628854501351786,
+    "random": 0.0072175325561432335,
+    "untrained_shared": 0.3400390961331945,
+    "untrained_random": 0.007319046533808714,
+    "margin": 0.2556679175790354,
+    "relative_to_panel_mean": 0.4251717098420352
+   },
+   "capability_plane_accuracy": 0.7015180777721737,
+   "capability_per_fold": [
+    0.7279356511828193,
+    0.6896083438702024,
+    0.7084852730738072,
+    0.7143778430903431,
+    0.667183277643696
+   ],
+   "segmentation_in_bottom_four": 3
+  }
+ },
+ "panel_twin_baseline": {
+  "status": "SKIPPED -- no --panel-twin-cache given",
+  "consequence": "the specificity control runs against each autoencoder's OWN untrained twin only. That comparator shares the autoencoder's architecture while the panel does not, so part of any rise it shows is a wide autoencoder approaching its own architectural prior -- an advantage the panel comparison structurally cannot have. The own-twin trend therefore CANNOT settle whether AE-vs-panel rises faster than a matched control."
+ },
+ "panel_baseline": {
+  "full_cohort_12058": {
+   "n_pairs": 111,
+   "n_rows": 12058,
+   "mutual_knn_mean": 0.12423689984526892,
+   "cka_mean": 0.47900232893579203
+  },
+  "analysis_4878": {
+   "n_pairs": 111,
+   "n_rows": 4878,
+   "mutual_knn_mean": 0.1897021277622227,
+   "cka_mean": 0.48426664664826674
+  }
+ },
+ "inside_shared_basis": {
+  "shared_rank": 37,
+  "basis": "left singular vectors of the 16 concatenated 150-component views, on the analysis frames",
+  "control": "rank-matched random orthonormal basis of the same dimension",
+  "panel": {
+   "BiomedCLIP": {
+    "shared_leave_one_out": 0.6353950010780183,
+    "shared_in_sample": 0.6710204069903372,
+    "random": 0.007167201341699093
+   },
+   "CLIP-LAION-B": {
+    "shared_leave_one_out": 0.5492460066248673,
+    "shared_in_sample": 0.5876302401367274,
+    "random": 0.007159198148098546
+   },
+   "ConvNeXt-B": {
+    "shared_leave_one_out": 0.5581208580761075,
+    "shared_in_sample": 0.6136334904221324,
+    "random": 0.007123862409062619
+   },
+   "DINOv2": {
+    "shared_leave_one_out": 0.5894629159419288,
+    "shared_in_sample": 0.61607687428551,
+    "random": 0.0067276352964198835
+   },
+   "DINOv2-B": {
+    "shared_leave_one_out": 0.6220229840614389,
+    "shared_in_sample": 0.6693832066887108,
+    "random": 0.006618596652975794
+   },
+   "FetalCLIP": {
+    "shared_leave_one_out": 0.633584990528674,
+    "shared_in_sample": 0.7121833018472689,
+    "random": 0.007087528305568889
+   },
+   "MAE-B": {
+    "shared_leave_one_out": 0.6807304381261965,
+    "shared_in_sample": 0.7179010371476897,
+    "random": 0.006946266839778487
+   },
+   "MOFO": {
+    "shared_leave_one_out": 0.6346408368242654,
+    "shared_in_sample": 0.8930176441171793,
+    "random": 0.007454251265357324
+   },
+   "MedSAM": {
+    "shared_leave_one_out": 0.6605266327451282,
+    "shared_in_sample": 0.7058201590109909,
+    "random": 0.00696386903664865
+   },
+   "RAD-DINO": {
+    "shared_leave_one_out": 0.5786518169128606,
+    "shared_in_sample": 0.6623862754685242,
+    "random": 0.006839902876341073
+   },
+   "ResNet50": {
+    "shared_leave_one_out": 0.4648825014399633,
+    "shared_in_sample": 0.518799292719287,
+    "random": 0.007102774971855294
+   },
+   "SAM": {
+    "shared_leave_one_out": 0.7732912237448859,
+    "shared_in_sample": 0.8062043486735117,
+    "random": 0.006854204776870632
+   },
+   "SD-DIFT": {
+    "shared_leave_one_out": 0.5568328380095701,
+    "shared_in_sample": 0.6106299936712875,
+    "random": 0.007182070304533312
+   },
+   "Sup-ViT-B": {
+    "shared_leave_one_out": 0.52180353344244,
+    "shared_in_sample": 0.5855552635056551,
+    "random": 0.006854996389100215
+   },
+   "USFM": {
+    "shared_leave_one_out": 0.7206065850742936,
+    "shared_in_sample": 0.7712582145892398,
+    "random": 0.007124740541713532
+   },
+   "UltraSAM": {
+    "shared_leave_one_out": 0.7130678950707858,
+    "shared_in_sample": 0.7834499035849843,
+    "random": 0.007291407671663615
+   }
+  },
+  "autoencoders": {
+   "2": {
+    "shared": 0.8610729017753561,
+    "random": 0.00648880120033056,
+    "untrained_shared": 0.30891591062794993,
+    "untrained_random": 0.007609891006473775,
+    "margin": 0.8545841005750255,
+    "relative_to_panel_mean": 1.3926363659845622
+   },
+   "4": {
+    "shared": 0.7784465055528373,
+    "random": 0.006579912668210355,
+    "untrained_shared": 0.25022509697760925,
+    "untrained_random": 0.007174263135850906,
+    "margin": 0.771866592884627,
+    "relative_to_panel_mean": 1.259002472811892
+   },
+   "8": {
+    "shared": 0.6576583310434053,
+    "random": 0.007218056884689105,
+    "untrained_shared": 0.27249306790725897,
+    "untrained_random": 0.006893444925281569,
+    "margin": 0.6504402741587162,
+    "relative_to_panel_mean": 1.063648509104636
+   },
+   "16": {
+    "shared": 0.525926227044361,
+    "random": 0.007513392721762111,
+    "untrained_shared": 0.29719301357934286,
+    "untrained_random": 0.007115185295646798,
+    "margin": 0.5184128343225989,
+    "relative_to_panel_mean": 0.8505946338537913
+   },
+   "32": {
+    "shared": 0.38616621267878964,
+    "random": 0.007225237401572412,
+    "untrained_shared": 0.3371538516922383,
+    "untrained_random": 0.007085296356169043,
+    "margin": 0.3789409752772172,
+    "relative_to_panel_mean": 0.6245570032249302
+   },
+   "64": {
+    "shared": 0.4039770425050025,
+    "random": 0.007262480746720428,
+    "untrained_shared": 0.31505463297888786,
+    "untrained_random": 0.0068820995724877595,
+    "margin": 0.39671456175828207,
+    "relative_to_panel_mean": 0.6533629373952029
+   },
+   "128": {
+    "shared": 0.3483636062656608,
+    "random": 0.007251743981627729,
+    "untrained_shared": 0.322005034299851,
+    "untrained_random": 0.007111737321870859,
+    "margin": 0.34111186228403306,
+    "relative_to_panel_mean": 0.5634178310231567
+   },
+   "256": {
+    "shared": 0.2628854501351786,
+    "random": 0.0072175325561432335,
+    "untrained_shared": 0.3400390961331945,
+    "untrained_random": 0.007319046533808714,
+    "margin": 0.2556679175790354,
+    "relative_to_panel_mean": 0.4251717098420352
+   }
+  },
+  "untrained": {},
+  "panel_basis": "leave-one-out: 15 views, the held-out encoder projected",
+  "autoencoder_basis": "full 16 views; the autoencoders contributed nothing to it",
+  "per_direction_trained": {
+   "2": [
+    0.08181765428453364,
+    0.11560458423454277,
+    0.23648033109326386,
+    0.0968223431486205,
+    0.05388803711437168,
+    0.10124213561117845,
+    0.013453728014585171,
+    0.03437489299688052,
+    0.009265789164262564,
+    0.013216113817319438,
+    0.0036937357180755813,
+    0.0017402183479901263,
+    0.003793693122776633,
+    0.005498702007882002,
+    0.0015873968372104932,
+    0.00397491934887451,
+    0.0028337342704999446,
+    0.004400843448998747,
+    0.00019610505666390086,
+    0.002933355264323733,
+    0.005188524340669164,
+    0.0004114859143583139,
+    0.0022396355927953695,
+    0.026395821371251828,
+    0.004172743145691409,
+    0.0007300968685878787,
+    0.004760428844459128,
+    0.005538019535801501,
+    0.0018089352706068297,
+    0.0011656175590859332,
+    0.003725849729342212,
+    0.0009368784202536069,
+    0.0013240834212188302,
+    0.004302352469555743,
+    0.0024806546676140956,
+    0.006719967592364124,
+    0.0023534941288459866
+   ],
+   "4": [
+    0.10254057039923968,
+    0.11037228648934175,
+    0.15774195041043249,
+    0.08858237409866569,
+    0.024506082254876587,
+    0.06476659033753876,
+    0.016210745310284606,
+    0.015213508984271396,
+    0.004850198942432247,
+    0.012616127079291307,
+    0.037602341003243424,
+    0.001893309384991061,
+    0.006600437826143666,
+    0.003712717875472593,
+    0.0010190919134496494,
+    0.026881571394148065,
+    0.004564102375915393,
+    0.0015959461433743525,
+    0.014467133652981835,
+    0.00365848884023907,
+    0.0034947434096062662,
+    0.006460669435915009,
+    0.008848521729182006,
+    0.011789551488738038,
+    0.0033722410602664353,
+    0.0018325287236020244,
+    0.005996000316563031,
+    0.0060702709835096175,
+    0.0055538333136434005,
+    0.0012089186960649568,
+    0.003114641794671918,
+    0.0007028908250131797,
+    0.004717455360172425,
+    0.005122720232090896,
+    0.0012344452269709239,
+    0.005422224690506565,
+    0.004109273549987076
+   ],
+   "8": [
+    0.06946902047831559,
+    0.09361415966441342,
+    0.09384455510179468,
+    0.04803737972917064,
+    0.04842467081793594,
+    0.06915717571115669,
+    0.01994186683960192,
+    0.01765966833331008,
+    0.012918108280702117,
+    0.009185653521985169,
+    0.04018794108467851,
+    0.00203649486124707,
+    0.007375180892534635,
+    0.00450999586685503,
+    0.006397623535253277,
+    0.016715762505226245,
+    0.0034611340296967852,
+    0.00422513880338622,
+    0.008149477912689301,
+    0.0038143932227289474,
+    0.004367729936813818,
+    0.006313425444303644,
+    0.008077929847408013,
+    0.00854058406420596,
+    0.0033414980637088694,
+    0.0040967077121513845,
+    0.005934794934065686,
+    0.0060731920127229735,
+    0.00813157861647028,
+    0.0019211022506744435,
+    0.004465913167656558,
+    0.001521997105004084,
+    0.004369818656657135,
+    0.004048201928028703,
+    0.0011564115587605387,
+    0.0039531443545529074,
+    0.002218900197538141
+   ],
+   "16": [
+    0.0625356866609309,
+    0.05730306565275561,
+    0.061807119337926375,
+    0.048090920730599084,
+    0.04349367606777931,
+    0.06195427203768313,
+    0.016228706558801993,
+    0.012706645016710623,
+    0.008554041072042705,
+    0.011495462839893283,
+    0.021776698725715204,
+    0.002960299824149701,
+    0.008781302027404599,
+    0.005479084999613882,
+    0.0032706389537146634,
+    0.010936214814821996,
+    0.002942140602774271,
+    0.003118986949036808,
+    0.007114893832087323,
+    0.0032683891580104424,
+    0.006412685951064601,
+    0.006157536868097699,
+    0.005092054866044256,
+    0.007495929332101472,
+    0.0029853108726371107,
+    0.00415235646544003,
+    0.005679077031244553,
+    0.0036317881756510193,
+    0.006267355275640447,
+    0.0031714714143706545,
+    0.003743822178402172,
+    0.0023159637984431995,
+    0.004599500599331369,
+    0.0036269200120654793,
+    0.000913271708304268,
+    0.0040774069118842205,
+    0.0017855297211866014
+   ],
+   "32": [
+    0.03958222912307242,
+    0.04499484425926935,
+    0.05026461102930978,
+    0.03234568025009365,
+    0.031462757938683784,
+    0.023636401317698747,
+    0.012726739942685623,
+    0.01172466398006512,
+    0.007845274513387948,
+    0.011635300555646487,
+    0.015895192009036867,
+    0.002428862535742661,
+    0.005891772946342852,
+    0.004777435242297494,
+    0.004137134705151684,
+    0.008499102142173653,
+    0.0025463672043525855,
+    0.003608696450263453,
+    0.0063313216572588,
+    0.002925163829718578,
+    0.005252827447629117,
+    0.004459815891367148,
+    0.004188857094764571,
+    0.006636973738290566,
+    0.004150869323844381,
+    0.004284301637498735,
+    0.004314144481532202,
+    0.003144083006031344,
+    0.004279183180169358,
+    0.0033935394974815474,
+    0.003106051840646488,
+    0.0026879358475213307,
+    0.0035170999661465574,
+    0.0029759926936762295,
+    0.0012290893152001414,
+    0.0030762809504669055,
+    0.0022096151342714805
+   ],
+   "64": [
+    0.04670252182129201,
+    0.03885146425429908,
+    0.04519238164511271,
+    0.03936069038524871,
+    0.038419406769677644,
+    0.04598101156437264,
+    0.009740719776352076,
+    0.015339697902357062,
+    0.0062745099547416045,
+    0.012622916619232698,
+    0.015076911897130507,
+    0.0019218473524238672,
+    0.004747904399822024,
+    0.004018781541691269,
+    0.0038287134290853394,
+    0.00875837364273603,
+    0.0021989749597943237,
+    0.0032284365024247714,
+    0.005368409717846838,
+    0.002634672738619834,
+    0.0038363922977206607,
+    0.004421142599423894,
+    0.004098024581712523,
+    0.005558844379538893,
+    0.0030160439724938263,
+    0.003657337592547273,
+    0.0038290305319664854,
+    0.003043780601030995,
+    0.004368425460019601,
+    0.00248879854341275,
+    0.0028105527982720166,
+    0.0017535286832476094,
+    0.0030602517917925616,
+    0.0021934967231786104,
+    0.0010154696758188776,
+    0.002741376354081658,
+    0.001816199044483199
+   ],
+   "128": [
+    0.03836250825757427,
+    0.03168810490107334,
+    0.02828111272119039,
+    0.03530975713522934,
+    0.03000297940473024,
+    0.04983692209769467,
+    0.009353197600816869,
+    0.011642293448012828,
+    0.0052682810452296365,
+    0.011392424326401964,
+    0.013988158584137359,
+    0.0017759921082526986,
+    0.004555878480705749,
+    0.0038019187038666634,
+    0.003297157216488289,
+    0.007377577399495206,
+    0.002101145551171586,
+    0.002476493018550131,
+    0.005414302951362379,
+    0.0023277602721890455,
+    0.003514229004148401,
+    0.005068083631855535,
+    0.003666177885657408,
+    0.004921063266612775,
+    0.0028588633236408794,
+    0.003238089507385119,
+    0.0037395970989632693,
+    0.002691226998840522,
+    0.0039411633200555135,
+    0.0020099536645630835,
+    0.0028114885447172765,
+    0.0015018907985935672,
+    0.0028210058587876587,
+    0.0021514133322065696,
+    0.000911671546281711,
+    0.0026469490732917134,
+    0.0016167741858871042
+   ],
+   "256": [
+    0.022602858793950315,
+    0.023134520748607546,
+    0.016179866070394525,
+    0.0280758810075568,
+    0.017772463763266744,
+    0.052442765718923694,
+    0.006349085554779387,
+    0.008172023128738033,
+    0.0034816980329226486,
+    0.0072517051476817,
+    0.010762570665826143,
+    0.0014921699091566677,
+    0.003724843913481169,
+    0.0028861760394672557,
+    0.0022637707032249895,
+    0.005382308124529495,
+    0.001903643790460503,
+    0.0022101136852380352,
+    0.0037392009950860663,
+    0.0022173440326290826,
+    0.0030991121180072145,
+    0.003941239677841443,
+    0.002620674268777257,
+    0.0037607035077519245,
+    0.0024025259302408257,
+    0.0024762507699019358,
+    0.0025259854398655473,
+    0.0019888322970115805,
+    0.003645547430658792,
+    0.002018761937329062,
+    0.0022493001424623033,
+    0.0014629111996971066,
+    0.002331184860691742,
+    0.0018083936245764062,
+    0.0010418647208591146,
+    0.0020764714832783512,
+    0.0013906809003071635
+   ]
+  },
+  "per_direction_untrained": {
+   "2": [
+    0.011425774530448013,
+    0.011607974980485406,
+    0.0002880376302271281,
+    0.07549977912455719,
+    0.025935833162866382,
+    0.05972944468525966,
+    0.0017549620713963642,
+    0.01145435295164798,
+    0.0025389587819407786,
+    0.0055491737795760705,
+    0.00016858615261056302,
+    0.0017964783462510532,
+    0.012829791774988403,
+    0.00032408682777831054,
+    0.0010042006817854146,
+    0.012410125289247368,
+    0.0015117604648571092,
+    0.0018979837608838457,
+    0.002090852500784615,
+    0.0021645726179222863,
+    0.007117144581347443,
+    0.00485965397211492,
+    0.012058730593781783,
+    0.006764252798818798,
+    0.0017487971228753699,
+    0.006123921482821964,
+    0.0007547587040246778,
+    0.008233665765985169,
+    0.0057309068358648,
+    0.0036620610144051393,
+    0.0011291336124319056,
+    0.0004366950986997041,
+    0.003874853868113372,
+    6.723019760561109e-05,
+    0.00042822102574128574,
+    0.0035713829592174976,
+    0.00037177087858656613
+   ],
+   "4": [
+    0.010440886230776643,
+    0.006275244382191487,
+    0.016275958876267097,
+    0.03809447693248376,
+    0.014243382451101247,
+    0.041804422760263825,
+    0.0033832306027196447,
+    0.010620481710911563,
+    0.0029174613664116034,
+    0.0032512887970643054,
+    0.014715882302714306,
+    0.0015559560487622113,
+    0.006574182552451293,
+    0.00020372008746495992,
+    0.0008673642069632696,
+    0.008842589629727511,
+    0.001069723241748668,
+    0.001413478850660681,
+    0.005165068173514069,
+    0.002950799342437482,
+    0.004210207065652652,
+    0.003371330513694351,
+    0.007397257902768035,
+    0.004769137287659036,
+    0.001606685810873598,
+    0.006851863450653582,
+    0.003037762170117327,
+    0.00514889572753664,
+    0.00883265155268085,
+    0.0036776816096541287,
+    0.0012450578278350257,
+    0.00030672034724695224,
+    0.004722815467785775,
+    0.0002298088188673176,
+    0.0014382149565051701,
+    0.001811411241505103,
+    0.0009019966799381192
+   ],
+   "8": [
+    0.008540222918520165,
+    0.015950974419698376,
+    0.020828205989917924,
+    0.030923812950056716,
+    0.01433499368269596,
+    0.07813282457086301,
+    0.003039518921498885,
+    0.00636067422551416,
+    0.0030409174228879596,
+    0.0035044083842204906,
+    0.010141745469329251,
+    0.001147725924008248,
+    0.005849610045598328,
+    0.0013499275535542319,
+    0.002295278671126586,
+    0.0054054972560399275,
+    0.0014927489695964837,
+    0.0015831584737028633,
+    0.005600344511084565,
+    0.003815026642410523,
+    0.004370003022426248,
+    0.004473403440876557,
+    0.004488138402946791,
+    0.0035914087553741976,
+    0.002450183465089125,
+    0.0050411753686894645,
+    0.0038208125074434825,
+    0.0036481811847694817,
+    0.006252375847997682,
+    0.0020657784464257842,
+    0.00118159944231048,
+    0.00045661736399000587,
+    0.0029214357171337842,
+    0.0008418846055731555,
+    0.001054426103312075,
+    0.0015606719522944879,
+    0.0009373552782814659
+   ],
+   "16": [
+    0.015437970192731689,
+    0.016108323119229,
+    0.01923082087001295,
+    0.029211988205754682,
+    0.020517281440510925,
+    0.08747084992553851,
+    0.004326483182935005,
+    0.006740799569560858,
+    0.0028104001422558523,
+    0.0037739131572866263,
+    0.009511422987807255,
+    0.0013944575672726431,
+    0.005990919209117405,
+    0.000974316989067286,
+    0.0023537298278599223,
+    0.005972506686587503,
+    0.0020398413276687993,
+    0.0013695393489045165,
+    0.004385965630303826,
+    0.0030753904628565997,
+    0.005773816466874673,
+    0.00407029331220521,
+    0.0046802855783402006,
+    0.005475545873440041,
+    0.003551942446991056,
+    0.005614481519863298,
+    0.0027383767314428102,
+    0.00242487603854729,
+    0.007462119320322221,
+    0.001925060757620071,
+    0.001103024820246118,
+    0.0014365475710524012,
+    0.002393877449184206,
+    0.0010071569165387658,
+    0.0008582867150465582,
+    0.0027172791437639573,
+    0.0012631230746020794
+   ],
+   "32": [
+    0.01564743332481943,
+    0.027000938918852323,
+    0.029142076414364435,
+    0.03288966154685913,
+    0.023913028646217156,
+    0.09129910807507127,
+    0.00509113412659732,
+    0.004660916417615308,
+    0.003185189307374971,
+    0.004687374601824711,
+    0.009852174097377535,
+    0.0016648231841769475,
+    0.006687430793494342,
+    0.0026114502373020864,
+    0.0021080868821862983,
+    0.0053390685208569415,
+    0.0027667540556809518,
+    0.0014837213949309377,
+    0.007863662595291008,
+    0.002705259699065844,
+    0.0036414886477579796,
+    0.004507053785809487,
+    0.003847670444016439,
+    0.005717998637112907,
+    0.004188618309751166,
+    0.005030778637684843,
+    0.004688633393895611,
+    0.002738188161971912,
+    0.006794966770141969,
+    0.0014133758159208315,
+    0.0017525852636048396,
+    0.0012287131817649796,
+    0.002668487426908809,
+    0.0022164654368448727,
+    0.0008858959151868324,
+    0.0038186548326490407,
+    0.001414984191256881
+   ],
+   "64": [
+    0.01984525087756202,
+    0.02774869609127612,
+    0.026085130403045182,
+    0.030073798288622746,
+    0.020601407655304226,
+    0.07743251296428286,
+    0.006468285268140406,
+    0.004765633731916547,
+    0.0038583498477092622,
+    0.005044295995037262,
+    0.009433614083086466,
+    0.0017278259234005996,
+    0.006814434636143959,
+    0.0028643495107946843,
+    0.0018884015563752025,
+    0.005982189923997526,
+    0.0029561635829093358,
+    0.0015967185340880134,
+    0.007299279203442889,
+    0.0026272753852117497,
+    0.0033641390095121263,
+    0.004816064774065154,
+    0.003475091605759246,
+    0.004393480531399886,
+    0.003495916661051857,
+    0.00385848157956275,
+    0.003759229316957881,
+    0.0025009052810261046,
+    0.006070308639359666,
+    0.0010977626506886195,
+    0.0021200926726269026,
+    0.0012252914696529913,
+    0.0022923120047585207,
+    0.0024992255717802446,
+    0.0007632908306497014,
+    0.0029471998191792866,
+    0.0012622270985099167
+   ],
+   "128": [
+    0.020676713581635434,
+    0.028816149490318188,
+    0.025891360116594188,
+    0.033741987030665554,
+    0.025556034725527695,
+    0.07180753320900853,
+    0.005794875515131572,
+    0.0057860610462915725,
+    0.004290178592921331,
+    0.004314072659361128,
+    0.010080549902853836,
+    0.0018596883642691398,
+    0.0063420644499010085,
+    0.0032382459951323683,
+    0.002000427897218632,
+    0.0068275629206798255,
+    0.0029938085885782414,
+    0.0018155698825106802,
+    0.007369852773244828,
+    0.002833145181104149,
+    0.003378517753064929,
+    0.005278249239036902,
+    0.0036845675504785153,
+    0.00423594813462085,
+    0.002941969043998452,
+    0.0037157241944426804,
+    0.004025245358090134,
+    0.002255776183743143,
+    0.005029532979383134,
+    0.0014165448692242731,
+    0.00246898968427212,
+    0.0011068051533771738,
+    0.0027261524864250993,
+    0.0026972625226110445,
+    0.0008385864558496606,
+    0.002848868195609266,
+    0.001320412572675709
+   ],
+   "256": [
+    0.02099835768297563,
+    0.032349054082249286,
+    0.02860692708805637,
+    0.0345034853187673,
+    0.02427500891624283,
+    0.0756864775796157,
+    0.00703775399879453,
+    0.006602392543708507,
+    0.00472917772196884,
+    0.004780628567842733,
+    0.01200091910451753,
+    0.0019021364960027528,
+    0.00623753472958187,
+    0.003199872091919687,
+    0.0027454233567824047,
+    0.007235221796556278,
+    0.0029366857998352393,
+    0.0020667845722425727,
+    0.007160375596718098,
+    0.003060360855881605,
+    0.0036326580286849372,
+    0.006202965219648702,
+    0.003784558574584449,
+    0.004604435733037085,
+    0.0027455132475787815,
+    0.003543391505851588,
+    0.00412734349821317,
+    0.0023220338082194864,
+    0.005005778421116847,
+    0.0015551403371985096,
+    0.00239891697567817,
+    0.001265121723227053,
+    0.0028885668710484282,
+    0.0024199723792267536,
+    0.0008427411149750213,
+    0.003034856296710689,
+    0.0015505244979350556
+   ]
+  }
+ },
+ "among_autoencoders": {
+  "n_pairs": 28,
+  "pairs": {
+   "2|4": {
+    "mutual_knn": 0.3162428563061141,
+    "cka": 0.709135723683589
+   },
+   "2|8": {
+    "mutual_knn": 0.19829137066880873,
+    "cka": 0.5262005125445472
+   },
+   "2|16": {
+    "mutual_knn": 0.14999874488540804,
+    "cka": 0.4633408503003524
+   },
+   "2|32": {
+    "mutual_knn": 0.12254938875919372,
+    "cka": 0.39980826870980823
+   },
+   "2|64": {
+    "mutual_knn": 0.12956129561295612,
+    "cka": 0.5141337256983632
+   },
+   "2|128": {
+    "mutual_knn": 0.136669427918769,
+    "cka": 0.5069312313362769
+   },
+   "2|256": {
+    "mutual_knn": 0.12509308766557053,
+    "cka": 0.43918291800496434
+   },
+   "4|8": {
+    "mutual_knn": 0.3618537205780221,
+    "cka": 0.7042194891637665
+   },
+   "4|16": {
+    "mutual_knn": 0.24645430127770665,
+    "cka": 0.596908938141197
+   },
+   "4|32": {
+    "mutual_knn": 0.19369346754692038,
+    "cka": 0.5067671932986699
+   },
+   "4|64": {
+    "mutual_knn": 0.20711064253499678,
+    "cka": 0.6157580157646897
+   },
+   "4|128": {
+    "mutual_knn": 0.21142405301604036,
+    "cka": 0.6144487189574028
+   },
+   "4|256": {
+    "mutual_knn": 0.1803223134272159,
+    "cka": 0.5297229704915746
+   },
+   "8|16": {
+    "mutual_knn": 0.4474943729029127,
+    "cka": 0.796690073714885
+   },
+   "8|32": {
+    "mutual_knn": 0.34012350327584906,
+    "cka": 0.6923710301941283
+   },
+   "8|64": {
+    "mutual_knn": 0.36461497268033904,
+    "cka": 0.765576180936517
+   },
+   "8|128": {
+    "mutual_knn": 0.36424680573336343,
+    "cka": 0.7615848098426533
+   },
+   "8|256": {
+    "mutual_knn": 0.299378299905448,
+    "cka": 0.6405779627441676
+   },
+   "16|32": {
+    "mutual_knn": 0.5531499192542946,
+    "cka": 0.8299758450653164
+   },
+   "16|64": {
+    "mutual_knn": 0.5393436587427098,
+    "cka": 0.8426405938033386
+   },
+   "16|128": {
+    "mutual_knn": 0.5164378174393989,
+    "cka": 0.8232031486903204
+   },
+   "16|256": {
+    "mutual_knn": 0.4454652709792404,
+    "cka": 0.74252386203114
+   },
+   "32|64": {
+    "mutual_knn": 0.5983131259884027,
+    "cka": 0.8388893568659109
+   },
+   "32|128": {
+    "mutual_knn": 0.5392558007212725,
+    "cka": 0.7777464315289806
+   },
+   "32|256": {
+    "mutual_knn": 0.4804620495184544,
+    "cka": 0.6946123138260297
+   },
+   "64|128": {
+    "mutual_knn": 0.7278911564625851,
+    "cka": 0.9383696258790838
+   },
+   "64|256": {
+    "mutual_knn": 0.6204533473906167,
+    "cka": 0.8563014422942862
+   },
+   "128|256": {
+    "mutual_knn": 0.6959777761042917,
+    "cka": 0.9142591168859873
+   }
+  },
+  "mutual_knn_mean": 0.36113830526060353,
+  "cka_mean": 0.6800671553713552,
+  "note": "no pretraining confound: same data, same objective, same architecture, only capacity varies"
+ },
+ "panel_competence": {
+  "per_encoder": {
+   "BiomedCLIP": {
+    "analysis_4878": {
+     "mean": 0.8954538451418385,
+     "per_fold": [
+      0.9246675355239927,
+      0.8891802865985738,
+      0.9025621974453334,
+      0.8849451595444338,
+      0.8759140465968587
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.9056587349156473,
+     "per_fold": [
+      0.898094678244974,
+      0.9006220283319496,
+      0.9093038762448558,
+      0.9189079731235923,
+      0.9013651186328642
+     ],
+     "n_rows": 12058
+    }
+   },
+   "CLIP-LAION-B": {
+    "analysis_4878": {
+     "mean": 0.8636189454429513,
+     "per_fold": [
+      0.8969089083109973,
+      0.8637797237576091,
+      0.8666963443439611,
+      0.8493929796477809,
+      0.8413167711544083
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8833055762192783,
+     "per_fold": [
+      0.8820754484946947,
+      0.8926040315032092,
+      0.8639993347659098,
+      0.8872807296728311,
+      0.8905683366597467
+     ],
+     "n_rows": 12058
+    }
+   },
+   "ConvNeXt-B": {
+    "analysis_4878": {
+     "mean": 0.8854685584322542,
+     "per_fold": [
+      0.8793645328522227,
+      0.8774450493227056,
+      0.9059162321467548,
+      0.8891282217369914,
+      0.8754887561025969
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8955351253963875,
+     "per_fold": [
+      0.8941942758255556,
+      0.9018790693599769,
+      0.8847906833866648,
+      0.8979516122574739,
+      0.8988599861522656
+     ],
+     "n_rows": 12058
+    }
+   },
+   "DINOv2": {
+    "analysis_4878": {
+     "mean": 0.8617615046044855,
+     "per_fold": [
+      0.852052700412901,
+      0.8645536132777751,
+      0.8693554514462475,
+      0.8541277485780737,
+      0.8687180093074299
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8799129428579529,
+     "per_fold": [
+      0.883147096077888,
+      0.8708068106381536,
+      0.8684019110040211,
+      0.8888413584922752,
+      0.888367538077426
+     ],
+     "n_rows": 12058
+    }
+   },
+   "DINOv2-B": {
+    "analysis_4878": {
+     "mean": 0.8584607183849103,
+     "per_fold": [
+      0.865596632075566,
+      0.8385701076684313,
+      0.8754736737571016,
+      0.8557905788058519,
+      0.8568725996176005
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8751867372700406,
+     "per_fold": [
+      0.8717217948262136,
+      0.8682315207753213,
+      0.8760880540156389,
+      0.8865347232891371,
+      0.8733575934438923
+     ],
+     "n_rows": 12058
+    }
+   },
+   "FetalCLIP": {
+    "analysis_4878": {
+     "mean": 0.9493891054489557,
+     "per_fold": [
+      0.9518588664685287,
+      0.9455942706073598,
+      0.9667607558299092,
+      0.9578381730506335,
+      0.9248934612883476
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.9511005780288556,
+     "per_fold": [
+      0.9491857034371692,
+      0.9605898794620064,
+      0.9488187289184769,
+      0.9462761106568768,
+      0.9506324676697487
+     ],
+     "n_rows": 12058
+    }
+   },
+   "MAE-B": {
+    "analysis_4878": {
+     "mean": 0.8480830048245377,
+     "per_fold": [
+      0.8530142388744394,
+      0.8597153006190171,
+      0.8643478623875858,
+      0.8263415316530391,
+      0.8369960905886072
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8694978189297078,
+     "per_fold": [
+      0.8596175487514136,
+      0.8776120402500837,
+      0.87213145695886,
+      0.873870142114923,
+      0.8642579065732594
+     ],
+     "n_rows": 12058
+    }
+   },
+   "MOFO": {
+    "analysis_4878": {
+     "mean": 0.7135893637939147,
+     "per_fold": [
+      0.731882056830643,
+      0.7061902844944199,
+      0.7367437012079087,
+      0.6880184994759514,
+      0.7051122769606505
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.7419455386104434,
+     "per_fold": [
+      0.7331192432450396,
+      0.7429095053064562,
+      0.7505154626748753,
+      0.7501451407500538,
+      0.733038341075792
+     ],
+     "n_rows": 12058
+    }
+   },
+   "MedSAM": {
+    "analysis_4878": {
+     "mean": 0.8184048142360888,
+     "per_fold": [
+      0.8083429552072291,
+      0.8092521823816128,
+      0.8372940670139872,
+      0.8210308868494861,
+      0.8161039797281292
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8448296678791933,
+     "per_fold": [
+      0.8514463997071827,
+      0.8409290380595412,
+      0.8334743366031369,
+      0.8479668344744985,
+      0.8503317305516079
+     ],
+     "n_rows": 12058
+    }
+   },
+   "RAD-DINO": {
+    "analysis_4878": {
+     "mean": 0.8687827484300144,
+     "per_fold": [
+      0.8650190771239797,
+      0.8756998298792622,
+      0.8564096211125726,
+      0.8788592105845999,
+      0.8679260034496572
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8782505936705862,
+     "per_fold": [
+      0.8773500154493458,
+      0.8844277488426187,
+      0.8804248809879813,
+      0.8757547263523068,
+      0.873295596720678
+     ],
+     "n_rows": 12058
+    }
+   },
+   "ResNet50": {
+    "analysis_4878": {
+     "mean": 0.8447643945065225,
+     "per_fold": [
+      0.8370428476578509,
+      0.8650449518295966,
+      0.860775663629226,
+      0.8272645017932175,
+      0.8336940076227218
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8621249122139385,
+     "per_fold": [
+      0.8602478834495265,
+      0.8702443406799065,
+      0.8690236221260168,
+      0.8512785758377103,
+      0.8598301389765322
+     ],
+     "n_rows": 12058
+    }
+   },
+   "SAM": {
+    "analysis_4878": {
+     "mean": 0.8104151181017183,
+     "per_fold": [
+      0.8306233894951521,
+      0.7844793372603845,
+      0.7945950367493783,
+      0.8204702117991695,
+      0.8219076152045074
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8356505810790245,
+     "per_fold": [
+      0.8237673496602875,
+      0.8343662967427568,
+      0.8305826262138338,
+      0.8525916269665134,
+      0.836945005811731
+     ],
+     "n_rows": 12058
+    }
+   },
+   "SD-DIFT": {
+    "analysis_4878": {
+     "mean": 0.8287931870504233,
+     "per_fold": [
+      0.8504186212633956,
+      0.8259374064829906,
+      0.8244931673906563,
+      0.8201897624360953,
+      0.8229269776789782
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8466420488420232,
+     "per_fold": [
+      0.8452783781533956,
+      0.8490822864699775,
+      0.853263349903863,
+      0.8348889945865423,
+      0.850697235096337
+     ],
+     "n_rows": 12058
+    }
+   },
+   "Sup-ViT-B": {
+    "analysis_4878": {
+     "mean": 0.8478021619587459,
+     "per_fold": [
+      0.8599153277347521,
+      0.8393803623977152,
+      0.8569400173141647,
+      0.8305409275254122,
+      0.8522341748216848
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8760553388550539,
+     "per_fold": [
+      0.881149804723104,
+      0.8763653019198188,
+      0.8761656854980067,
+      0.8779896960475053,
+      0.8686062060868348
+     ],
+     "n_rows": 12058
+    }
+   },
+   "USFM": {
+    "analysis_4878": {
+     "mean": 0.8792099213774318,
+     "per_fold": [
+      0.9117490226331637,
+      0.8710770470261314,
+      0.8863470560596315,
+      0.8499757463301685,
+      0.8769007348380641
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8913504553028717,
+     "per_fold": [
+      0.8910218975714367,
+      0.8856602495280774,
+      0.8955734480334564,
+      0.8990572627371756,
+      0.8854394186442126
+     ],
+     "n_rows": 12058
+    }
+   },
+   "UltraSAM": {
+    "analysis_4878": {
+     "mean": 0.844944406072073,
+     "per_fold": [
+      0.8192361749828526,
+      0.8339021051691784,
+      0.8661582107027908,
+      0.8546639026552522,
+      0.850761636850291
+     ],
+     "n_rows": 4878
+    },
+    "full_cohort_12058": {
+     "mean": 0.8716963636363799,
+     "per_fold": [
+      0.874870884231007,
+      0.862519691614287,
+      0.8663740988362086,
+      0.8758679130878003,
+      0.8788492304125967
+     ],
+     "n_rows": 12058
+    }
+   }
+  },
+  "population_shift_mean": -0.018112575993782423,
+  "population_shift_max_abs": 0.028356174816528745,
+  "analysis_mean": 0.8511838623629291,
+  "analysis_range": [
+   0.7135893637939147,
+   0.9493891054489557
+  ],
+  "comparable_to_ladder": "the ladder's capability_plane_accuracy and the analysis_4878 column are now scored on identical frames, identical folds and an identical probe; the full-cohort column is kept only to show how much of any earlier gap was population rather than encoder."
+ },
+ "mds": {
+  "names": [
+   "BiomedCLIP",
+   "CLIP-LAION-B",
+   "ConvNeXt-B",
+   "DINOv2",
+   "DINOv2-B",
+   "FetalCLIP",
+   "MAE-B",
+   "MOFO",
+   "MedSAM",
+   "RAD-DINO",
+   "ResNet50",
+   "SAM",
+   "SD-DIFT",
+   "Sup-ViT-B",
+   "USFM",
+   "UltraSAM",
+   "AE2",
+   "AE4",
+   "AE8",
+   "AE16",
+   "AE32",
+   "AE64",
+   "AE128",
+   "AE256",
+   "AE2-rand",
+   "AE4-rand",
+   "AE8-rand",
+   "AE16-rand",
+   "AE32-rand",
+   "AE64-rand",
+   "AE128-rand",
+   "AE256-rand"
+  ],
+  "coordinates": [
+   [
+    0.004848534537153247,
+    0.5782167754321744
+   ],
+   [
+    -0.3740884772599814,
+    0.3381450573713341
+   ],
+   [
+    -0.38178020148994407,
+    0.2105398163943039
+   ],
+   [
+    -0.18500494157084554,
+    0.4943306390521261
+   ],
+   [
+    -0.2755589207045812,
+    0.5772635410163116
+   ],
+   [
+    0.11435875316989436,
+    0.5889250006610467
+   ],
+   [
+    -0.03109728685495247,
+    0.2122302306714861
+   ],
+   [
+    0.43257672748671067,
+    0.6150298543378847
+   ],
+   [
+    0.4375244732036161,
+    0.3305933793848952
+   ],
+   [
+    -0.5715325767734603,
+    0.2128541315940537
+   ],
+   [
+    0.09267251326558941,
+    0.42816306079460026
+   ],
+   [
+    -0.42852354709134904,
+    0.42428675617487344
+   ],
+   [
+    -0.14665773930943607,
+    0.29652091426326754
+   ],
+   [
+    -0.3339335678890156,
+    0.04679248224449614
+   ],
+   [
+    0.26563362268538665,
+    0.14314383814695164
+   ],
+   [
+    -0.6269384226032005,
+    -0.05263391551148067
+   ],
+   [
+    0.645071421628915,
+    0.03819595534873852
+   ],
+   [
+    0.5526626562848748,
+    -0.05474141723818797
+   ],
+   [
+    0.44707166674878074,
+    -0.17532358949415866
+   ],
+   [
+    0.06256577485710714,
+    -0.21914553752525165
+   ],
+   [
+    0.3011518355630386,
+    -0.09545065462013239
+   ],
+   [
+    0.18832375638338383,
+    -0.1748313768320909
+   ],
+   [
+    0.2260816168506511,
+    -0.25535268596938865
+   ],
+   [
+    0.36371313593157606,
+    -0.3400044316609476
+   ],
+   [
+    -0.5840517237442489,
+    -0.437463916920282
+   ],
+   [
+    -0.4638957767596317,
+    -0.5532760713861522
+   ],
+   [
+    -0.3012263790865635,
+    -0.5922543359519793
+   ],
+   [
+    -0.12131409684589732,
+    -0.606639273657748
+   ],
+   [
+    0.04338892107158743,
+    -0.5692159054085423
+   ],
+   [
+    0.12886948826207878,
+    -0.5099730047822183
+   ],
+   [
+    0.25778752311792547,
+    -0.47360226110868836
+   ],
+   [
+    0.261301236934838,
+    -0.4253230548212954
+   ]
+  ],
+  "stress": 25.336858619495317,
+  "dissimilarity": "sqrt(1 - debiased linear CKA), on the analysis frames",
+  "cka_matrix": [
+   [
+    0.0,
+    0.5738964006533811,
+    0.55879468612586,
+    0.5719513757181749,
+    0.5164272672043914,
+    0.6946605468619914,
+    0.5449791953664929,
+    0.46018883033607094,
+    0.3191879809789733,
+    0.5262639444864705,
+    0.5620451502075654,
+    0.44200638370628653,
+    0.5661256162850445,
+    0.5073278864895006,
+    0.46777310927231586,
+    0.3750145533443854,
+    0.29261227483162094,
+    0.33517337861921376,
+    0.3276551063557209,
+    0.3473227535609424,
+    0.34587923293068035,
+    0.34296147991524745,
+    0.30229455371816305,
+    0.2545332686035594,
+    0.030364209064024185,
+    0.04268637707118499,
+    0.07014692027699668,
+    0.09510009948779709,
+    0.1540275359684521,
+    0.18415559789919642,
+    0.20116519036297256,
+    0.21898511855486763
+   ],
+   [
+    0.5738964006533811,
+    0.0,
+    0.565707967181705,
+    0.5992286169014305,
+    0.5904251598255369,
+    0.5307035531989249,
+    0.609625480566726,
+    0.3372877900581992,
+    0.37843753450198425,
+    0.5375116287723648,
+    0.5545111734152565,
+    0.5216568289832343,
+    0.6064166255668271,
+    0.5332918114492687,
+    0.4635659605784217,
+    0.38062520653298154,
+    0.18502498095177675,
+    0.2521207695968212,
+    0.2870310714510565,
+    0.32859684029756686,
+    0.31834476415184093,
+    0.3510866874904202,
+    0.33205377216833426,
+    0.2745246635452818,
+    0.06208067334473909,
+    0.05990020505243176,
+    0.08863409781161867,
+    0.12118670279658185,
+    0.1648972178076448,
+    0.1937808670730392,
+    0.21519496575137703,
+    0.2236349288350796
+   ],
+   [
+    0.55879468612586,
+    0.565707967181705,
+    0.0,
+    0.715565421014305,
+    0.6421577860061385,
+    0.5625008411244066,
+    0.6524837779745363,
+    0.29179123516898503,
+    0.4036686760624576,
+    0.5100897725857205,
+    0.6597306883203666,
+    0.511748200620967,
+    0.6404065962096873,
+    0.6158130406885444,
+    0.4454948036180005,
+    0.3239562432647436,
+    0.27210185455144703,
+    0.31984820947160214,
+    0.3319546200493331,
+    0.34572483307211266,
+    0.34402127646592395,
+    0.34902740799972853,
+    0.3177124076516306,
+    0.2557048779223646,
+    0.03647105286194597,
+    0.045776530329355664,
+    0.0753729860408285,
+    0.10355138429417376,
+    0.1540670225649834,
+    0.18559945842589853,
+    0.20541180202235523,
+    0.217155513031767
+   ],
+   [
+    0.5719513757181749,
+    0.5992286169014305,
+    0.715565421014305,
+    0.0,
+    0.7421006805917895,
+    0.5719592017420169,
+    0.6421943459170761,
+    0.2895717628835363,
+    0.403246890647467,
+    0.5363101160457883,
+    0.6263469394800534,
+    0.523942530506993,
+    0.6444552529004394,
+    0.5875531288421809,
+    0.4326013236694572,
+    0.3169314291863988,
+    0.24244396333462612,
+    0.2939825905773524,
+    0.3012047875210558,
+    0.3235939119797935,
+    0.32578603400333245,
+    0.3351630431751472,
+    0.3008517925494338,
+    0.2450402144521882,
+    0.04379321366525919,
+    0.051961392755458996,
+    0.0772677826463496,
+    0.10369037053364058,
+    0.15382730571296074,
+    0.1793192084960891,
+    0.1988030478664185,
+    0.20903650177000924
+   ],
+   [
+    0.5164272672043914,
+    0.5904251598255369,
+    0.6421577860061385,
+    0.7421006805917895,
+    0.0,
+    0.549287922876158,
+    0.6079803947991791,
+    0.20606493231386194,
+    0.3764084582289015,
+    0.561521165359341,
+    0.5732260627939539,
+    0.5292361827768981,
+    0.6120032908849047,
+    0.5139160178753871,
+    0.38119173150190244,
+    0.27150425313170834,
+    0.1639255334049841,
+    0.23595974369664643,
+    0.2339206123735558,
+    0.25996595069897344,
+    0.26031152173672734,
+    0.273954397949002,
+    0.2567796729146886,
+    0.20822559202698002,
+    0.0383021563017966,
+    0.03815424981692397,
+    0.06174400053222445,
+    0.08161976791127859,
+    0.11343673177170092,
+    0.13718681980522077,
+    0.15685718781261565,
+    0.16557319615890087
+   ],
+   [
+    0.6946605468619914,
+    0.5307035531989249,
+    0.5625008411244066,
+    0.5719592017420169,
+    0.549287922876158,
+    0.0,
+    0.5642772236420526,
+    0.3289774314205767,
+    0.34239776255008886,
+    0.497632741790731,
+    0.5944942277926798,
+    0.4875292636449395,
+    0.5967665177532244,
+    0.4878060232084137,
+    0.426501031327543,
+    0.3080521204046263,
+    0.25249198719272403,
+    0.3005815609890619,
+    0.31749600846190573,
+    0.3193531109639693,
+    0.32993153243947476,
+    0.3210333997179336,
+    0.28888746995115694,
+    0.24593448376855953,
+    0.03409656010152534,
+    0.03877199586112468,
+    0.07175465139180678,
+    0.09323164314106193,
+    0.1502388898076369,
+    0.17918374051034705,
+    0.20209278896093344,
+    0.2181232705262651
+   ],
+   [
+    0.5449791953664929,
+    0.609625480566726,
+    0.6524837779745363,
+    0.6421943459170761,
+    0.6079803947991791,
+    0.5642772236420526,
+    0.0,
+    0.2644918271454922,
+    0.5588495731318844,
+    0.5576887347825983,
+    0.6638379105333185,
+    0.6169541839665417,
+    0.7289143569822417,
+    0.6398377661606133,
+    0.6619562175307102,
+    0.42433003072552944,
+    0.36513152367754187,
+    0.4493445208168846,
+    0.46692326338320195,
+    0.4720357006159775,
+    0.41051329253395,
+    0.5028858354034774,
+    0.48748693780710656,
+    0.41791625926883746,
+    0.09635113345104528,
+    0.09416272994612276,
+    0.16321004772159034,
+    0.23701406507992587,
+    0.3099580544172866,
+    0.3539444726282276,
+    0.3886898977908962,
+    0.39926437234571216
+   ],
+   [
+    0.46018883033607094,
+    0.3372877900581992,
+    0.29179123516898503,
+    0.2895717628835363,
+    0.20606493231386194,
+    0.3289774314205767,
+    0.2644918271454922,
+    0.0,
+    0.15250890605934359,
+    0.26813269213869595,
+    0.24576976858815125,
+    0.19379352041588183,
+    0.25393108003639303,
+    0.30098564598399186,
+    0.3159788400227222,
+    0.30784061346006747,
+    0.09517888704956451,
+    0.10946695189624527,
+    0.16923041845013498,
+    0.1992400204909165,
+    0.18922511889783353,
+    0.16656081186854166,
+    0.14579681814395348,
+    0.10996107967795815,
+    0.0032107706909998116,
+    0.013916250256769723,
+    0.03338900448509139,
+    0.03957392262786854,
+    0.07223932107772564,
+    0.08243016522614285,
+    0.08724048960718885,
+    0.0883510804556469
+   ],
+   [
+    0.3191879809789733,
+    0.37843753450198425,
+    0.4036686760624576,
+    0.403246890647467,
+    0.3764084582289015,
+    0.34239776255008886,
+    0.5588495731318844,
+    0.15250890605934359,
+    0.0,
+    0.35247610499005283,
+    0.4170117770852425,
+    0.5539046446869398,
+    0.5261583582705207,
+    0.4450170669454439,
+    0.5236168642930618,
+    0.33424515981127545,
+    0.2831960214485087,
+    0.30692726605022114,
+    0.42328664175294484,
+    0.412925928858522,
+    0.38316647572333395,
+    0.4520995015735529,
+    0.4222384295979219,
+    0.33714805570541395,
+    0.06748740336366824,
+    0.07596276176126444,
+    0.138332826158742,
+    0.2032957033463735,
+    0.27090630029678064,
+    0.31102928878150915,
+    0.3335414172030309,
+    0.3467050443275074
+   ],
+   [
+    0.5262639444864705,
+    0.5375116287723648,
+    0.5100897725857205,
+    0.5363101160457883,
+    0.561521165359341,
+    0.497632741790731,
+    0.5576887347825983,
+    0.26813269213869595,
+    0.35247610499005283,
+    0.0,
+    0.5226662551264056,
+    0.47851385733079643,
+    0.5294248651621514,
+    0.4675502002517541,
+    0.44023205827482936,
+    0.31885324706857343,
+    0.2090487264722454,
+    0.2778860119488663,
+    0.26555874131278195,
+    0.3043029204248596,
+    0.27849260715996643,
+    0.31086985019299834,
+    0.28862115206162725,
+    0.2509890961746782,
+    0.04287889843928142,
+    0.04814518624508218,
+    0.07193913283414169,
+    0.11635148811028584,
+    0.15756420231666377,
+    0.19480109615329766,
+    0.21126515605089136,
+    0.23069731943728183
+   ],
+   [
+    0.5620451502075654,
+    0.5545111734152565,
+    0.6597306883203666,
+    0.6263469394800534,
+    0.5732260627939539,
+    0.5944942277926798,
+    0.6638379105333185,
+    0.24576976858815125,
+    0.4170117770852425,
+    0.5226662551264056,
+    0.0,
+    0.5577024125736597,
+    0.6623553421943905,
+    0.6043654979700189,
+    0.44735623094783217,
+    0.3390229962283312,
+    0.2968890469139248,
+    0.3592720918249772,
+    0.3564457358548585,
+    0.3559235621901526,
+    0.35576489292923,
+    0.37640194518765324,
+    0.3388089023587952,
+    0.276248245421609,
+    0.0437756047163141,
+    0.05506526892227999,
+    0.08487877910477051,
+    0.12042303868277922,
+    0.17671506542934665,
+    0.20850256277632578,
+    0.23252241677593474,
+    0.2484822937439874
+   ],
+   [
+    0.44200638370628653,
+    0.5216568289832343,
+    0.511748200620967,
+    0.523942530506993,
+    0.5292361827768981,
+    0.4875292636449395,
+    0.6169541839665417,
+    0.19379352041588183,
+    0.5539046446869398,
+    0.47851385733079643,
+    0.5577024125736597,
+    0.0,
+    0.6564109228398474,
+    0.5099039277665398,
+    0.43935237936623456,
+    0.4002306864051268,
+    0.2342607558068974,
+    0.29281865679636665,
+    0.34658258041177864,
+    0.33834300010102597,
+    0.3409577482837769,
+    0.38522506464104544,
+    0.3462512465780056,
+    0.2559916301708155,
+    0.0631276277755548,
+    0.05849851201778513,
+    0.08393586958554002,
+    0.11665058436625124,
+    0.16202154568531565,
+    0.19262104919006212,
+    0.21474425921244045,
+    0.22559284040848823
+   ],
+   [
+    0.5661256162850445,
+    0.6064166255668271,
+    0.6404065962096873,
+    0.6444552529004394,
+    0.6120032908849047,
+    0.5967665177532244,
+    0.7289143569822417,
+    0.25393108003639303,
+    0.5261583582705207,
+    0.5294248651621514,
+    0.6623553421943905,
+    0.6564109228398474,
+    0.0,
+    0.6073036830444922,
+    0.5147499307335308,
+    0.37426293386104054,
+    0.3260714276772454,
+    0.3702591765833365,
+    0.4117766524574742,
+    0.3990418005814971,
+    0.3998487909937648,
+    0.44220281464938305,
+    0.3993908718092081,
+    0.3129109854008758,
+    0.058985748049625746,
+    0.06273344375375074,
+    0.10493543570673589,
+    0.14618716268764684,
+    0.20664102283897856,
+    0.23622540507906314,
+    0.2653917782718251,
+    0.2744045284457053
+   ],
+   [
+    0.5073278864895006,
+    0.5332918114492687,
+    0.6158130406885444,
+    0.5875531288421809,
+    0.5139160178753871,
+    0.4878060232084137,
+    0.6398377661606133,
+    0.30098564598399186,
+    0.4450170669454439,
+    0.4675502002517541,
+    0.6043654979700189,
+    0.5099039277665398,
+    0.6073036830444922,
+    0.0,
+    0.5151781670704629,
+    0.3661554001410412,
+    0.29661783649024165,
+    0.34559091066141795,
+    0.37638977312938693,
+    0.385281940828401,
+    0.3640042962104813,
+    0.41503132214858024,
+    0.3827876990328592,
+    0.31759211319459524,
+    0.06573502240279816,
+    0.07208530170578475,
+    0.11520046514104273,
+    0.16071223561769754,
+    0.22063165315191982,
+    0.2495758402441298,
+    0.2736252727177234,
+    0.2875343111549131
+   ],
+   [
+    0.46777310927231586,
+    0.4635659605784217,
+    0.4454948036180005,
+    0.4326013236694572,
+    0.38119173150190244,
+    0.426501031327543,
+    0.6619562175307102,
+    0.3159788400227222,
+    0.5236168642930618,
+    0.44023205827482936,
+    0.44735623094783217,
+    0.43935237936623456,
+    0.5147499307335308,
+    0.5151781670704629,
+    0.0,
+    0.3860804657242773,
+    0.5014562184645732,
+    0.5390867990185474,
+    0.5599877431600322,
+    0.5754911455833119,
+    0.41925852156451904,
+    0.6292811359988992,
+    0.6438415102019162,
+    0.5814808990740928,
+    0.15537769468408244,
+    0.13986285002011484,
+    0.2203231399569206,
+    0.3613978894596546,
+    0.44943081347876873,
+    0.5226944083376176,
+    0.5787754666156335,
+    0.5967184748248018
+   ],
+   [
+    0.3750145533443854,
+    0.38062520653298154,
+    0.3239562432647436,
+    0.3169314291863988,
+    0.27150425313170834,
+    0.3080521204046263,
+    0.42433003072552944,
+    0.30784061346006747,
+    0.33424515981127545,
+    0.31885324706857343,
+    0.3390229962283312,
+    0.4002306864051268,
+    0.37426293386104054,
+    0.3661554001410412,
+    0.3860804657242773,
+    0.0,
+    0.138565149372557,
+    0.20166025330823462,
+    0.2643550212545922,
+    0.29033607399651606,
+    0.2795593659964126,
+    0.3087517481736426,
+    0.27915890940639404,
+    0.20903535416683997,
+    0.05389143783569835,
+    0.06144261126611728,
+    0.08174922175495894,
+    0.10618689090363599,
+    0.1559821524718375,
+    0.17205035660149118,
+    0.18143228384192417,
+    0.17936215423725613
+   ],
+   [
+    0.29261227483162094,
+    0.18502498095177675,
+    0.27210185455144703,
+    0.24244396333462612,
+    0.1639255334049841,
+    0.25249198719272403,
+    0.36513152367754187,
+    0.09517888704956451,
+    0.2831960214485087,
+    0.2090487264722454,
+    0.2968890469139248,
+    0.2342607558068974,
+    0.3260714276772454,
+    0.29661783649024165,
+    0.5014562184645732,
+    0.138565149372557,
+    0.0,
+    0.709135723683589,
+    0.5262005125445472,
+    0.4633408503003524,
+    0.39980826870980823,
+    0.5141337256983632,
+    0.5069312313362769,
+    0.43918291800496434,
+    0.13535297514003533,
+    0.13345001961709121,
+    0.17956479421656657,
+    0.2699470926942223,
+    0.3818792967910701,
+    0.43658638262114785,
+    0.5119996776279794,
+    0.5255643755614017
+   ],
+   [
+    0.33517337861921376,
+    0.2521207695968212,
+    0.31984820947160214,
+    0.2939825905773524,
+    0.23595974369664643,
+    0.3005815609890619,
+    0.4493445208168846,
+    0.10946695189624527,
+    0.30692726605022114,
+    0.2778860119488663,
+    0.3592720918249772,
+    0.29281865679636665,
+    0.3702591765833365,
+    0.34559091066141795,
+    0.5390867990185474,
+    0.20166025330823462,
+    0.709135723683589,
+    0.0,
+    0.7042194891637665,
+    0.596908938141197,
+    0.5067671932986699,
+    0.6157580157646897,
+    0.6144487189574028,
+    0.5297229704915746,
+    0.16723533915959113,
+    0.1634062363167816,
+    0.23529020165158074,
+    0.31701047669446997,
+    0.46126546968977056,
+    0.517810901150911,
+    0.6041210294515427,
+    0.6280009476508768
+   ],
+   [
+    0.3276551063557209,
+    0.2870310714510565,
+    0.3319546200493331,
+    0.3012047875210558,
+    0.2339206123735558,
+    0.31749600846190573,
+    0.46692326338320195,
+    0.16923041845013498,
+    0.42328664175294484,
+    0.26555874131278195,
+    0.3564457358548585,
+    0.34658258041177864,
+    0.4117766524574742,
+    0.37638977312938693,
+    0.5599877431600322,
+    0.2643550212545922,
+    0.5262005125445472,
+    0.7042194891637665,
+    0.0,
+    0.796690073714885,
+    0.6923710301941283,
+    0.765576180936517,
+    0.7615848098426533,
+    0.6405779627441676,
+    0.17393681253933901,
+    0.18455129965752426,
+    0.2674038142206425,
+    0.3984105749918715,
+    0.5616643977991198,
+    0.6283226719460243,
+    0.6885238990393745,
+    0.7173474958344083
+   ],
+   [
+    0.3473227535609424,
+    0.32859684029756686,
+    0.34572483307211266,
+    0.3235939119797935,
+    0.25996595069897344,
+    0.3193531109639693,
+    0.4720357006159775,
+    0.1992400204909165,
+    0.412925928858522,
+    0.3043029204248596,
+    0.3559235621901526,
+    0.33834300010102597,
+    0.3990418005814971,
+    0.385281940828401,
+    0.5754911455833119,
+    0.29033607399651606,
+    0.4633408503003524,
+    0.596908938141197,
+    0.796690073714885,
+    0.0,
+    0.8299758450653164,
+    0.8426405938033386,
+    0.8232031486903204,
+    0.74252386203114,
+    0.1894034138805434,
+    0.21633851492592066,
+    0.29848175074159444,
+    0.43639026497837624,
+    0.5785660032660612,
+    0.6668279660465438,
+    0.7250901332914481,
+    0.75790517293292
+   ],
+   [
+    0.34587923293068035,
+    0.31834476415184093,
+    0.34402127646592395,
+    0.32578603400333245,
+    0.26031152173672734,
+    0.32993153243947476,
+    0.41051329253395,
+    0.18922511889783353,
+    0.38316647572333395,
+    0.27849260715996643,
+    0.35576489292923,
+    0.3409577482837769,
+    0.3998487909937648,
+    0.3640042962104813,
+    0.41925852156451904,
+    0.2795593659964126,
+    0.39980826870980823,
+    0.5067671932986699,
+    0.6923710301941283,
+    0.8299758450653164,
+    0.0,
+    0.8388893568659109,
+    0.7777464315289806,
+    0.6946123138260297,
+    0.1635513135355065,
+    0.20126416578612566,
+    0.2599156022112822,
+    0.35386723176727264,
+    0.4816016906501462,
+    0.5497333169872878,
+    0.6076243789464985,
+    0.6320862267296182
+   ],
+   [
+    0.34296147991524745,
+    0.3510866874904202,
+    0.34902740799972853,
+    0.3351630431751472,
+    0.273954397949002,
+    0.3210333997179336,
+    0.5028858354034774,
+    0.16656081186854166,
+    0.4520995015735529,
+    0.31086985019299834,
+    0.37640194518765324,
+    0.38522506464104544,
+    0.44220281464938305,
+    0.41503132214858024,
+    0.6292811359988992,
+    0.3087517481736426,
+    0.5141337256983632,
+    0.6157580157646897,
+    0.765576180936517,
+    0.8426405938033386,
+    0.8388893568659109,
+    0.0,
+    0.9383696258790838,
+    0.8563014422942862,
+    0.21117382241863758,
+    0.2235415802428116,
+    0.3056291455534268,
+    0.4417727187692763,
+    0.5770598895137181,
+    0.6636504803295856,
+    0.7307528142920423,
+    0.7661973877085061
+   ],
+   [
+    0.30229455371816305,
+    0.33205377216833426,
+    0.3177124076516306,
+    0.3008517925494338,
+    0.2567796729146886,
+    0.28888746995115694,
+    0.48748693780710656,
+    0.14579681814395348,
+    0.4222384295979219,
+    0.28862115206162725,
+    0.3388089023587952,
+    0.3462512465780056,
+    0.3993908718092081,
+    0.3827876990328592,
+    0.6438415102019162,
+    0.27915890940639404,
+    0.5069312313362769,
+    0.6144487189574028,
+    0.7615848098426533,
+    0.8232031486903204,
+    0.7777464315289806,
+    0.9383696258790838,
+    0.0,
+    0.9142591168859873,
+    0.22764931047625425,
+    0.23693423003808248,
+    0.3418134106866463,
+    0.4888403371600209,
+    0.6288271174270189,
+    0.7200945240139349,
+    0.7915699400242603,
+    0.8264528513875545
+   ],
+   [
+    0.2545332686035594,
+    0.2745246635452818,
+    0.2557048779223646,
+    0.2450402144521882,
+    0.20822559202698002,
+    0.24593448376855953,
+    0.41791625926883746,
+    0.10996107967795815,
+    0.33714805570541395,
+    0.2509890961746782,
+    0.276248245421609,
+    0.2559916301708155,
+    0.3129109854008758,
+    0.31759211319459524,
+    0.5814808990740928,
+    0.20903535416683997,
+    0.43918291800496434,
+    0.5297229704915746,
+    0.6405779627441676,
+    0.74252386203114,
+    0.6946123138260297,
+    0.8563014422942862,
+    0.9142591168859873,
+    0.0,
+    0.21686619662325854,
+    0.22703306486554617,
+    0.36164560375916416,
+    0.5037535978686086,
+    0.6307420217691037,
+    0.7156614215754625,
+    0.7747365370154337,
+    0.8161962003954172
+   ],
+   [
+    0.030364209064024185,
+    0.06208067334473909,
+    0.03647105286194597,
+    0.04379321366525919,
+    0.0383021563017966,
+    0.03409656010152534,
+    0.09635113345104528,
+    0.0032107706909998116,
+    0.06748740336366824,
+    0.04287889843928142,
+    0.0437756047163141,
+    0.0631276277755548,
+    0.058985748049625746,
+    0.06573502240279816,
+    0.15537769468408244,
+    0.05389143783569835,
+    0.13535297514003533,
+    0.16723533915959113,
+    0.17393681253933901,
+    0.1894034138805434,
+    0.1635513135355065,
+    0.21117382241863758,
+    0.22764931047625425,
+    0.21686619662325854,
+    0.0,
+    0.70207951344558,
+    0.5214442632498254,
+    0.43646895518025053,
+    0.3568392738212486,
+    0.312073240559737,
+    0.3015471098690301,
+    0.282532301113877
+   ],
+   [
+    0.04268637707118499,
+    0.05990020505243176,
+    0.045776530329355664,
+    0.051961392755458996,
+    0.03815424981692397,
+    0.03877199586112468,
+    0.09416272994612276,
+    0.013916250256769723,
+    0.07596276176126444,
+    0.04814518624508218,
+    0.05506526892227999,
+    0.05849851201778513,
+    0.06273344375375074,
+    0.07208530170578475,
+    0.13986285002011484,
+    0.06144261126611728,
+    0.13345001961709121,
+    0.1634062363167816,
+    0.18455129965752426,
+    0.21633851492592066,
+    0.20126416578612566,
+    0.2235415802428116,
+    0.23693423003808248,
+    0.22703306486554617,
+    0.70207951344558,
+    0.0,
+    0.7252345828213095,
+    0.5549266821078805,
+    0.42577482500963454,
+    0.3625093871187312,
+    0.32379224117675465,
+    0.2938557146486795
+   ],
+   [
+    0.07014692027699668,
+    0.08863409781161867,
+    0.0753729860408285,
+    0.0772677826463496,
+    0.06174400053222445,
+    0.07175465139180678,
+    0.16321004772159034,
+    0.03338900448509139,
+    0.138332826158742,
+    0.07193913283414169,
+    0.08487877910477051,
+    0.08393586958554002,
+    0.10493543570673589,
+    0.11520046514104273,
+    0.2203231399569206,
+    0.08174922175495894,
+    0.17956479421656657,
+    0.23529020165158074,
+    0.2674038142206425,
+    0.29848175074159444,
+    0.2599156022112822,
+    0.3056291455534268,
+    0.3418134106866463,
+    0.36164560375916416,
+    0.5214442632498254,
+    0.7252345828213095,
+    0.0,
+    0.7622653670476495,
+    0.6279349604511847,
+    0.5330530872631781,
+    0.47330884082496105,
+    0.4325442325635764
+   ],
+   [
+    0.09510009948779709,
+    0.12118670279658185,
+    0.10355138429417376,
+    0.10369037053364058,
+    0.08161976791127859,
+    0.09323164314106193,
+    0.23701406507992587,
+    0.03957392262786854,
+    0.2032957033463735,
+    0.11635148811028584,
+    0.12042303868277922,
+    0.11665058436625124,
+    0.14618716268764684,
+    0.16071223561769754,
+    0.3613978894596546,
+    0.10618689090363599,
+    0.2699470926942223,
+    0.31701047669446997,
+    0.3984105749918715,
+    0.43639026497837624,
+    0.35386723176727264,
+    0.4417727187692763,
+    0.4888403371600209,
+    0.5037535978686086,
+    0.43646895518025053,
+    0.5549266821078805,
+    0.7622653670476495,
+    0.0,
+    0.8288367591956489,
+    0.7245878977371923,
+    0.6462619685364871,
+    0.6067147832442118
+   ],
+   [
+    0.1540275359684521,
+    0.1648972178076448,
+    0.1540670225649834,
+    0.15382730571296074,
+    0.11343673177170092,
+    0.1502388898076369,
+    0.3099580544172866,
+    0.07223932107772564,
+    0.27090630029678064,
+    0.15756420231666377,
+    0.17671506542934665,
+    0.16202154568531565,
+    0.20664102283897856,
+    0.22063165315191982,
+    0.44943081347876873,
+    0.1559821524718375,
+    0.3818792967910701,
+    0.46126546968977056,
+    0.5616643977991198,
+    0.5785660032660612,
+    0.4816016906501462,
+    0.5770598895137181,
+    0.6288271174270189,
+    0.6307420217691037,
+    0.3568392738212486,
+    0.42577482500963454,
+    0.6279349604511847,
+    0.8288367591956489,
+    0.0,
+    0.8887058107458834,
+    0.816143974653373,
+    0.7704810210483111
+   ],
+   [
+    0.18415559789919642,
+    0.1937808670730392,
+    0.18559945842589853,
+    0.1793192084960891,
+    0.13718681980522077,
+    0.17918374051034705,
+    0.3539444726282276,
+    0.08243016522614285,
+    0.31102928878150915,
+    0.19480109615329766,
+    0.20850256277632578,
+    0.19262104919006212,
+    0.23622540507906314,
+    0.2495758402441298,
+    0.5226944083376176,
+    0.17205035660149118,
+    0.43658638262114785,
+    0.517810901150911,
+    0.6283226719460243,
+    0.6668279660465438,
+    0.5497333169872878,
+    0.6636504803295856,
+    0.7200945240139349,
+    0.7156614215754625,
+    0.312073240559737,
+    0.3625093871187312,
+    0.5330530872631781,
+    0.7245878977371923,
+    0.8887058107458834,
+    0.0,
+    0.9136319514882411,
+    0.8689146655378757
+   ],
+   [
+    0.20116519036297256,
+    0.21519496575137703,
+    0.20541180202235523,
+    0.1988030478664185,
+    0.15685718781261565,
+    0.20209278896093344,
+    0.3886898977908962,
+    0.08724048960718885,
+    0.3335414172030309,
+    0.21126515605089136,
+    0.23252241677593474,
+    0.21474425921244045,
+    0.2653917782718251,
+    0.2736252727177234,
+    0.5787754666156335,
+    0.18143228384192417,
+    0.5119996776279794,
+    0.6041210294515427,
+    0.6885238990393745,
+    0.7250901332914481,
+    0.6076243789464985,
+    0.7307528142920423,
+    0.7915699400242603,
+    0.7747365370154337,
+    0.3015471098690301,
+    0.32379224117675465,
+    0.47330884082496105,
+    0.6462619685364871,
+    0.816143974653373,
+    0.9136319514882411,
+    0.0,
+    0.9502267235319186
+   ],
+   [
+    0.21898511855486763,
+    0.2236349288350796,
+    0.217155513031767,
+    0.20903650177000924,
+    0.16557319615890087,
+    0.2181232705262651,
+    0.39926437234571216,
+    0.0883510804556469,
+    0.3467050443275074,
+    0.23069731943728183,
+    0.2484822937439874,
+    0.22559284040848823,
+    0.2744045284457053,
+    0.2875343111549131,
+    0.5967184748248018,
+    0.17936215423725613,
+    0.5255643755614017,
+    0.6280009476508768,
+    0.7173474958344083,
+    0.75790517293292,
+    0.6320862267296182,
+    0.7661973877085061,
+    0.8264528513875545,
+    0.8161962003954172,
+    0.282532301113877,
+    0.2938557146486795,
+    0.4325442325635764,
+    0.6067147832442118,
+    0.7704810210483111,
+    0.8689146655378757,
+    0.9502267235319186,
+    0.0
+   ]
+  ]
+ },
+ "matrices": {
+  "ae_vs_panel": {
+   "2": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.03187154320522797,
+     "cka": 0.29261227483162094
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.04485361180142414,
+     "cka": 0.18502498095177675
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.0517985792102819,
+     "cka": 0.27210185455144703
+    },
+    "DINOv2": {
+     "mutual_knn": 0.05825823564358092,
+     "cka": 0.24244396333462612
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.049288350026357404,
+     "cka": 0.1639255334049841
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.03308063692881827,
+     "cka": 0.25249198719272403
+    },
+    "MAE-B": {
+     "mutual_knn": 0.08660709056070152,
+     "cka": 0.36513152367754187
+    },
+    "MOFO": {
+     "mutual_knn": 0.021169599451096553,
+     "cka": 0.09517888704956451
+    },
+    "MedSAM": {
+     "mutual_knn": 0.09816669595267381,
+     "cka": 0.2831960214485087
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.058818853494657396,
+     "cka": 0.2090487264722454
+    },
+    "ResNet50": {
+     "mutual_knn": 0.042251340880755744,
+     "cka": 0.2968890469139248
+    },
+    "SAM": {
+     "mutual_knn": 0.05098693844081298,
+     "cka": 0.2342607558068974
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.05755118775677553,
+     "cka": 0.3260714276772454
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.053267063282877725,
+     "cka": 0.29661783649024165
+    },
+    "USFM": {
+     "mutual_knn": 0.11988017839362067,
+     "cka": 0.5014562184645732
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.03217277070729891,
+     "cka": 0.138565149372557
+    }
+   },
+   "4": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.051668884035779135,
+     "cka": 0.33517337861921376
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.06782220883433324,
+     "cka": 0.2521207695968212
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.0698262084661663,
+     "cka": 0.31984820947160214
+    },
+    "DINOv2": {
+     "mutual_knn": 0.07229041678171884,
+     "cka": 0.2939825905773524
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.06401084419007455,
+     "cka": 0.23595974369664643
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.05147224941637171,
+     "cka": 0.3005815609890619
+    },
+    "MAE-B": {
+     "mutual_knn": 0.10863853536494548,
+     "cka": 0.4493445208168846
+    },
+    "MOFO": {
+     "mutual_knn": 0.02759578616194325,
+     "cka": 0.10946695189624527
+    },
+    "MedSAM": {
+     "mutual_knn": 0.11652065500246839,
+     "cka": 0.30692726605022114
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.0796663068671503,
+     "cka": 0.2778860119488663
+    },
+    "ResNet50": {
+     "mutual_knn": 0.06220347917764892,
+     "cka": 0.3592720918249772
+    },
+    "SAM": {
+     "mutual_knn": 0.0710562207662893,
+     "cka": 0.29281865679636665
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.08235225209394952,
+     "cka": 0.3702591765833365
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.07420237467680799,
+     "cka": 0.34559091066141795
+    },
+    "USFM": {
+     "mutual_knn": 0.14485695877366936,
+     "cka": 0.5390867990185474
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.052438687652182646,
+     "cka": 0.20166025330823462
+    }
+   },
+   "8": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.08918007547422413,
+     "cka": 0.3276551063557209
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.10561789291362302,
+     "cka": 0.2870310714510565
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.10686882379027872,
+     "cka": 0.3319546200493331
+    },
+    "DINOv2": {
+     "mutual_knn": 0.11135376659889047,
+     "cka": 0.3012047875210558
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.09202081816736535,
+     "cka": 0.2339206123735558
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.09540962756566342,
+     "cka": 0.31749600846190573
+    },
+    "MAE-B": {
+     "mutual_knn": 0.15897699793324463,
+     "cka": 0.46692326338320195
+    },
+    "MOFO": {
+     "mutual_knn": 0.03513484114432981,
+     "cka": 0.16923041845013498
+    },
+    "MedSAM": {
+     "mutual_knn": 0.14267305938365507,
+     "cka": 0.42328664175294484
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.11293102726945636,
+     "cka": 0.26555874131278195
+    },
+    "ResNet50": {
+     "mutual_knn": 0.10627473621674992,
+     "cka": 0.3564457358548585
+    },
+    "SAM": {
+     "mutual_knn": 0.10676841462292173,
+     "cka": 0.34658258041177864
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.13073273589878756,
+     "cka": 0.4117766524574742
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.11029528662633566,
+     "cka": 0.37638977312938693
+    },
+    "USFM": {
+     "mutual_knn": 0.19903188827806645,
+     "cka": 0.5599877431600322
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.07976671603450729,
+     "cka": 0.2643550212545922
+    }
+   },
+   "16": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.13167407184275925,
+     "cka": 0.3473227535609424
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.14725004392901073,
+     "cka": 0.32859684029756686
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.14029252537423334,
+     "cka": 0.34572483307211266
+    },
+    "DINOv2": {
+     "mutual_knn": 0.14025068822116793,
+     "cka": 0.3235939119797935
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.12142815305704077,
+     "cka": 0.25996595069897344
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.1445724661328246,
+     "cka": 0.3193531109639693
+    },
+    "MAE-B": {
+     "mutual_knn": 0.20656257582983992,
+     "cka": 0.4720357006159775
+    },
+    "MOFO": {
+     "mutual_knn": 0.051125001045928826,
+     "cka": 0.1992400204909165
+    },
+    "MedSAM": {
+     "mutual_knn": 0.15368041435516397,
+     "cka": 0.412925928858522
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.14199948121930198,
+     "cka": 0.3043029204248596
+    },
+    "ResNet50": {
+     "mutual_knn": 0.14256009907037845,
+     "cka": 0.3559235621901526
+    },
+    "SAM": {
+     "mutual_knn": 0.1335274577235568,
+     "cka": 0.33834300010102597
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.16509777342671386,
+     "cka": 0.3990418005814971
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.14343031185413896,
+     "cka": 0.385281940828401
+    },
+    "USFM": {
+     "mutual_knn": 0.24113679912309327,
+     "cka": 0.5754911455833119
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.10635004309226766,
+     "cka": 0.29033607399651606
+    }
+   },
+   "32": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.14053936457731925,
+     "cka": 0.34587923293068035
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.15745412556166377,
+     "cka": 0.31834476415184093
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.15114508287940023,
+     "cka": 0.34402127646592395
+    },
+    "DINOv2": {
+     "mutual_knn": 0.15089405996100777,
+     "cka": 0.32578603400333245
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.1270468827137251,
+     "cka": 0.26031152173672734
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.15778045535557397,
+     "cka": 0.32993153243947476
+    },
+    "MAE-B": {
+     "mutual_knn": 0.20083506957518554,
+     "cka": 0.41051329253395
+    },
+    "MOFO": {
+     "mutual_knn": 0.05395319259315042,
+     "cka": 0.18922511889783353
+    },
+    "MedSAM": {
+     "mutual_knn": 0.14887332546794857,
+     "cka": 0.38316647572333395
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.14479420304407126,
+     "cka": 0.27849260715996643
+    },
+    "ResNet50": {
+     "mutual_knn": 0.15419082762256195,
+     "cka": 0.35576489292923
+    },
+    "SAM": {
+     "mutual_knn": 0.1360878914911598,
+     "cka": 0.3409577482837769
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.17837688580967442,
+     "cka": 0.3998487909937648
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.15021629808134815,
+     "cka": 0.3640042962104813
+    },
+    "USFM": {
+     "mutual_knn": 0.20256712771209345,
+     "cka": 0.41925852156451904
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.10699851896478148,
+     "cka": 0.2795593659964126
+    }
+   },
+   "64": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.15434980880421048,
+     "cka": 0.34296147991524745
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.17856515299846876,
+     "cka": 0.3510866874904202
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.16460827873584857,
+     "cka": 0.34902740799972853
+    },
+    "DINOv2": {
+     "mutual_knn": 0.16523165231652318,
+     "cka": 0.3351630431751472
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.13656483503610548,
+     "cka": 0.273954397949002
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.17442327484499334,
+     "cka": 0.3210333997179336
+    },
+    "MAE-B": {
+     "mutual_knn": 0.2426136506263022,
+     "cka": 0.5028858354034774
+    },
+    "MOFO": {
+     "mutual_knn": 0.049807130724368466,
+     "cka": 0.16656081186854166
+    },
+    "MedSAM": {
+     "mutual_knn": 0.172030189689652,
+     "cka": 0.4520995015735529
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.15791015053007673,
+     "cka": 0.31086985019299834
+    },
+    "ResNet50": {
+     "mutual_knn": 0.1709968120089364,
+     "cka": 0.37640194518765324
+    },
+    "SAM": {
+     "mutual_knn": 0.15358000518780698,
+     "cka": 0.38522506464104544
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.20415693952857897,
+     "cka": 0.44220281464938305
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.16880454518830904,
+     "cka": 0.41503132214858024
+    },
+    "USFM": {
+     "mutual_knn": 0.2664608278735849,
+     "cka": 0.6292811359988992
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.1202818150630486,
+     "cka": 0.3087517481736426
+    }
+   },
+   "128": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.15144631038147116,
+     "cka": 0.30229455371816305
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.17265774698563313,
+     "cka": 0.33205377216833426
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.16165875944473732,
+     "cka": 0.3177124076516306
+    },
+    "DINOv2": {
+     "mutual_knn": 0.16106048815590196,
+     "cka": 0.3008517925494338
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.13282040983675142,
+     "cka": 0.2567796729146886
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.17329367171222732,
+     "cka": 0.28888746995115694
+    },
+    "MAE-B": {
+     "mutual_knn": 0.24199446076093414,
+     "cka": 0.48748693780710656
+    },
+    "MOFO": {
+     "mutual_knn": 0.04934273832534244,
+     "cka": 0.14579681814395348
+    },
+    "MedSAM": {
+     "mutual_knn": 0.16803055785659898,
+     "cka": 0.4222384295979219
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.15579319058496707,
+     "cka": 0.28862115206162725
+    },
+    "ResNet50": {
+     "mutual_knn": 0.16656207378400315,
+     "cka": 0.3388089023587952
+    },
+    "SAM": {
+     "mutual_knn": 0.146764732953452,
+     "cka": 0.3462512465780056
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.20104007162520604,
+     "cka": 0.3993908718092081
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.16306448778773502,
+     "cka": 0.3827876990328592
+    },
+    "USFM": {
+     "mutual_knn": 0.27018433449640616,
+     "cka": 0.6438415102019162
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.11778413702504371,
+     "cka": 0.27915890940639404
+    }
+   },
+   "256": {
+    "BiomedCLIP": {
+     "mutual_knn": 0.14271489653672048,
+     "cka": 0.2545332686035594
+    },
+    "CLIP-LAION-B": {
+     "mutual_knn": 0.1605835446109563,
+     "cka": 0.2745246635452818
+    },
+    "ConvNeXt-B": {
+     "mutual_knn": 0.1471245324698145,
+     "cka": 0.2557048779223646
+    },
+    "DINOv2": {
+     "mutual_knn": 0.14740065768004618,
+     "cka": 0.2450402144521882
+    },
+    "DINOv2-B": {
+     "mutual_knn": 0.12357858272460276,
+     "cka": 0.20822559202698002
+    },
+    "FetalCLIP": {
+     "mutual_knn": 0.16072160721607215,
+     "cka": 0.24593448376855953
+    },
+    "MAE-B": {
+     "mutual_knn": 0.22089180075474224,
+     "cka": 0.41791625926883746
+    },
+    "MOFO": {
+     "mutual_knn": 0.04771108935579152,
+     "cka": 0.10996107967795815
+    },
+    "MedSAM": {
+     "mutual_knn": 0.1521659094141962,
+     "cka": 0.33714805570541395
+    },
+    "RAD-DINO": {
+     "mutual_knn": 0.14548869978495704,
+     "cka": 0.2509890961746782
+    },
+    "ResNet50": {
+     "mutual_knn": 0.15332061483880144,
+     "cka": 0.276248245421609
+    },
+    "SAM": {
+     "mutual_knn": 0.13247734518161508,
+     "cka": 0.2559916301708155
+    },
+    "SD-DIFT": {
+     "mutual_knn": 0.17872413418011732,
+     "cka": 0.3129109854008758
+    },
+    "Sup-ViT-B": {
+     "mutual_knn": 0.15017446092828277,
+     "cka": 0.31759211319459524
+    },
+    "USFM": {
+     "mutual_knn": 0.25611868363581597,
+     "cka": 0.5814808990740928
+    },
+    "UltraSAM": {
+     "mutual_knn": 0.10936650182828359,
+     "cka": 0.20903535416683997
+    }
+   }
+  },
+  "ae_vs_ae": {
+   "2|4": {
+    "mutual_knn": 0.3162428563061141,
+    "cka": 0.709135723683589
+   },
+   "2|8": {
+    "mutual_knn": 0.19829137066880873,
+    "cka": 0.5262005125445472
+   },
+   "2|16": {
+    "mutual_knn": 0.14999874488540804,
+    "cka": 0.4633408503003524
+   },
+   "2|32": {
+    "mutual_knn": 0.12254938875919372,
+    "cka": 0.39980826870980823
+   },
+   "2|64": {
+    "mutual_knn": 0.12956129561295612,
+    "cka": 0.5141337256983632
+   },
+   "2|128": {
+    "mutual_knn": 0.136669427918769,
+    "cka": 0.5069312313362769
+   },
+   "2|256": {
+    "mutual_knn": 0.12509308766557053,
+    "cka": 0.43918291800496434
+   },
+   "4|8": {
+    "mutual_knn": 0.3618537205780221,
+    "cka": 0.7042194891637665
+   },
+   "4|16": {
+    "mutual_knn": 0.24645430127770665,
+    "cka": 0.596908938141197
+   },
+   "4|32": {
+    "mutual_knn": 0.19369346754692038,
+    "cka": 0.5067671932986699
+   },
+   "4|64": {
+    "mutual_knn": 0.20711064253499678,
+    "cka": 0.6157580157646897
+   },
+   "4|128": {
+    "mutual_knn": 0.21142405301604036,
+    "cka": 0.6144487189574028
+   },
+   "4|256": {
+    "mutual_knn": 0.1803223134272159,
+    "cka": 0.5297229704915746
+   },
+   "8|16": {
+    "mutual_knn": 0.4474943729029127,
+    "cka": 0.796690073714885
+   },
+   "8|32": {
+    "mutual_knn": 0.34012350327584906,
+    "cka": 0.6923710301941283
+   },
+   "8|64": {
+    "mutual_knn": 0.36461497268033904,
+    "cka": 0.765576180936517
+   },
+   "8|128": {
+    "mutual_knn": 0.36424680573336343,
+    "cka": 0.7615848098426533
+   },
+   "8|256": {
+    "mutual_knn": 0.299378299905448,
+    "cka": 0.6405779627441676
+   },
+   "16|32": {
+    "mutual_knn": 0.5531499192542946,
+    "cka": 0.8299758450653164
+   },
+   "16|64": {
+    "mutual_knn": 0.5393436587427098,
+    "cka": 0.8426405938033386
+   },
+   "16|128": {
+    "mutual_knn": 0.5164378174393989,
+    "cka": 0.8232031486903204
+   },
+   "16|256": {
+    "mutual_knn": 0.4454652709792404,
+    "cka": 0.74252386203114
+   },
+   "32|64": {
+    "mutual_knn": 0.5983131259884027,
+    "cka": 0.8388893568659109
+   },
+   "32|128": {
+    "mutual_knn": 0.5392558007212725,
+    "cka": 0.7777464315289806
+   },
+   "32|256": {
+    "mutual_knn": 0.4804620495184544,
+    "cka": 0.6946123138260297
+   },
+   "64|128": {
+    "mutual_knn": 0.7278911564625851,
+    "cka": 0.9383696258790838
+   },
+   "64|256": {
+    "mutual_knn": 0.6204533473906167,
+    "cka": 0.8563014422942862
+   },
+   "128|256": {
+    "mutual_knn": 0.6959777761042917,
+    "cka": 0.9142591168859873
+   }
+  },
+  "ae_vs_untrained": {
+   "2": {
+    "mutual_knn": 0.05166051660516605,
+    "cka": 0.13535297514003533
+   },
+   "4": {
+    "mutual_knn": 0.06630352017805892,
+    "cka": 0.1634062363167816
+   },
+   "8": {
+    "mutual_knn": 0.09218816677962698,
+    "cka": 0.2674038142206425
+   },
+   "16": {
+    "mutual_knn": 0.15114508287940023,
+    "cka": 0.43639026497837624
+   },
+   "32": {
+    "mutual_knn": 0.21046179849553598,
+    "cka": 0.4816016906501462
+   },
+   "64": {
+    "mutual_knn": 0.31599601710302816,
+    "cka": 0.6636504803295856
+   },
+   "128": {
+    "mutual_knn": 0.42877643062144905,
+    "cka": 0.7915699400242603
+   },
+   "256": {
+    "mutual_knn": 0.4583092769703207,
+    "cka": 0.8161962003954172
+   }
+  },
+  "panel_internal_mean": {
+   "BiomedCLIP": {
+    "mutual_knn": 0.17933809440135218,
+    "cka": 0.5050366203772942
+   },
+   "CLIP-LAION-B": {
+    "mutual_knn": 0.20745754226249744,
+    "cka": 0.5055065037930722
+   },
+   "ConvNeXt-B": {
+    "mutual_knn": 0.22349518733282572,
+    "cka": 0.5399939823977616
+   },
+   "DINOv2": {
+    "mutual_knn": 0.21719534882423655,
+    "cka": 0.5469306010698072
+   },
+   "DINOv2-B": {
+    "mutual_knn": 0.18782817760150392,
+    "cka": 0.511563420411337
+   },
+   "FetalCLIP": {
+    "mutual_knn": 0.20920584716051244,
+    "cka": 0.5029030939558916
+   },
+   "MAE-B": {
+    "mutual_knn": 0.25230697034861505,
+    "cka": 0.57866321476093
+   },
+   "MOFO": {
+    "mutual_knn": 0.05347290207595953,
+    "cka": 0.28115432506879806
+   },
+   "MedSAM": {
+    "mutual_knn": 0.16988040367059873,
+    "cka": 0.39992199644195553
+   },
+   "RAD-DINO": {
+    "mutual_knn": 0.17276680249795698,
+    "cka": 0.4736578256110848
+   },
+   "ResNet50": {
+    "mutual_knn": 0.2144073209439577,
+    "cka": 0.5353628288838151
+   },
+   "SAM": {
+    "mutual_knn": 0.1820205800174171,
+    "cka": 0.4975961995768323
+   },
+   "SD-DIFT": {
+    "mutual_knn": 0.23026471761316253,
+    "cka": 0.5679790248483157
+   },
+   "Sup-ViT-B": {
+    "mutual_knn": 0.19345778491798526,
+    "cka": 0.5017956499823558
+   },
+   "USFM": {
+    "mutual_knn": 0.20708665590057257,
+    "cka": 0.45744194092875357
+   },
+   "UltraSAM": {
+    "mutual_knn": 0.13943003637257723,
+    "cka": 0.34558688408259264
+   }
+  },
+  "panel_objective": {
+   "BiomedCLIP": "language-image",
+   "CLIP-LAION-B": "language-image",
+   "ConvNeXt-B": "supervised-classification",
+   "DINOv2": "self-distillation",
+   "DINOv2-B": "self-distillation",
+   "FetalCLIP": "language-image",
+   "MAE-B": "masked-image",
+   "MOFO": "segmentation",
+   "MedSAM": "segmentation",
+   "RAD-DINO": "self-distillation",
+   "ResNet50": "supervised-classification",
+   "SAM": "segmentation",
+   "SD-DIFT": "denoising",
+   "Sup-ViT-B": "supervised-classification",
+   "USFM": "masked-image",
+   "UltraSAM": "segmentation"
+  },
+  "note": "6x16, 6x6 and 6 untrained cells, both measures, every cell retained"
+ },
+ "capacity_axis": {
+  "autoencoder_parameters": {
+   "2": 1459907,
+   "4": 1525445,
+   "8": 1656521,
+   "16": 1918673,
+   "32": 2442977,
+   "64": 3491585,
+   "128": 5588801,
+   "256": 9783233
+  },
+  "autoencoder_holdout_mse": {
+   "2": 0.021590747850492965,
+   "4": 0.017958699440783706,
+   "8": 0.014793194757553828,
+   "16": 0.011747364700866797,
+   "32": 0.009215627892389278,
+   "64": 0.0071625911715355785,
+   "128": 0.005298029078996789,
+   "256": 0.005299995355205431
+  },
+  "panel_parameters": {
+   "BiomedCLIP": 86191872,
+   "CLIP-LAION-B": 86192640,
+   "ConvNeXt-B": 87566464,
+   "DINOv2": 22056192,
+   "DINOv2-B": 86579712,
+   "FetalCLIP": 303179776,
+   "MAE-B": 85798656,
+   "MOFO": 43029523,
+   "MedSAM": 89670912,
+   "RAD-DINO": 86580480,
+   "ResNet50": 23508032,
+   "SAM": 89670912,
+   "SD-DIFT": 865910724,
+   "Sup-ViT-B": 85798656,
+   "USFM": 85665360,
+   "UltraSAM": 89670912
+  },
+  "panel_internal_agreement_on_analysis_rows": {
+   "mutual_knn": 0.1897021277622227,
+   "cka": 0.48426664664826674
+  },
+  "two_axes_note": "parameter count is CAPACITY; holdout MSE is what the capacity ACHIEVED. The width-8 model has 1.66M parameters and width-256 has 9.78M -- a 6x parameter ratio against a 3.3x reconstruction ratio -- so the two axes are not interchangeable and both are informative.",
+  "population_note": "The PANEL is a high-capacity cluster (22M-866M) sitting ABOVE the LADDER (1.66M-9.78M); together about 500x. There is no trend to find INSIDE the panel -- it occupies one region of the axis and the ladder occupies the one below. **Only the autoencoder-against-autoencoder curve is a clean capacity measurement.** The autoencoder-against-panel curve CROSSES A TRAINING-DATA AND OBJECTIVE BOUNDARY and is not."
+ },
+ "prediction_outcome": {
+  "mutual_knn_by_width": {
+   "2": 0.05562641723356009,
+   "4": 0.07478887926634367,
+   "8": 0.11143979424488122,
+   "16": 0.14443361908108876,
+   "32": 0.14760958196316656,
+   "64": 0.16752406682230087,
+   "128": 0.1645936357322757,
+   "256": 0.15178519132130097
+  },
+  "monotone_falling": false,
+  "monotone_rising": false,
+  "verdict": "agreement is NON-MONOTONIC in width: neither the recorded prediction nor PRH's direction is supported as stated"
+ },
+ "compression_hypothesis": {
+  "status": "HYPOTHESIS, not a conclusion",
+  "statement": "A narrow bottleneck is FORCED to discard almost everything and keep what reconstructs best, which moves it off the architectural prior and onto the directions the panel shares. A wide bottleneck is under no such pressure and drifts back toward being a generic function of the input. On this account it is COMPRESSION rather than capacity that aligns a model with the shared directions.",
+  "supporting_measurements": [
+   "own-twin agreement overtakes panel agreement above width 8",
+   "inside-share falls 0.674 -> 0.247 across the ladder while the matched untrained net's RISES 0.273 -> 0.340, so at widths 128 and 256 the trained model is LESS inside the shared basis than an untrained one",
+   "the panel-level result that untrained networks agree more than trained ones, CKA 0.551 against 0.479"
+  ],
+  "why_not_a_conclusion": "three measurements consistent with one mechanism are not a test of it. Each is also consistent with the weaker reading that wide models simply become less similar to everything, and none of the three varies the proposed cause.",
+  "the_test": "the width-2 and width-4 rungs. If compression is the cause, the excess over the MATCHED control must GROW as the bottleneck narrows below 8. If width 8 stays the only positive rung, the hypothesis is not supported and the width-8 excess is a lone point.",
+  "comparator_used": "vs_own_twin",
+  "narrow_rung_excess": {
+   "2": 0.0039659006283940396,
+   "4": 0.008485359088284752,
+   "8": 0.019251627465254245
+  },
+  "rungs_below_8_present": [
+   2,
+   4
+  ],
+  "excess_grows_as_bottleneck_narrows": false,
+  "outcome": "NOT SUPPORTED: the excess does not grow monotonically as the bottleneck narrows, so the width-8 value is not the end of a trend"
+ },
+ "selection_gap_vs_capacity": {
+  "rung_ids": [
+   2,
+   4,
+   8,
+   16,
+   32,
+   64,
+   128,
+   256
+  ],
+  "gaps": [
+   -0.00020974652437378422,
+   0.00014005524685963,
+   0.0001676221453447025,
+   6.906985408439668e-05,
+   -1.2166394483278595e-05,
+   -1.2512365173842667e-05,
+   -3.4917008875281347e-06,
+   7.931042142126678e-06
+  ],
+  "spearman_rho": -0.09523809523809526,
+  "spearman_p": 0.8225054302036114,
+  "reading": "a POSITIVE rho means the selection bias grows with capacity, which is what makes the earlier contaminated ladder's TRENDS unsafe rather than only its levels; a rho near zero would mean the bias was a common offset after all and the earlier trends survive."
+ },
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-4.18.0-553.85.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "executable": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/bin/python",
+  "sys_path": [
+   "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/us_fms/MOFO",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030/src",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python311.zip",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/lib-dynload",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmpqp25mkhk"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu121",
+   "torch.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "repository": {
+   "worktree": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030",
+   "branch": "hpc/floor-array-v2",
+   "commit": "10aed6bc32bf319d41803ee929693255ea43b018",
+   "is_linked_worktree": true,
+   "dirty_tracked": 0,
+   "dirty_tracked_files": [],
+   "untracked": 0,
+   "clean_source": true
+  },
+  "machine": {
+   "host": "hpc-gpu6",
+   "platform": "Linux-4.18.0-553.85.1.el8_10.x86_64-x86_64-with-glibc2.28",
+   "processor": "AMD EPYC 9255 24-Core Processor",
+   "cpu_count": 48,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL\n    not found = \n",
+    "threadpools": [
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 8,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "12.1",
+   "cuda_available": true,
+   "cudnn_enabled": true,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "cudnn_allow_tf32": true,
+   "matmul_allow_tf32": false,
+   "float32_matmul_precision": "highest",
+   "arch_list": [
+    "sm_50",
+    "sm_60",
+    "sm_70",
+    "sm_75",
+    "sm_80",
+    "sm_86",
+    "sm_90"
+   ],
+   "devices": [
+    {
+     "index": 0,
+     "name": "NVIDIA L4",
+     "capability": [
+      8,
+      9
+     ],
+     "total_memory_bytes": 23659151360
+    }
+   ],
+   "driver_version": "580.105.08",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/mnt/beegfs/home/tiago.fernandes/Dataset",
+   "ACQAUDIT_CACHE": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "REFACTOR_RESULTS": "results_refactor",
+   "ACQAUDIT_FRAMES": null,
+   "frames_rebased": false,
+   "FETAL_PLANES_cache": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ },
+ "figure_configuration": {
+  "cohort": "NOT RECORDED IN THIS ARTEFACT",
+  "row_count": 12058,
+  "pooling": "NOT RECORDED IN THIS ARTEFACT",
+  "analysis_space": "NOT RECORDED IN THIS ARTEFACT",
+  "k": "NOT RECORDED IN THIS ARTEFACT",
+  "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+  "measure": "NOT RECORDED IN THIS ARTEFACT",
+  "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+  "artefact_mtime": "01 Nov 2026 12:09",
+  "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption.",
+  "width_fields_recorded": "NONE RECORDED",
+  "majority_crossing": "NOT RECORDED IN THIS ARTEFACT -- the canonical value is 38 (12,058, native) from crossing_2x2; derived_dimension_leading_run is a DIFFERENT quantity, the count of directions above the null threshold, and must not be used as the width",
+  "configuration_as_the_job_printed_it": [
+   "  measure        narrow      max  at rung      rise    rise 95% CI (panel)         Spearman",
+   "  measure        narrow      max  at rung      rise    rise 95% CI (panel)         Spearman"
+  ],
+  "configuration_source_log": "q1_ladder_5528510.out",
+  "configuration_log_mtime": "04 Nov 2026 13:15",
+  "artefact_mtime_checked": "01 Nov 2026 12:09",
+  "configuration_trust": "log is newer than the artefact; consistent",
+  "sddift_swap_status": "PRE-SWAP: this artefact predates the 4 Nov 08:46 SD-DIFT N=16 ensemble swap, so its SD-DIFT column is the retired single-draw extraction. Every pair involving SD-DIFT (15 of 120) is stale. Plot as a draft; the shape is informative, the SD-DIFT row and column are not."
+ }
+}

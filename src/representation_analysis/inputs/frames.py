@@ -77,12 +77,19 @@ class CohortLabels:
     train: np.ndarray | None = None
     machine_names: list | None = None
     operator_names: list | None = None
+    spacing: np.ndarray | None = None
+    centre: np.ndarray | None = None
+    subplane: np.ndarray | None = None
+    extra: dict | None = None
 
     OPTIONAL = ("machine", "operator", "train", "machine_names", "operator_names")
     """The columns a cohort may legitimately not have."""
 
     @property
     def n_frames(self) -> int:
+        return int(self.keep.sum())
+
+    def __len__(self) -> int:
         return int(self.keep.sum())
 
     @property

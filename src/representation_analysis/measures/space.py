@@ -32,11 +32,16 @@ import numpy as np
 from ..config import Config
 
 PRESCALINGS = ("centre", "standardise")
+WHITENED_IS_CANCELLED: bool = True
+"""The canonical configuration freezes scaling to 'unwhitened'. Whitened is cancelled (5 Nov 2026)."""
 
 
 @dataclass(frozen=True)
 class Space:
-    """One encoder's reduced representation, in both scalings, with what produced it."""
+    """One encoder's reduced representation, in both scalings, with what produced it.
+
+    Under the 5 Nov 2026 freeze, the canonical representation is UNWHITENED.
+    """
 
     name: str
     unwhitened: np.ndarray
@@ -47,7 +52,8 @@ class Space:
     n_rows: int
     prescale: str
 
-    def matrix(self, whitened: bool = True) -> np.ndarray:
+    def matrix(self, whitened: bool = False) -> np.ndarray:
+        """Return the representation matrix. Defaults to unwhitened per the 5 Nov freeze."""
         return self.whitened if whitened else self.unwhitened
 
     def describe(self) -> dict:

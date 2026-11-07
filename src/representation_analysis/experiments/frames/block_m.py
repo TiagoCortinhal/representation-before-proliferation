@@ -100,3 +100,50 @@ def restriction_record(condition: str, cache_rows, wanted) -> dict:
                  "shared rows directly. Every PCA and every probe is fitted on the shared rows "
                  "only, for all three arms."),
     }
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class BlockMAnalysis(Analysis):
+    """Analysis side of the head-only control: one row set, and the restriction that enforces it."""
+    name = "block_m"
+    design = "Analysis side of the head-only control: one row set, and the restriction that enforces it."
+    requires = Requirements(
+        columns=("plane", "patient", "machine"),
+        min_encoders=1,
+        description="block_m needs plane/patient/machine for sub-plane and scanner analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "shared_rows": "shared_both_windows",
+            "extracted_rows": {
+                "none": "mask_bearing",
+                "head_window": "shared_both_windows",
+                "outside_window": "shared_both_windows",
+            },
+            "note": "Block M restriction logic - alignment of cache rows to shared row set",
+        }

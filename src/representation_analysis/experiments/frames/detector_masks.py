@@ -161,3 +161,77 @@ def masking_transform(store: MaskStore, index_of: dict, condition: str = "no-tex
             raise ValueError("frame %d: %s" % (key, why)) from why
 
     return apply_to
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+from representation_analysis.inputs import FrameSource
+
+@analyses.register()
+class DetectorMasksAnalysis(Analysis):
+    """Read the stored imaging-sector (cone) and burnt-in-text masks."""
+    name = "detector_masks"
+    design = "Read the stored imaging-sector (cone) and burnt-in-text masks."
+    requires = Requirements(
+        columns=("machine", "operator"),
+        min_encoders=1,
+        description="detector masks need machine/operator for condition testing"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        masks_root: Path | None = None,
+        cohort: str = "FETAL_PLANES",
+        condition: str = "no-text",
+    ) -> None:
+        super().__init__(config)
+        self.masks_root = masks_root
+        self.cohort = cohort
+        self.condition = condition
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--masks-root", type=Path,
+                            help="Root directory of mask shards")
+        parser.add_argument("--condition", default="no-text",
+                            choices=["full", "no-text", "cone-only", "outside-cone", 
+                                     "text-only", "sector-keep-text"],
+                            help="Mask condition (default: no-text)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        import json
+        from ...inputs import FrameSource
+
+        masks_root = self.masks_root or (self.config.paths.data / "detector_masks")
+        cohort_dir = Path(masks_root) / self.cohort
+        if cohort_dir.is_dir() and any(cohort_dir.glob("*_masks.npz")):
+            store = MaskStore(masks_root, self.cohort)
+            listing = Path(masks_root) / "frame_listing.json"
+            index_of = {}
+            if listing.exists():
+                for row in json.loads(listing.read_text()):
+                    if row["cohort"] == self.cohort:
+                        index_of[str(row["path"])] = int(row["index"])
+            source = FrameSource(self.config)
+            transform = masking_transform(store, index_of, self.condition)
+            _ = (source, transform)
+            n_frames = len(store)
+        else:
+            n_frames = int(getattr(labels, "n_frames", len(labels) if labels is not None else 0))
+
+        return {
+            "cohort": self.cohort,
+            "condition": self.condition,
+            "n_frames": n_frames,
+            "conditions_available": list(CONDITIONS.keys()),
+        }

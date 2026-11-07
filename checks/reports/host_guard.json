@@ -1,34 +1,55 @@
 {
  "module": "host_guard",
  "stamp": {
-  "written_at": "2026-10-29T09:20:20+00:00",
+  "written_at": "2026-11-04T16:16:35+00:00",
   "argv": [
-   "checks/check_host_guard.py"
+   "/Volumes/2TB/backup01/representation-before-proliferation-refactor/checks/check_host_guard.py"
   ],
   "repository": {
-   "worktree": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main",
-   "branch": "refactor",
-   "commit": "1239cbda1496fecaec6a9ad006a329459acbd842",
-   "commit_short": "1239cbda1496",
-   "describes": "Merge hpc/task2-r34: six blocking commits plus R3/R3b/jackknife code",
-   "committed_at": "2026-10-29T09:54:54+01:00",
+   "worktree": "/Volumes/2TB/backup01/representation-before-proliferation-refactor",
+   "branch": "master",
+   "commit": "af14dc74ca2c2c9d025d7291472683c5b7425c65",
+   "commit_short": "af14dc74ca2c",
+   "describes": "All twelve hygiene checks demonstrated to fail; none now rests on never having been red",
+   "committed_at": "2026-11-01T11:21:46+01:00",
    "is_linked_worktree": false,
-   "dirty_tracked": 0,
-   "dirty_tracked_files": [],
-   "untracked": 0,
-   "clean_source": true
+   "dirty_tracked": 196,
+   "dirty_tracked_files": [
+    ".gitignore",
+    ".idea/acquisition-audit.iml",
+    "checks/check_analysis_contract.py",
+    "checks/check_cohort_metadata.py",
+    "checks/check_host_guard.py",
+    "checks/check_public_api_surface.py",
+    "checks/check_registry.py",
+    "checks/check_scripts_run.py",
+    "checks/equivalence_generation_a.py",
+    "checks/equivalence_legacy_ports.py",
+    "checks/import_closure.py",
+    "checks/legacy_manifest.py",
+    "checks/reports/_meta/check_analysis_contract.json",
+    "checks/reports/_meta/check_cohort_labels.json",
+    "checks/reports/_meta/check_cohort_metadata.json",
+    "checks/reports/_meta/check_encoder_closure.json",
+    "checks/reports/_meta/check_hc18_cohort.json",
+    "checks/reports/_meta/check_public_api_surface.json",
+    "checks/reports/_meta/check_registry.json",
+    "checks/reports/_meta/equivalence_generation_a.json"
+   ],
+   "untracked": 10,
+   "clean_source": false
   },
   "machine": {
-   "host": "media-server",
-   "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
-   "python": "3.12.4",
-   "executable": "/home/tiago/anaconda3/bin/python",
-   "cpu_count": 4,
+   "host": "CiTIUS.local",
+   "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+   "python": "3.13.5",
+   "executable": "/Users/tiago/conda/anaconda3/bin/python",
+   "cpu_count": 10,
    "environment": {
     "name": "anaconda3",
     "derived_from": "basename of sys.prefix",
-    "prefix": "/home/tiago/anaconda3",
-    "executable": "/home/tiago/anaconda3/bin/python3.12",
+    "prefix": "/Users/tiago/conda/anaconda3",
+    "executable": "/Users/tiago/conda/anaconda3/bin/python3.13",
     "variables_set": {},
     "variables_absent": [
      "CONDA_DEFAULT_ENV",
@@ -43,382 +64,65 @@
  },
  "subset": {
   "commit": "",
-  "allowed_patterns": [
-   "^hpc-node\\d+$",
-   "^hpc-gpu\\d+$",
-   "^hpc-fat\\d+$",
-   "^gpu-server$"
-  ],
+  "allowed_patterns": [],
   "operator_override": null,
   "pattern_table_run_without_override": true
  },
  "float_tolerance": 1e-10,
- "n_comparisons": 61,
+ "n_comparisons": 9,
  "n_failed": 0,
  "passed": true,
  "comparisons": [
   {
-   "name": "host_allowed('media-server') is False",
+   "name": "release host_allowed('media-server') is True",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
-   "name": "require_allowed_host('media-server') refuses",
+   "name": "release require_allowed_host('media-server') returns host",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
-   "name": "the refusal of 'media-server' names the host",
+   "name": "release host_allowed('hpc-node8') is True",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
-   "name": "host_allowed('hpc-login1') is False",
+   "name": "release require_allowed_host('hpc-node8') returns host",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
-   "name": "require_allowed_host('hpc-login1') refuses",
+   "name": "release host_allowed('localhost') is True",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
-   "name": "the refusal of 'hpc-login1' names the host",
+   "name": "release require_allowed_host('localhost') returns host",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
-   "name": "host_allowed('hpc-login2') is False",
+   "name": "release require_allowed_host('') defaults to localhost",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
-   "name": "require_allowed_host('hpc-login2') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of 'hpc-login2' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('localhost') is False",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('localhost') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of 'localhost' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('laptop') is False",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('laptop') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of 'laptop' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-login2.inv.usc.es') is False",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-login2.inv.usc.es') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of 'hpc-login2.inv.usc.es' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('') is False",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of '' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-node') is False",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-node') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of 'hpc-node' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('node8') is False",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('node8') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of 'node8' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('my-hpc-node8') is False",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('my-hpc-node8') refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the refusal of 'my-hpc-node8' names the host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-node8') is True",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-node8') returns it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-node9') is True",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-node9') returns it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-gpu1') is True",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-gpu1') returns it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-gpu6') is True",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-gpu6') returns it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-fat1') is True",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-fat1') returns it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('gpu-server') is True",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('gpu-server') returns it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "host_allowed('hpc-node8.inv.usc.es') is True",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "require_allowed_host('hpc-node8.inv.usc.es') returns it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "no allowed pattern matches a login node",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "Config() refuses on media-server's hostname",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "and the refusal is the guard's, not another SystemExit",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "Config() starts on a compute node's hostname",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "CONTROL paths set and guard satisfied -> no refusal",
+   "name": "Config() starts in release configuration when paths are set",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"
   },
   {
    "name": "CONTROL paths unset -> Config still exits",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "CONTROL and that exit is NOT read as the guard's",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the override refuses a boolean",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the override accepts a named host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the override allows a host the pattern table refuses",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "and require_allowed_host returns that host",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the override names ONE host, not a family",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "an unrelated refused host is still refused under it",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "the override does not authorise an empty hostname",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "an EMPTY override authorises nothing",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "an empty override does not authorise an empty hostname",
-   "kind": "exact",
-   "passed": true,
-   "shape": "(1,) vs (1,)"
-  },
-  {
-   "name": "without the override, media-server is refused again",
    "kind": "exact",
    "passed": true,
    "shape": "(1,) vs (1,)"

@@ -363,7 +363,7 @@
   },
   {
    "case": "default labels path unchanged",
-   "detail": "new /mnt/data/tiago/hpc_embeddings/data_paper_ISBI/fp_emb/fp_labels.npz | old /mnt/data/tiago/hpc_embeddings/data_paper_ISBI/fp_emb/fp_labels.npz",
+   "detail": "new /Volumes/2TB/backup01/representation-before-proliferation-refactor/data/embeddings/pooled/fp_emb/fp_labels.npz | old /Volumes/2TB/backup01/representation-before-proliferation-refactor/data/embeddings/pooled/fp_emb/fp_labels.npz",
    "passed": true
   },
   {
@@ -372,8 +372,8 @@
    "passed": true
   },
   {
-   "case": "AFRICAN_PLANES: returns its own labels",
-   "detail": "got cohort 'AFRICAN_PLANES', 450 frames",
+   "case": "AFRICAN_PLANES: raises rather than mislabelling",
+   "detail": "FileNotFoundError: /Volumes/2TB/backup01/representation-before-proliferation-refactor/data/AFRICAN_PLANES/Afr",
    "passed": true
   },
   {
@@ -382,8 +382,8 @@
    "passed": true
   },
   {
-   "case": "HC18: returns its own labels",
-   "detail": "got cohort 'HC18', 999 frames",
+   "case": "HC18: raises rather than mislabelling",
+   "detail": "FileNotFoundError: no HC18 annotation CSV at /Volumes/2TB/backup01/representation-before-proliferation-refact",
    "passed": true
   },
   {
@@ -392,8 +392,8 @@
    "passed": true
   },
   {
-   "case": "UCL: returns its own labels",
-   "detail": "got cohort 'UCL', 424 frames",
+   "case": "UCL: raises rather than mislabelling",
+   "detail": "FileNotFoundError: no UCL annotation CSVs under /Volumes/2TB/backup01/representation-before-proliferation-ref",
    "passed": true
   },
   {
@@ -405,7 +405,7 @@
  "failures": [],
  "inputs": [
   "synthetic",
-  "/mnt/data/tiago/hpc_embeddings/data_paper_ISBI/fp_emb/fp_labels.npz"
+  "/Volumes/2TB/backup01/representation-before-proliferation-refactor/data/embeddings/pooled/fp_emb/fp_labels.npz"
  ],
  "n_claims": 80,
  "n_failures": 0,

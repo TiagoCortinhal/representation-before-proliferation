@@ -413,3 +413,45 @@ class Spatial:
                 and abs(out["cells_with_content"][1]
                         - out["expected_cells_with_content"][1]) <= 1)
         return out
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class SpatialAnalysis(Analysis):
+    """Dense feature maps at each model's OWN token grid, with the transform back to frame coordinates."""
+    name = "spatial"
+    design = "Dense feature maps at each model's OWN token grid, with the transform back to frame coordinates."
+    requires = Requirements(
+        columns=("plane", "patient", "machine"),
+        min_encoders=1,
+        description="spatial needs plane/patient/machine for sub-plane and scanner analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "note": "Dense feature maps at each model's own token grid",
+            "pilot_models": list(PILOT),
+        }

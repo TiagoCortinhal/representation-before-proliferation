@@ -61,7 +61,6 @@ EXPECTED_ELSEWHERE = {
                          "are kept unchanged, so this is history rather than a dependency",
     "model": "MOFO's own repository, inserted on sys.path at load time from $MOFO_CODE; it is "
              "third-party code that is not vendored and must not be",
-    "gdown": "an optional download helper used only by scripts/fetch_weights.py",
     "paddleocr": "the OCR engine behind the text detector; the masks it produced are shipped, "
                  "so nothing in this tree needs to run it again",
 }

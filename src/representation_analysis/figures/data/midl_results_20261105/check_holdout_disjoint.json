@@ -1,0 +1,29 @@
+{
+ "design": "Is the first-4,878-rows holdout patient-disjoint from the complement the rungs trained on?\n\nEvery autoencoder-against-panel comparison -- E10, E12, E18 and S3 -- rests on the holdout being\nframes the rungs never saw. The selection is POSITIONAL: `--max-rows 4878` takes the first 4,878\nrows of the analysis set. That is only a holdout if no patient straddles the boundary; if one does,\nthe rungs trained on some of that patient's frames and are evaluated on others, and every\nrung-to-panel distance is optimistic.\n\nThe frozen configuration records the holdout as 4,878 frames and 668 patients, so this also checks\nthat the realised patient count matches what the configuration claims. A mismatch means the\nconfiguration describes something the code does not produce.\n\nNothing is fixed here. If the boundary leaks it is a bug in the frozen pipeline or a Limitations\nsentence, and which one is Tiago's call.\n",
+ "holdout_rows": 4878,
+ "total_rows": 12058,
+ "holdout_patients": 817,
+ "complement_patients": 854,
+ "configuration_claims_patients": 668,
+ "straddling_patients": [
+  "932"
+ ],
+ "n_straddling": 1,
+ "patient_disjoint": false,
+ "holdout_frames_from_straddling_patients": 5,
+ "configuration_matches_reality": false,
+ "configuration": {
+  "cohort": "FETAL_PLANES_holdout",
+  "row_count": 4878,
+  "pooling": "native",
+  "analysis_space": "standardise -> 150 components -> unwhitened",
+  "width": null,
+  "width_criterion": "majority_crossing",
+  "k": null,
+  "chance_level": null,
+  "encoder_order": "NO MATRIX IN THIS OUTPUT",
+  "commit": "10aed6bc32bf319d41803ee929693255ea43b018",
+  "frozen_config": "midl_frozen_config.json",
+  "frozen_on": "2026-11-05"
+ }
+}

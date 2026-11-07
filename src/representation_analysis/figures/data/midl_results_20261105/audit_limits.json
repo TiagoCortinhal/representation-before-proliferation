@@ -1,0 +1,84 @@
+{
+ "design": "Find every row-limiting default that silently narrows the data without saying so.\n\n`width_sweep.py` defaulted `--max-rows` to 4878 and sliced `[:args.max_rows]`, so it answered on\nthe holdout while `gcca_spectrum` answered on all 12,058 -- and neither output said which. That\ncost a round of analysis and produced two \"crossings\" that were never in conflict.\n\nThis is the same class as the cohort_name audit's twelve files and twenty-four call sites: a\ndefault that answers a different question than the caller intends and does not announce it.\n\nReported per script: every argparse option whose name suggests a row, sample or subset limit,\nits default, and whether that default is a SENTINEL (0 or None, meaning \"all\") or a SILENT NARROW\n(a positive integer). Also flagged: bare slices against an argument, which is where a sentinel\nwould be mishandled even if the default were correct.\n",
+ "q1_scripts_scanned": 19,
+ "findings": {
+  "sentinel": [
+   {
+    "script": "width_sweep",
+    "option": "--max-rows",
+    "default": 0,
+    "line": 64
+   },
+   {
+    "script": "granularity",
+    "option": "--max-rows",
+    "default": 0,
+    "line": 97
+   },
+   {
+    "script": "f2_heatmap",
+    "option": "--max-rows",
+    "default": 0,
+    "line": 57
+   }
+  ],
+  "silent_narrow": [
+   {
+    "script": "ladder_effect_sizes",
+    "option": "--max-rows",
+    "default": 4878,
+    "line": 140
+   },
+   {
+    "script": "calibration_levels",
+    "option": "--max-rows",
+    "default": 4878,
+    "line": 78
+   }
+  ],
+  "bare_slice": [
+   {
+    "script": "knn_measures",
+    "line": 284,
+    "arg": "check_pairs",
+    "code": "grams, spaces, pairs[:args.check_pairs], args.check_rows, args.seed)"
+   },
+   {
+    "script": "ladder_effect_sizes",
+    "line": 160,
+    "arg": "max_rows",
+    "code": "rows = np.arange(int(keep.sum()))[:args.max_rows]"
+   },
+   {
+    "script": "calibration_levels",
+    "line": 96,
+    "arg": "max_rows",
+    "code": "rows = np.arange(int(keep.sum()))[:args.max_rows]"
+   },
+   {
+    "script": "width_sweep",
+    "line": 92,
+    "arg": "max_rows",
+    "code": "# A plain [:args.max_rows] would slice to EMPTY when max-rows is 0, which is why the"
+   },
+   {
+    "script": "width_sweep",
+    "line": 95,
+    "arg": "max_rows",
+    "code": "else np.arange(int(keep.sum()))[:args.max_rows])"
+   },
+   {
+    "script": "granularity",
+    "line": 126,
+    "arg": "max_rows",
+    "code": "else np.arange(int(keep.sum()))[:args.max_rows])"
+   },
+   {
+    "script": "f2_heatmap",
+    "line": 77,
+    "arg": "max_rows",
+    "code": "else np.arange(int(keep.sum()))[:args.max_rows])"
+   }
+  ]
+ }
+}

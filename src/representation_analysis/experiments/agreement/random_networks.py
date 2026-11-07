@@ -15,9 +15,12 @@ from pathlib import Path
 
 import numpy as np
 
-from ...config import Config
-from ...measures import ProbeSuite
-from . import stitching
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+from representation_analysis.measures import ProbeSuite
+from representation_analysis.inputs import FrameSource
+from .stitching import Stitching
 
 NEIGHBOUR_WIDTH = 150
 """Whitened components for the purity readout."""
@@ -61,11 +64,12 @@ READOUTS = (
 
 def purity(rows: np.ndarray, values: np.ndarray, patient: np.ndarray, k: int = K) -> dict:
     """Chance-corrected neighbourhood purity with neighbours from other patients only."""
-    found = stitching.neighbours_outside_group(
-        stitching.whitened(rows, NEIGHBOUR_WIDTH), patient, k
+    stage = Stitching()
+    found = stage.neighbours_outside_group(
+        stage.reduced(rows, width=NEIGHBOUR_WIDTH), patient, k
     )
-    chance = stitching.chance_factor_rates({"f": values}, patient)["f"]
-    out = stitching.purity(found, values, chance)
+    chance = stage.chance_factor_rates({"f": values}, patient)["f"]
+    out = stage.purity(found, values, chance)
     out["chance"] = float(chance)
     return out
 
@@ -149,3 +153,112 @@ def network_paths(directory: Path) -> dict[str, Path]:
     if not found:
         raise FileNotFoundError("no E_<name>.npy under %s" % directory)
     return found
+
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+
+@analyses.register()
+class RandomNetworksAnalysis(Analysis):
+    """Probe and purity ranges of six untrained networks, the random baselines."""
+    name = "random_networks"
+    design = "Probe and purity ranges of six untrained networks, the random baselines."
+    requires = Requirements(
+        columns=("machine", "operator", "plane"),
+        min_encoders=1,
+        description="random network baselines need plane/machine/operator labels"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        pixels_path: Path | None = None,
+        random_encoders_dir: Path | None = None,
+        k: int = 10,
+    ) -> None:
+        super().__init__(config)
+        self.pixels_path = pixels_path
+        self.random_encoders_dir = random_encoders_dir
+        self.k = k
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cache", type=Path,
+                            default=Path("data/fp_emb_notext"),
+                            help="FETAL_PLANES cache directory")
+        parser.add_argument("--pixels", type=Path, required=True,
+                            help="32x32 pixel features file")
+        parser.add_argument("--random-encoders", type=Path, required=True,
+                            help="Directory of random encoder E_*.npy files")
+        parser.add_argument("--k", type=int, default=10,
+                            help="k for k-NN (default: 10)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+        from ...cohorts.fp_labels import add_labels_argument
+        add_labels_argument(parser)
+
+    def _columns(self, stored: dict, keep: np.ndarray) -> dict[str, np.ndarray]:
+        return {
+            "machine": stored["machine"][keep].astype(int),
+            "plane": stored["plane"][keep].astype(int),
+            "operator": stored["operator"][keep].astype(int),
+        }
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        patient = np.asarray(labels.patient).astype(str)
+        labels_dict = {
+            "machine": np.asarray(labels.machine).astype(int),
+            "plane": np.asarray(labels.plane).astype(int),
+            "operator": np.asarray(labels.operator).astype(int),
+        }
+        n_frames = len(patient)
+
+        spaces = {}
+        if self.pixels_path and Path(self.pixels_path).exists() and self.random_encoders_dir and Path(self.random_encoders_dir).is_dir():
+            paths_by_name = {PIXELS: Path(self.pixels_path)}
+            paths_by_name.update(network_paths(Path(self.random_encoders_dir)))
+            for name, path in paths_by_name.items():
+                rows = load_space(path, n_frames)
+                spaces[name] = one_space(rows, labels_dict, patient, self.k)
+                del rows
+        else:
+            for name in encoders:
+                if name in features:
+                    rows = np.asarray(features[name], dtype=np.float32)
+                    spaces[name] = one_space(rows, labels_dict, patient, self.k)
+
+        return {
+            "n_frames": n_frames,
+            "k": self.k,
+            "neighbour_width": NEIGHBOUR_WIDTH,
+            "chance": chances(self.config),
+            "random_networks": sorted(name for name in spaces if name != PIXELS),
+            "ranges_over_random_networks": ranges(spaces) if any(n != PIXELS for n in spaces) else {},
+            "per_space": spaces,
+        }
+
+
+def _run_legacy(
+    cache: Path,
+    pixels: Path,
+    random_encoders: Path,
+    k: int,
+    labels_path: Path | None,
+    out: Path,
+) -> None:
+    """Legacy script shim - maintained for compatibility."""
+    from ...cohorts.fp_labels import load_fp_labels
+
+    config = Config()
+    stored, provenance = load_fp_labels(cache, labels_path)
+    _ = FrameSource.restricted(stored)
+
+    labels_obj = FrameSource(config).cohort("FETAL_PLANES", include_catch_all=False, labels_path=labels_path)
+
+    analysis = RandomNetworksAnalysis(config, pixels_path=pixels, random_encoders_dir=random_encoders, k=k)
+    result = analysis.execute(labels_obj, {}, ["pixels"])
+    result.payload["cache"] = str(cache)
+    result.payload["labels"] = provenance
+    result.write(out)
+    print("wrote %s" % out)

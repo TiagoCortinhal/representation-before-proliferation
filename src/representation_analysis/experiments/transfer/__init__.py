@@ -10,3 +10,9 @@ them carries; fine-tuning against the unseen-scanner gap and the share of it rec
 What does not: a held-out split of one cohort. Holding out patients is generalisation, not
 transfer.
 """
+
+# Import modules to register their analyses
+from . import external
+from . import external_analysis
+from . import adaptation
+from . import training

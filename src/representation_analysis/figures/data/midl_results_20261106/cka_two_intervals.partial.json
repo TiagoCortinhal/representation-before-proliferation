@@ -1,0 +1,421 @@
+{
+ "design": "One headline measure, two intervals, side by side: what each is an interval OVER.\n\nThe encoder bootstrap is the right unit for a claim about encoders agreeing with each other, and it\nis the only unit the small cohorts support. But if it is the ONLY interval in the paper, there is no\nframe- or patient-level uncertainty statement anywhere, and a reviewer will read encoder-to-encoder\nspread as sampling uncertainty however it is labelled. FETAL PLANES has 1,670 patients and can\nafford a patient bootstrap on a single headline measure, so the distinction is made VISIBLE on one\nquantity rather than asserted in prose.\n\nThe two intervals are computed on the SAME estimand -- the mean debiased linear CKA over the 111\ncross-architecture pairs -- so the only thing that differs is the resampling unit:\n\n* ENCODER bootstrap: resamples the 16 encoders with replacement off the observed 16x16 matrix.\n  Pairs whose two draws are the same encoder are dropped as diagonal (similarity 1.0, which no\n  measurement produced), so the effective denominator moves per replicate and its range is\n  reported. Describes encoder-to-encoder heterogeneity. 16 units, so percentile intervals\n  under-cover; this is stated, not hidden.\n* PATIENT bootstrap: resamples the 1,670 patients with replacement and RECOMPUTES the matrix on the\n  resampled frames. Describes frame/patient sampling uncertainty. Duplicate patients produce\n  duplicate rows, which is inherent to the bootstrap rather than a defect, and is stated.\n\n**Both widths are reported** because \"CKA at the resolved width\" admits two readings: the canonical\nanalysis space of 150 components that every other reported CKA uses, and the run-time resolved\nmajority crossing. Computing both costs little and settles the ambiguity with numbers instead of a\nguess over which was meant.\n\nCKA is the library's `Similarity.debiased_cka`, not a local reimplementation. Writing a second\nimplementation of a measure the project already had is what produced the withdrawn CKNNA numbers.\n",
+ "n_frames": 12058,
+ "n_patients": 1670,
+ "d_over_n": {
+  "pc150": 0.012439873942610714,
+  "resolved_38": 0.012439873942610714
+ },
+ "resolved_width": 38,
+ "k": 49,
+ "chance": 0.004064029194658704,
+ "pooling": "native",
+ "space": "standardise -> 150 -> unwhitened",
+ "measure": "Similarity.debiased_cka",
+ "n_cross_pairs": 120,
+ "widths": {
+  "pc150": {
+   "components": 150,
+   "observed_mean_all_120_cka": 0.4843222492644742,
+   "no_primary_set": "all 120 pairs are reported; the 3-pair measured weight-sharing stratum is shown inside the total and also on its own. Neither the 120 nor the 117 is designated primary.",
+   "observed_means": {
+    "all_120": 0.4843222492644742,
+    "without_lineage_117": 0.485776678779042,
+    "lineage_measured_3": 0.4275994981963321,
+    "sensitivity_document_vitb16_111": 0.4817423391811112,
+    "sensitivity_independent_116_radino": 0.48535615663519766,
+    "sensitivity_registry_coarse_41": 0.5398420805535541,
+    "sensitivity_zoo_backbone_116": 0.48443663820999733
+   },
+   "encoder_ci_by_set": {
+    "all_120": [
+     0.4061229928455159,
+     0.5652799387069563
+    ],
+    "without_lineage_117": [
+     0.4061641362421476,
+     0.5652799387069563
+    ]
+   },
+   "patient_ci_by_set": {
+    "lineage_measured_3": [
+     0.4140925754009366,
+     0.4460257262090446
+    ]
+   },
+   "patient_mean_by_set": {
+    "lineage_measured_3": 0.42875973603967976
+   },
+   "matrix_16x16": [
+    [
+     1.0,
+     0.5679789610839611,
+     0.5401446995073806,
+     0.5533376562384557,
+     0.48344345096902624,
+     0.5253882315241203,
+     0.6889066759992066,
+     0.48718902994048896,
+     0.5908863169587233,
+     0.5598655196594424,
+     0.4769941125061317,
+     0.340023106855654,
+     0.42415472013273625,
+     0.3117291193820666,
+     0.3240294336596936,
+     0.6115631632304005
+    ],
+    [
+     0.5679789610839611,
+     1.0,
+     0.73530620739795,
+     0.6348579582050666,
+     0.582788610568826,
+     0.5855975288463074,
+     0.5603336958516881,
+     0.5157605484072478,
+     0.6280989490894119,
+     0.7118960329492485,
+     0.516818472590444,
+     0.40303214920703656,
+     0.4291300300137093,
+     0.3212027255544254,
+     0.2849977412977829,
+     0.6547830377159847
+    ],
+    [
+     0.5401446995073806,
+     0.73530620739795,
+     1.0,
+     0.5933608416873021,
+     0.5033095981481808,
+     0.5779775618492328,
+     0.4969491029171449,
+     0.5345572474649962,
+     0.5719691620802442,
+     0.6353902911634105,
+     0.5175824392009093,
+     0.3764496770771403,
+     0.3709361698217092,
+     0.2719064664437933,
+     0.1955623609480242,
+     0.6163066866923297
+    ],
+    [
+     0.5533376562384557,
+     0.6348579582050666,
+     0.5933608416873021,
+     1.0,
+     0.6412213847882284,
+     0.6002441105993732,
+     0.5278193248540544,
+     0.5448433095540742,
+     0.6629067815373784,
+     0.6500430936977897,
+     0.611214919861481,
+     0.560632909075542,
+     0.6626244931768318,
+     0.4317245794430437,
+     0.2568678666603008,
+     0.7486861906410198
+    ],
+    [
+     0.48344345096902624,
+     0.582788610568826,
+     0.5033095981481808,
+     0.6412213847882284,
+     1.0,
+     0.5258122781049855,
+     0.501964268944592,
+     0.460962390047315,
+     0.6045214910773046,
+     0.6095751791440253,
+     0.5012906967223537,
+     0.44186207009057427,
+     0.5167968006041604,
+     0.3738958364836452,
+     0.3004634333827118,
+     0.6207698499394699
+    ],
+    [
+     0.5253882315241203,
+     0.5855975288463074,
+     0.5779775618492328,
+     0.6002441105993732,
+     0.5258122781049855,
+     1.0,
+     0.5654104007533381,
+     0.5218062372527844,
+     0.5471206809756524,
+     0.5564913676482527,
+     0.5166025981804161,
+     0.3773438522774044,
+     0.4501763457383888,
+     0.38247011760009364,
+     0.3288666603704464,
+     0.6145771963097966
+    ],
+    [
+     0.6889066759992066,
+     0.5603336958516881,
+     0.4969491029171449,
+     0.5278193248540544,
+     0.501964268944592,
+     0.5654104007533381,
+     1.0,
+     0.5140058310209369,
+     0.556077305409202,
+     0.546678006079433,
+     0.42968254982290177,
+     0.3058837670126131,
+     0.45424602075611453,
+     0.3724778576509812,
+     0.4584883558400802,
+     0.5735572377513998
+    ],
+    [
+     0.48718902994048896,
+     0.5157605484072478,
+     0.5345572474649962,
+     0.5448433095540742,
+     0.460962390047315,
+     0.5218062372527844,
+     0.5140058310209369,
+     1.0,
+     0.5207470196856037,
+     0.49876775684003344,
+     0.47524640788354033,
+     0.35310802782824613,
+     0.4389512264223482,
+     0.3198127487949093,
+     0.2610504529611431,
+     0.5370565990341326
+    ],
+    [
+     0.5908863169587233,
+     0.6280989490894119,
+     0.5719691620802442,
+     0.6629067815373784,
+     0.6045214910773046,
+     0.5471206809756524,
+     0.556077305409202,
+     0.5207470196856037,
+     1.0,
+     0.6604769025311131,
+     0.5471588476407747,
+     0.4170252540693759,
+     0.45177412036351067,
+     0.34604615099867203,
+     0.24033636788291357,
+     0.6836026182536409
+    ],
+    [
+     0.5598655196594424,
+     0.7118960329492485,
+     0.6353902911634105,
+     0.6500430936977897,
+     0.6095751791440253,
+     0.5564913676482527,
+     0.546678006079433,
+     0.49876775684003344,
+     0.6604769025311131,
+     1.0,
+     0.5075141006252951,
+     0.4072654238225028,
+     0.44759149209989463,
+     0.3212477878156307,
+     0.28318993307019275,
+     0.6507320158347717
+    ],
+    [
+     0.4769941125061317,
+     0.516818472590444,
+     0.5175824392009093,
+     0.611214919861481,
+     0.5012906967223537,
+     0.5166025981804161,
+     0.42968254982290177,
+     0.47524640788354033,
+     0.5471588476407747,
+     0.5075141006252951,
+     1.0,
+     0.5513289378786852,
+     0.4403701775150144,
+     0.39149234246216963,
+     0.1873015209004614,
+     0.6697401591248382
+    ],
+    [
+     0.340023106855654,
+     0.40303214920703656,
+     0.3764496770771403,
+     0.560632909075542,
+     0.44186207009057427,
+     0.3773438522774044,
+     0.3058837670126131,
+     0.35310802782824613,
+     0.4170252540693759,
+     0.4072654238225028,
+     0.5513289378786852,
+     1.0,
+     0.5271506227955678,
+     0.33997721424814137,
+     0.15150969663966388,
+     0.5460570677434411
+    ],
+    [
+     0.42415472013273625,
+     0.4291300300137093,
+     0.3709361698217092,
+     0.6626244931768318,
+     0.5167968006041604,
+     0.4501763457383888,
+     0.45424602075611453,
+     0.4389512264223482,
+     0.45177412036351067,
+     0.44759149209989463,
+     0.4403701775150144,
+     0.5271506227955678,
+     1.0,
+     0.3964464495524225,
+     0.305412099161277,
+     0.5348038601856894
+    ],
+    [
+     0.3117291193820666,
+     0.3212027255544254,
+     0.2719064664437933,
+     0.4317245794430437,
+     0.3738958364836452,
+     0.38247011760009364,
+     0.3724778576509812,
+     0.3198127487949093,
+     0.34604615099867203,
+     0.3212477878156307,
+     0.39149234246216963,
+     0.33997721424814137,
+     0.3964464495524225,
+     1.0,
+     0.31607218349887883,
+     0.3941786990243845
+    ],
+    [
+     0.3240294336596936,
+     0.2849977412977829,
+     0.1955623609480242,
+     0.2568678666603008,
+     0.3004634333827118,
+     0.3288666603704464,
+     0.4584883558400802,
+     0.2610504529611431,
+     0.24033636788291357,
+     0.28318993307019275,
+     0.1873015209004614,
+     0.15150969663966388,
+     0.305412099161277,
+     0.31607218349887883,
+     1.0,
+     0.2569264888305017
+    ],
+    [
+     0.6115631632304005,
+     0.6547830377159847,
+     0.6163066866923297,
+     0.7486861906410198,
+     0.6207698499394699,
+     0.6145771963097966,
+     0.5735572377513998,
+     0.5370565990341326,
+     0.6836026182536409,
+     0.6507320158347717,
+     0.6697401591248382,
+     0.5460570677434411,
+     0.5348038601856894,
+     0.3941786990243845,
+     0.2569264888305017,
+     1.0
+    ]
+   ],
+   "panel_order": [
+    "FetalCLIP",
+    "DINOv2",
+    "DINOv2-B",
+    "MAE-B",
+    "Sup-ViT-B",
+    "CLIP-LAION-B",
+    "BiomedCLIP",
+    "RAD-DINO",
+    "ResNet50",
+    "ConvNeXt-B",
+    "SAM",
+    "MedSAM",
+    "USFM",
+    "UltraSAM",
+    "MOFO",
+    "SD-DIFT"
+   ],
+   "mean_by_definition": {
+    "all_120": {
+     "n_pairs": 120,
+     "mean_cross": 0.4843222492644742,
+     "mean_same": null
+    },
+    "without_lineage_117": {
+     "n_pairs": 117,
+     "mean_cross": 0.485776678779042,
+     "mean_same": 0.4275994981963321
+    },
+    "lineage_measured_3": {
+     "n_pairs": 3,
+     "mean_cross": 0.4275994981963321,
+     "mean_same": 0.485776678779042
+    },
+    "sensitivity_document_vitb16_111": {
+     "n_pairs": 111,
+     "mean_cross": 0.4817423391811112,
+     "mean_same": 0.5161411402926186
+    },
+    "sensitivity_independent_116_radino": {
+     "n_pairs": 116,
+     "mean_cross": 0.48535615663519766,
+     "mean_same": 0.45433893551349813
+    },
+    "sensitivity_registry_coarse_41": {
+     "n_pairs": 41,
+     "mean_cross": 0.5398420805535541,
+     "mean_same": 0.45550815960811636
+    },
+    "sensitivity_zoo_backbone_116": {
+     "n_pairs": 116,
+     "mean_cross": 0.48443663820999733,
+     "mean_same": 0.4810049698443062
+    }
+   },
+   "encoder_bootstrap": {
+    "replicates": 2000,
+    "ci95": [
+     0.4061229928455159,
+     0.5652799387069563
+    ],
+    "unit": "encoder (16 resampled with replacement; same-encoder pairs dropped)",
+    "interval_over": "encoder-to-encoder heterogeneity",
+    "retained_pairs_min": 101,
+    "retained_pairs_max": 118,
+    "retained_pairs_mean": 112.4285,
+    "pairs_in_observed_matrix": 120,
+    "caveat": "16 units: coarse sampling distribution, percentile intervals under-cover"
+   },
+   "patient_bootstrap": {
+    "replicates": 200,
+    "ci95": [
+     0.4140925754009366,
+     0.4460257262090446
+    ],
+    "unit": "patient (1,670 resampled with replacement, matrix recomputed)",
+    "interval_over": "frame/patient sampling uncertainty",
+    "caveat": "duplicate patients give duplicate rows; inherent to the bootstrap"
+   },
+   "width_ratio": 4.984066458641761
+  }
+ }
+}

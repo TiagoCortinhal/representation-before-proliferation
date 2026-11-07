@@ -28,10 +28,15 @@ pulls DIFFERENT architectures together, which is the convergence claim. Same-arc
 below their floor means training pulls IDENTICAL architectures apart from the shared random
 geometry they started with, which is close to the opposite. Both can be true at once, and the
 split is the point of the analysis.
+**Historical Note (5 Nov 2026 Freeze)**: Untrained networks were formally retired on
+5 November 2026; no twin/untrained entries appear in the final paper artifacts. The canonical
+comparators are the permutation nulls and the pixel baseline (E21). This module is retained for
+historical sensitivity and provenance auditing.
 """
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
@@ -41,6 +46,9 @@ import numpy as np
 from ...config import Config
 from ...measures import Resampler
 from ...measures import Similarity
+
+TWINS_RETIRED: bool = True
+"""Decision of 5 Nov 2026: untrained network baselines are dropped from primary paper claims."""
 
 #: Architecture by specification: ``family/width/patch/resolution`` plus the attention pattern
 #: where it is not the default. Written out rather than parsed from the identifier, because the
@@ -408,3 +416,113 @@ class MatchedFloor:
                                "pairs": sorted(m["pair"] for m in members)}
                         for name, members in sorted(groups.items())}
         return out
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+from representation_analysis.inputs import FrameSource
+from representation_analysis.measures import Similarity, Resampler
+import numpy as np
+
+@analyses.register()
+class MatchedFloorAnalysis(Analysis):
+    """Every encoder pair against the untrained networks of its OWN two architectures."""
+    name = "matched_floor"
+    design = "Every encoder pair against the untrained networks of its OWN two architectures."
+    requires = Requirements(
+        columns=("plane", "machine", "patient"),
+        min_encoders=2,
+        description="matched floor needs plane/machine/patient for RSA/partial RSA/CKA"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        ignore_resolution: bool = False,
+        pairs: tuple[int, int] | None = None,
+        skip: list[int] | None = None,
+        patient_replicates: dict | None = None,
+        on_record=None,
+    ) -> None:
+        super().__init__(config)
+        self.matched_floor = MatchedFloor(config, ignore_resolution)
+        self.pairs = pairs
+        self.skip = set(skip) if skip else set()
+        self.patient_replicates = patient_replicates
+        self.on_record = on_record
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--cache", type=Path,
+                            help="Cache directory (default: cohort's text-filled cache)")
+        parser.add_argument("--labels", type=Path,
+                            help="Labels file path (default: cohort's default)")
+        parser.add_argument("--encoders", nargs="*",
+                            help="Encoder names (default: paper audit set)")
+        parser.add_argument("--ignore-resolution", action="store_true",
+                            help="Group architectures ignoring input resolution")
+        parser.add_argument("--pairs", type=str, default=None,
+                            help="Pair index range as 'lo,hi' (for sharding)")
+        parser.add_argument("--skip", type=str, default=None,
+                            help="Comma-separated indices to skip")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        from .stitching import Stitching
+
+        stitching = Stitching(self.config, width=150)
+        spaces = stitching.load_spaces_for_features(features, encoders, 150)
+
+        patient = np.asarray(labels.patient).astype(str)
+        cells = np.asarray(labels.cells)
+        categories = (
+            list(labels.categories)
+            if len(getattr(labels, "categories", ())) >= 2
+            else sorted(set(cells.tolist()))
+        )
+
+        # Run matched floor measurement
+        pairs_range = None
+        if getattr(self, "pairs", None):
+            if isinstance(self.pairs, str):
+                lo, hi = map(int, self.pairs.split(","))
+                pairs_range = (lo, hi)
+            else:
+                pairs_range = tuple(self.pairs)
+
+        raw_skip = getattr(self, "skip", None)
+        if isinstance(raw_skip, str):
+            skip_set = {int(x) for x in raw_skip.split(",") if x.strip()}
+        elif raw_skip:
+            skip_set = {int(x) for x in raw_skip}
+        else:
+            skip_set = set()
+
+        result = self.matched_floor.measure(
+            spaces, cells, categories, patient,
+            pairs=pairs_range,
+            skip=skip_set,
+            on_record=self.on_record,
+        )
+
+        # Summarize
+        summary = self.matched_floor.summarise(
+            result["pairs"], patient_replicates=self.patient_replicates
+        )
+
+        return {
+            "ignore_resolution": result["ignore_resolution"],
+            "architecture_groups": result["architecture_groups"],
+            "untrained_available": result["untrained_available"],
+            "n_rows": result["n_rows"],
+            "pairs": result["pairs"],
+            "summary": summary,
+        }

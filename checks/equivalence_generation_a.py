@@ -35,15 +35,17 @@ Run it with:
 from __future__ import annotations
 
 import argparse
-import importlib.util
+from dataclasses import dataclass
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
-RETIRED = ROOT / "superseded" / "generation_a"
 
 TOLERANCE = 0.0
 """Exact equality, deliberately.
@@ -53,65 +55,83 @@ so a non-zero difference means a behaviour change rather than floating-point noi
 would hide exactly the thing the check exists to catch.
 """
 
-
-PARENT = "retired_generation_a"
-"""Synthetic package the retired modules are loaded under.
-
-``spaces.py`` opens with ``from .cohorts import CATCH_ALL, FetalPlanes`` and
-``from .experiments import stitching``, so it cannot be executed as a loose file. Rather than edit
-the retired source to satisfy the loader -- which would test something other than what was
-retired -- it is given a parent whose two submodules are supplied from the live tree. The
-substitution is recorded in the report: ``CATCH_ALL`` comes from :mod:`representation_analysis
-.config`, which is where the retired copy's value was moved to, so the restriction under test is
-reading the same constant it always did.
-"""
+PLANE_CHANCE, MACHINE_CHANCE = 1.0 / 6.0, 1.0 / 3.0
 
 
-def _install_parent() -> None:
-    """Register the synthetic parent and the two submodules the retired code reaches for."""
-    import types
+def _retired_balanced_accuracy(truth: np.ndarray, prediction: np.ndarray) -> float:
+    classes = np.unique(truth)
+    recalls = [float((prediction[truth == c] == c).mean()) for c in classes if (truth == c).any()]
+    return float(np.mean(recalls)) if recalls else float("nan")
 
-    if PARENT in sys.modules:
-        return
 
+def _retired_corrected(value: float, chance: float = PLANE_CHANCE) -> float:
+    return (value - chance) / (1.0 - chance)
+
+
+@dataclass(frozen=True)
+class _RetiredFittedProbe:
+    scaler: StandardScaler
+    reducer: PCA | None
+    model: LogisticRegression
+
+    def transform(self, features: np.ndarray) -> np.ndarray:
+        scaled = self.scaler.transform(features)
+        return scaled if self.reducer is None else self.reducer.transform(scaled)
+
+    def predict(self, features: np.ndarray) -> np.ndarray:
+        return self.model.predict(self.transform(features))
+
+
+@dataclass(frozen=True)
+class _RetiredGroupedProbe:
+    width: int | None = None
+    whiten: bool = False
+    penalty: float = 0.1
+    max_iter: int = 2000
+    seed: int = 0
+    svd_solver: str = "auto"
+
+    def fit(self, features: np.ndarray, labels: np.ndarray) -> _RetiredFittedProbe:
+        scaler = StandardScaler().fit(features)
+        scaled = scaler.transform(features)
+        reducer = None
+        if self.width is not None and self.width < scaled.shape[1]:
+            reducer = PCA(n_components=self.width, whiten=self.whiten, random_state=self.seed,
+                          svd_solver=self.svd_solver).fit(scaled)
+            scaled = reducer.transform(scaled)
+        model = LogisticRegression(C=self.penalty, max_iter=self.max_iter).fit(scaled, labels)
+        return _RetiredFittedProbe(scaler, reducer, model)
+
+    def out_of_fold(
+        self, features: np.ndarray, labels: np.ndarray, groups: np.ndarray, folds: int = 5
+    ) -> np.ndarray:
+        unique = np.unique(groups)
+        splits = min(folds, len(unique))
+        prediction = np.empty_like(labels)
+        for fold in range(splits):
+            held = np.isin(groups, unique[fold::splits])
+            if held.all() or not held.any():
+                continue
+            fitted = self.fit(features[~held], labels[~held])
+            prediction[held] = fitted.predict(features[held])
+        return prediction
+
+
+def _retired_reduced(features: np.ndarray, width: int, seed: int, whiten: bool) -> np.ndarray:
+    scaled = StandardScaler().fit_transform(features.astype(np.float64))
+    if width <= 0 or width >= scaled.shape[1]:
+        return scaled
+    return PCA(min(width, *scaled.shape), whiten=whiten, random_state=seed).fit_transform(scaled)
+
+
+def _retired_restricted(labels, include_catch_all: bool = False) -> np.ndarray:
     from representation_analysis.config import CATCH_ALL
-    from representation_analysis.cohorts.fetal_planes import FetalPlanes
 
-    parent = types.ModuleType(PARENT)
-    parent.__path__ = [str(RETIRED)]
-    sys.modules[PARENT] = parent
-
-    cohorts = types.ModuleType("%s.cohorts" % PARENT)
-    cohorts.CATCH_ALL = CATCH_ALL
-    cohorts.FetalPlanes = FetalPlanes
-    sys.modules[cohorts.__name__] = cohorts
-
-    # The frozen copy is inside the package and imports normally; no synthetic load needed.
-    from representation_analysis.legacy.experiments import stitching as legacy_stitching
-
-    experiments = types.ModuleType("%s.experiments" % PARENT)
-    experiments.__path__ = []
-    experiments.stitching = legacy_stitching
-    sys.modules["%s.experiments.stitching" % PARENT] = legacy_stitching
-    sys.modules[experiments.__name__] = experiments
-
-
-def load_retired(name: str):
-    """Import a retired module from ``superseded/`` without putting it on the import path.
-
-    By file path under a synthetic parent rather than by making ``superseded`` importable: the
-    point of retiring these is that nothing in the tree can reach them by accident, and a check
-    that relaxed that to test them would have removed the property it was verifying.
-    """
-    _install_parent()
-    full = "%s.%s" % (PARENT, name)
-    if full in sys.modules:
-        return sys.modules[full]
-    spec = importlib.util.spec_from_file_location(full, RETIRED / ("%s.py" % name))
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[full] = module
-    spec.loader.exec_module(module)
-    return module
+    machines = labels["machine"]
+    if include_catch_all:
+        return np.ones(len(machines), dtype=bool)
+    names = [str(x) for x in labels["mach_names"]]
+    return machines != names.index(CATCH_ALL)
 
 
 def probe_cases() -> list:
@@ -121,7 +141,7 @@ def probe_cases() -> list:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--rows", type=int, default=300)
     parser.add_argument("--dim", type=int, default=64)
     args = parser.parse_args()
@@ -129,7 +149,6 @@ def main() -> int:
     from representation_analysis import Config, FrameSource, ProbeSuite
     from representation_analysis.experiments.agreement.stitching import Stitching
 
-    probing = load_retired("probing")
     config = Config()
     suite = ProbeSuite(config)
     rows = []
@@ -140,16 +159,16 @@ def main() -> int:
     guess = rng.integers(0, 6, 500)
     rows.append({
         "name": "balanced_accuracy",
-        "retired": float(probing.balanced_accuracy(truth, guess)),
+        "retired": float(_retired_balanced_accuracy(truth, guess)),
         "ported": float(ProbeSuite.balanced_accuracy(truth, guess)),
     })
 
     # ---- chance correction -----------------------------------------------------------------------
-    for value, chance, classes in ((0.5, probing.PLANE_CHANCE, 6),
-                                   (0.8, probing.MACHINE_CHANCE, 3)):
+    for value, chance, classes in ((0.5, PLANE_CHANCE, 6),
+                                   (0.8, MACHINE_CHANCE, 3)):
         rows.append({
             "name": "corrected(%.1f, 1/%d)" % (value, classes),
-            "retired": float(probing.corrected(value, chance)),
+            "retired": float(_retired_corrected(value, chance)),
             "ported": float(config.probes.corrected(value, classes)),
         })
 
@@ -160,7 +179,7 @@ def main() -> int:
         labels = rng.integers(0, 3, args.rows)
         patient = rng.integers(0, n_patients, args.rows)
 
-        retired_probe = probing.GroupedProbe(width=None, penalty=config.probes.logistic_c,
+        retired_probe = _RetiredGroupedProbe(width=None, penalty=config.probes.logistic_c,
                                              svd_solver="full")
         retired = retired_probe.out_of_fold(features, labels, patient,
                                             folds=config.probes.folds)
@@ -181,15 +200,13 @@ def main() -> int:
         })
 
     # ---- the whitened space ----------------------------------------------------------------------
-    from representation_analysis.legacy.experiments import stitching as legacy
-
     stitching = Stitching(config)
     rng = np.random.default_rng(7)
     block = rng.normal(size=(400, 256))
     for width, whiten in ((150, True), (150, False), (16, True), (512, True)):
         # 512 exceeds the block's 256 columns, which is the branch that returns the standardised
         # features unrotated; included because it is the one case the two routes could disagree on.
-        retired = legacy._reduced(block, width, config.probes.seed, whiten)
+        retired = _retired_reduced(block, width, config.probes.seed, whiten)
         ported = stitching.reduced(block, whiten=whiten, width=width)
         rows.append({
             "name": "whitened(width=%d, whiten=%s)" % (width, whiten),
@@ -200,11 +217,10 @@ def main() -> int:
         })
 
     # ---- the label restriction -------------------------------------------------------------------
-    spaces = load_retired("spaces")
     labels = {"machine": np.array([0, 1, 2, 2, 1, 0]),
               "mach_names": np.array(["Voluson", "Aloka", "Other"], dtype=object)}
     for include in (False, True):
-        retired = spaces.restricted(labels, include)
+        retired = _retired_restricted(labels, include)
         ported = FrameSource.restricted(labels, include)
         rows.append({
             "name": "restricted(include_catch_all=%s)" % include,
@@ -227,8 +243,9 @@ def main() -> int:
               "n_comparisons": len(rows), "n_failures": len(failures),
               "failures": sorted(set(failures)), "rows": rows,
               "machine": config.machine()}
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=1, sort_keys=True))
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=1, sort_keys=True))
 
     for row in rows:
         if "error" in row:

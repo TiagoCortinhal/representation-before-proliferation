@@ -1,0 +1,434 @@
+{
+ "reference_row_only": true,
+ "enters_panel_mean": false,
+ "enters_pair_counts": false,
+ "enters_encoder_bootstrap_over_panel": false,
+ "enters_any_16x16_matrix": false,
+ "n_values_in_this_row": 16,
+ "n_pairs": null,
+ "pixel_construction": {
+  "side": 64,
+  "features_before_space": 4096,
+  "colour": "greyscale",
+  "resize": "bilinear",
+  "implementation": "representation_analysis.pixels.pixel_matrices",
+  "value_scale": "divided by 255.0 by the library",
+  "prepare_callable": "representation_analysis.pixels.detector_transform, which fills detector-excluded pixels with the mean of the kept pixels and matches embed_masked.masking_transform",
+  "cohort_record": "HC18",
+  "preprocessing": "the cohort mask store and frame index for this cohort, under the no-text condition, i.e. the same inpainted input the encoders receive",
+  "space": "standardise -> 150 components -> unwhitened, through ReleaseSpace"
+ },
+ "n_rows": 999,
+ "n_patients": 1,
+ "neighbourhood": {
+  "estimable": true,
+  "category": "fraction_held",
+  "k": 4,
+  "measure": "mutual_knn",
+  "k_min": 1,
+  "n": 999,
+  "fraction_requested": 0.00406,
+  "fraction_realised": 0.004004004004004004,
+  "chance": 0.004008016032064128,
+  "minimum_binds": false,
+  "capped_by_n": false,
+  "rule": "k = max(round(0.00406 * n), 1)"
+ },
+ "neighbourhood_cknna": {
+  "estimable": true,
+  "category": "fraction_held",
+  "k": 4,
+  "measure": "cknna",
+  "k_min": 2,
+  "n": 999,
+  "fraction_requested": 0.00406,
+  "fraction_realised": 0.004004004004004004,
+  "chance": 0.004008016032064128,
+  "minimum_binds": false,
+  "capped_by_n": false,
+  "rule": "k = max(round(0.00406 * n), 2)"
+ },
+ "per_encoder": {
+  "FetalCLIP": {
+   "debiased_cka": 0.3631724456274206,
+   "procrustes": 0.4767185208223502,
+   "mutual_knn": 0.07432432472705841,
+   "cknna": 0.09843399176516252
+  },
+  "DINOv2": {
+   "debiased_cka": 0.3516883355189467,
+   "procrustes": 0.46158816036265593,
+   "mutual_knn": 0.0678178146481514,
+   "cknna": 0.09585344027119264
+  },
+  "DINOv2-B": {
+   "debiased_cka": 0.3651556810619076,
+   "procrustes": 0.4572649736908528,
+   "mutual_knn": 0.06056056171655655,
+   "cknna": 0.083240272669692
+  },
+  "MAE-B": {
+   "debiased_cka": 0.5127919485040547,
+   "procrustes": 0.5367159408142708,
+   "mutual_knn": 0.11236236244440079,
+   "cknna": 0.12592861246778864
+  },
+  "Sup-ViT-B": {
+   "debiased_cka": 0.41331022398557915,
+   "procrustes": 0.472706831724985,
+   "mutual_knn": 0.0733233243227005,
+   "cknna": 0.10282729208995911
+  },
+  "CLIP-LAION-B": {
+   "debiased_cka": 0.39898928577452913,
+   "procrustes": 0.47431461587106644,
+   "mutual_knn": 0.06756756454706192,
+   "cknna": 0.08817296584039232
+  },
+  "BiomedCLIP": {
+   "debiased_cka": 0.31428913700104655,
+   "procrustes": 0.4457690851552375,
+   "mutual_knn": 0.05055055022239685,
+   "cknna": 0.054769038814506586
+  },
+  "RAD-DINO": {
+   "debiased_cka": 0.3128772355407171,
+   "procrustes": 0.4557587408880306,
+   "mutual_knn": 0.05530530586838722,
+   "cknna": 0.07676626440996581
+  },
+  "ResNet50": {
+   "debiased_cka": 0.3447815421721311,
+   "procrustes": 0.45251609931188025,
+   "mutual_knn": 0.05530530586838722,
+   "cknna": 0.12296687971361366
+  },
+  "ConvNeXt-B": {
+   "debiased_cka": 0.35514834936609113,
+   "procrustes": 0.4658904884741419,
+   "mutual_knn": 0.07407407462596893,
+   "cknna": 0.08711798656190363
+  },
+  "SAM": {
+   "debiased_cka": 0.3993060331419811,
+   "procrustes": 0.47326127793865735,
+   "mutual_knn": 0.04454454407095909,
+   "cknna": 0.065113911875482
+  },
+  "MedSAM": {
+   "debiased_cka": 0.5027234387573989,
+   "procrustes": 0.5184767439246323,
+   "mutual_knn": 0.08533533662557602,
+   "cknna": 0.14207683142344532
+  },
+  "USFM": {
+   "debiased_cka": 0.7322474114339712,
+   "procrustes": 0.6165024614618798,
+   "mutual_knn": 0.16491492092609406,
+   "cknna": 0.17023240450781577
+  },
+  "UltraSAM": {
+   "debiased_cka": 0.36557459292356875,
+   "procrustes": 0.47448502776767554,
+   "mutual_knn": 0.04254254326224327,
+   "cknna": 0.04541670045931796
+  },
+  "MOFO": {
+   "debiased_cka": 0.21113150791448992,
+   "procrustes": 0.34073389638755286,
+   "mutual_knn": 0.027527527883648872,
+   "cknna": 0.01902909998032328
+  },
+  "SD-DIFT": {
+   "debiased_cka": 0.47105147278986587,
+   "procrustes": 0.5113214897201925,
+   "mutual_knn": 0.0855855867266655,
+   "cknna": 0.11476177990244721
+  }
+ },
+ "summary": {
+  "debiased_cka": {
+   "mean_over_encoders": 0.40088991509460625,
+   "range_min": 0.21113150791448992,
+   "range_max": 0.7322474114339712,
+   "range_over_encoders": [
+    0.21113150791448992,
+    0.7322474114339712
+   ],
+   "n_encoders": 16,
+   "interval": {
+    "interval": [
+     0.3508847977912704,
+     0.4579697962982978
+    ],
+    "unit": "bootstrap over the 16 encoders, one value each, NOT over pairs",
+    "draws": 2000,
+    "n_finite": 16
+   },
+   "chance": null
+  },
+  "procrustes": {
+   "mean_over_encoders": 0.4771265221447539,
+   "range_min": 0.34073389638755286,
+   "range_max": 0.6165024614618798,
+   "range_over_encoders": [
+    0.34073389638755286,
+    0.6165024614618798
+   ],
+   "n_encoders": 16,
+   "interval": {
+    "interval": [
+     0.4501575950217747,
+     0.5031976490387771
+    ],
+    "unit": "bootstrap over the 16 encoders, one value each, NOT over pairs",
+    "draws": 2000,
+    "n_finite": 16
+   },
+   "chance": null
+  },
+  "mutual_knn": {
+   "mean_over_encoders": 0.07135260303039104,
+   "range_min": 0.027527527883648872,
+   "range_max": 0.16491492092609406,
+   "range_over_encoders": [
+    0.027527527883648872,
+    0.16491492092609406
+   ],
+   "n_encoders": 16,
+   "interval": {
+    "interval": [
+     0.05766274038469419,
+     0.08718327803362626
+    ],
+    "unit": "bootstrap over the 16 encoders, one value each, NOT over pairs",
+    "draws": 2000,
+    "n_finite": 16
+   },
+   "chance": 0.004008016032064128
+  },
+  "cknna": {
+   "mean_over_encoders": 0.09329421704706303,
+   "range_min": 0.01902909998032328,
+   "range_max": 0.17023240450781577,
+   "range_over_encoders": [
+    0.01902909998032328,
+    0.17023240450781577
+   ],
+   "n_encoders": 16,
+   "interval": {
+    "interval": [
+     0.07510067231003915,
+     0.11112470512982413
+    ],
+    "unit": "bootstrap over the 16 encoders, one value each, NOT over pairs",
+    "draws": 2000,
+    "n_finite": 16
+   },
+   "chance": 0.004008016032064128
+  }
+ },
+ "failures": [],
+ "measure_sources": [
+  {
+   "measure": "debiased_cka",
+   "source": "cka_fast.debiased_cka_features"
+  },
+  {
+   "measure": "procrustes",
+   "source": "procrustes_calibrated.procrustes_similarity"
+  },
+  {
+   "measure": "mutual_knn",
+   "source": "reference_metrics.AlignmentMetrics.mutual_knn"
+  },
+  {
+   "measure": "cknna",
+   "source": "reference_metrics.AlignmentMetrics.cknna"
+  }
+ ],
+ "configuration": {
+  "cohort": "HC18",
+  "row_count": 999,
+  "pooling": "native",
+  "analysis_space": "standardise -> 150 components -> unwhitened",
+  "width": 150,
+  "width_criterion": "majority_crossing",
+  "k": 4,
+  "chance_level": 0.004008016032064128,
+  "encoder_order": [
+   "FetalCLIP",
+   "DINOv2",
+   "DINOv2-B",
+   "MAE-B",
+   "Sup-ViT-B",
+   "CLIP-LAION-B",
+   "BiomedCLIP",
+   "RAD-DINO",
+   "ResNet50",
+   "ConvNeXt-B",
+   "SAM",
+   "MedSAM",
+   "USFM",
+   "UltraSAM",
+   "MOFO",
+   "SD-DIFT"
+  ],
+  "commit": "10aed6bc32bf319d41803ee929693255ea43b018",
+  "frozen_config": "midl_frozen_config.json",
+  "frozen_on": "2026-11-05"
+ },
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+  "executable": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/bin/python",
+  "sys_path": [
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030/src",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python311.zip",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/lib-dynload",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmpf48_gyqd"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu121",
+   "torch.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "repository": {
+   "worktree": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "branch": "master",
+   "commit": "0288a616062afeb5496bdd4eb987b590d7899b2f",
+   "is_linked_worktree": false,
+   "dirty_tracked": 119,
+   "dirty_tracked_files": [
+    "ae2_and_shepard.py",
+    "agreement_controls.py",
+    "agreement_map.py",
+    "arch_contrast.py",
+    "arch_permutation.py",
+    "audit_limits.py",
+    "audit_literals.py",
+    "autoencoder_ladder.py",
+    "block_means.py",
+    "build_inventory.py",
+    "calibration_levels.py",
+    "capability_trend.py",
+    "cell_variance_controls.py",
+    "check_holdout_disjoint.py",
+    "cka_biased_probe.py",
+    "cka_spaces.py",
+    "cka_two_intervals.py",
+    "claim3_and_area.py",
+    "classification_maps.py",
+    "clip_location.py"
+   ],
+   "untracked": 52,
+   "clean_source": false
+  },
+  "machine": {
+   "host": "hpc-node9",
+   "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+   "processor": "Intel(R) Xeon(R) Gold 5220R CPU @ 2.20GHz",
+   "cpu_count": 48,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX\n    not found = AVX512_CNL,AVX512_ICL\n",
+    "threadpools": [
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 12,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 12,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "12.1",
+   "cuda_available": false,
+   "cudnn_enabled": true,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "cudnn_allow_tf32": true,
+   "matmul_allow_tf32": false,
+   "float32_matmul_precision": "highest",
+   "driver_version": "unavailable (FileNotFoundError)",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "ACQAUDIT_CACHE": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "REFACTOR_RESULTS": "results_refactor",
+   "ACQAUDIT_FRAMES": null,
+   "frames_rebased": false,
+   "FETAL_PLANES_cache": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ },
+ "output_hygiene": {
+  "fields_removed": [
+   "neighbourhood.note",
+   "neighbourhood_cknna.note"
+  ],
+  "fields_converted": [],
+  "rule": "interpretation is not a measurement; the allowlist is frozen.ALLOWED_TEXT"
+ },
+ "non_finite_nulled": {
+  "count": 0,
+  "key_paths": [],
+  "truncated": false,
+  "rule": "NaN and Infinity are not valid JSON. Each became null; the not-estimable flag beside it carries the reason. allow_nan=False, so a survivor fails the write."
+ }
+}

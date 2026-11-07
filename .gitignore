@@ -1,5 +1,10 @@
 __pycache__/
 *.pyc
+.DS_Store
+.idea/
+*.egg-info/
+build/
+dist/
 results_refactor/
 
 # Embedding caches, masks and frame lists live in data/ but are not source.
@@ -7,3 +12,13 @@ results_refactor/
 data/*
 !data/MANIFEST.json
 !data/README.md
+
+# Remote syncs and large downloaded model weights
+hpc_midl/
+pretrained_models/
+
+# Internal developer documentation and test suites
+STRUCTURE_AND_FLOW.md
+HPC_FINETUNE_TASKS.md
+checks/
+caches

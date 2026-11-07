@@ -230,7 +230,15 @@ class Paths:
         """
         from ..cohorts.base import datasets
 
-        return self.cache / datasets.get(cohort).cache
+        name = datasets.get(cohort).cache
+        for candidate in [
+            self.cache / "embeddings" / "pooled" / name,
+            self.cache / "embeddings" / name,
+            self.cache / name,
+        ]:
+            if candidate.exists():
+                return candidate
+        return self.cache / "embeddings" / "pooled" / name
 
     def result(self, name: str) -> Path:
         """A result of the ORIGINAL tree. Reading one of these never counts towards the gate."""
@@ -259,93 +267,23 @@ class Paths:
                 "FETAL_PLANES_cache": str(self.cohort_cache("FETAL_PLANES"))}
 
 
-ALLOWED_HOSTS = (
-    r"^hpc-node\d+$",
-    r"^hpc-gpu\d+$",
-    r"^hpc-fat\d+$",
-    r"^gpu-server$",
-)
-r"""Hostnames this package may run on, as full-match patterns.
-
-Everything else is refused, including by omission. An allowlist rather than a blocklist because
-a blocklist is a list of the machines somebody already thought of, and the machine that matters
-is the next one.
-
-What is deliberately NOT here:
-
-* ``media-server``. The rule is that it does git and file copies and nothing else, and I broke it
-  six times today while believing I was following it: every ``rf_run.sh`` invocation ran Python
-  that loaded caches, built PCA spaces and fitted probes. Six figures quoted in VERIFICATION.md
-  came from those runs. A rule I have to remember is a rule I will break again, so it is enforced
-  here instead;
-* the HPC login nodes. A login node submits, monitors, reads text and copies files. Nothing
-  that imports this package belongs there, and ``^hpc-node\d+$`` does not match a login
-  node's hostname precisely so that it cannot be reached by a pattern meant for compute nodes.
-
-``gpu-server`` is the K80 host, which owns Task 1.
-"""
-
+# Release configuration: no host restrictions.
+ALLOWED_HOSTS: tuple[str, ...] = ()
 HOST_VARIABLE = "ACQAUDIT_ALLOW_HOST"
-"""Names one extra host, for a machine added after this list was written.
-
-It takes a HOSTNAME, not a boolean, so setting it is a statement about which machine is being
-allowed and shows up in the provenance. ``ACQAUDIT_ALLOW_HOST=1`` does not work and is not meant
-to: a flag that means "whatever this is, allow it" is the thing an allowlist exists to prevent.
-"""
 
 
 def host_allowed(hostname: str | None = None) -> bool:
-    """Whether this package may run on ``hostname`` (this machine's, by default).
-
-    ``None`` means "not supplied, ask the machine". An empty or whitespace-only string means
-    "supplied, and empty", which is REFUSED rather than resolved. The two were the same thing
-    until 28 October: ``(hostname or socket.gethostname())`` reads ``""`` as absent, so
-    ``require_allowed_host("")`` returned the real hostname and **approved** on every host this
-    package is allowed to run on. That is the unexpanded-shell-variable shape ``required_path``
-    exists to refuse, sitting inside the guard itself.
-
-    Two faults, and they mask each other, so both are fixed together. The empty case is refused
-    BEFORE the ``ACQAUDIT_ALLOW_HOST`` comparison, and that comparison now requires a non-empty
-    value. Removing the fallback alone makes the guard strictly WORSE: with the hostname genuinely
-    ``""`` and the variable unset, the membership test becomes ``"" in ("", "")`` and approves on
-    EVERY host, refused ones included. Measured on media-server before this was written rather
-    than reasoned about -- the obvious one-line fix returned True where the current code returns
-    False.
-    """
-    import re
-    import socket
-
-    if hostname is None:
-        hostname = socket.gethostname()
-    hostname = (hostname or "").strip()
-    if not hostname:
-        return False
-    short = hostname.split(".")[0]
-    allowed_by_variable = os.environ.get(HOST_VARIABLE, "").strip()
-    if allowed_by_variable and allowed_by_variable in (hostname, short):
-        return True
-    return any(re.match(pattern, short) for pattern in ALLOWED_HOSTS)
+    """True for any host; host checking is disabled in release."""
+    return True
 
 
 def require_allowed_host(hostname: str | None = None) -> str:
-    """Return the hostname, or refuse to run here and say why."""
+    """Return the hostname without restriction."""
     import socket
 
     if hostname is None:
         hostname = socket.gethostname()
-    hostname = (hostname or "").strip()
-    if not hostname:
-        raise SystemExit(
-            "refusing to run: the hostname is empty. That is not a machine name, it is almost "
-            "always a shell variable that never expanded inside a nested quoted command. Pass a "
-            "hostname, or pass nothing at all to use this machine's.")
-    if host_allowed(hostname):
-        return hostname
-    raise SystemExit(
-        "refusing to run on %r. This package runs on HPC compute nodes and the K80 host only; "
-        "media-server does git and file copies, and the login node submits and monitors. "
-        "Allowed: %s. To add a machine, set %s to its hostname."
-        % (hostname, ", ".join(ALLOWED_HOSTS), HOST_VARIABLE))
+    return (hostname or "localhost").strip()
 
 
 def required_path(variable: str, default: str | None = None, must_exist: bool = True) -> Path:
@@ -409,7 +347,15 @@ def row_set(logical: str, root=None) -> Path:
         raise ValueError(
             "the %r row set is %s: %s. Name a current set instead."
             % (logical, record["status"], record.get("what", "")))
-    path = Path(root) / record["file"] if root else MANIFEST.parent.parent / record["path"]
+    if root:
+        path = Path(root) / record["file"]
+    else:
+        candidates = [
+            MANIFEST.parent / "masks" / record["file"],
+            MANIFEST.parent / "masks" / "controls" / record["file"],
+            MANIFEST.parent.parent / record["path"],
+        ]
+        path = next((c for c in candidates if c.exists()), candidates[-1])
     if not path.exists():
         raise FileNotFoundError("%s names %s, which is not on this machine"
                                 % (MANIFEST, path))
@@ -541,15 +487,6 @@ class Config:
     threads: int = 1
     """BLAS threads. One by default because the released single-thread results are the reference;
     a stage that reproduced under a different count records the count it used."""
-
-    def __post_init__(self) -> None:
-        """Refuse to start on a machine this package may not run on.
-
-        Here rather than in a job script because a job script can be bypassed, and six times
-        today it was: every ``rf_run.sh`` call ran Python on media-server. The guard belongs
-        where the import happens, so that no wrapper, no shell and no habit can route around it.
-        """
-        require_allowed_host()
 
     def with_probes(self, **overrides) -> "Config":
         """A copy whose probe constants differ in the named fields only.

@@ -1,0 +1,189 @@
+{
+ "design": "Does the feature-space debiased CKA equal the library's Gram-based one, to float64?\n\nThe freeze permits a different evaluation of the same estimator and forbids a new measure, so the\nequality has to be demonstrated on real embeddings rather than argued from algebra. Several pairs,\na few thousand rows, the canonical space, and both the cross terms and the self terms -- the self\nterms matter because they form the denominator and an error there would be invisible in a single\nratio.\n\nThe verdict is on RELATIVE difference at float64, not on `allclose` with default tolerances: these\nvalues sit near 0.5 and a 1e-8 agreement would hide a real discrepancy in the third decimal of a\ncalibrated retention. The threshold is 1e-12 relative, which is a few ULP for sums over thousands\nof terms in different orders, and the observed maximum is reported either way so the margin is\nvisible rather than asserted.\n",
+ "n_rows": 4000,
+ "encoders": [
+  "FetalCLIP",
+  "DINOv2",
+  "SAM",
+  "MedSAM",
+  "ResNet50",
+  "SD-DIFT"
+ ],
+ "tolerance_relative": 1e-12,
+ "pairs": {
+  "FetalCLIP|DINOv2": {
+   "library": 0.6643008562132138,
+   "features": 0.6643008562132138,
+   "relative_difference": 0.0,
+   "gram_seconds": 1.1157188415527344,
+   "feature_seconds": 0.014252662658691406,
+   "speedup": 78.28143191702911
+  },
+  "FetalCLIP|SAM": {
+   "library": 0.6087760024197806,
+   "features": 0.6087760024197809,
+   "relative_difference": 5.471091272712179e-16,
+   "gram_seconds": 1.131838083267212,
+   "feature_seconds": 0.012832164764404297,
+   "speedup": 88.20320686708038
+  },
+  "FetalCLIP|MedSAM": {
+   "library": 0.4526509874122319,
+   "features": 0.4526509874122319,
+   "relative_difference": 0.0,
+   "gram_seconds": 1.144374132156372,
+   "feature_seconds": 0.012648582458496094,
+   "speedup": 90.47449672019906
+  },
+  "FetalCLIP|ResNet50": {
+   "library": 0.697627301281684,
+   "features": 0.6976273012816836,
+   "relative_difference": 6.365708581561816e-16,
+   "gram_seconds": 1.1405487060546875,
+   "feature_seconds": 0.014408588409423828,
+   "speedup": 79.15756031373068
+  },
+  "FetalCLIP|SD-DIFT": {
+   "library": 0.7251245966607588,
+   "features": 0.7251245966607589,
+   "relative_difference": 1.5310789755826773e-16,
+   "gram_seconds": 1.1537222862243652,
+   "feature_seconds": 0.012644052505493164,
+   "speedup": 91.24624290536082
+  },
+  "DINOv2|SAM": {
+   "library": 0.6198305084574424,
+   "features": 0.6198305084574425,
+   "relative_difference": 1.791171956650121e-16,
+   "gram_seconds": 1.143132209777832,
+   "feature_seconds": 0.012636899948120117,
+   "speedup": 90.45986076259834
+  },
+  "DINOv2|MedSAM": {
+   "library": 0.4991723239917326,
+   "features": 0.49917232399173245,
+   "relative_difference": 3.3361916454433007e-16,
+   "gram_seconds": 1.1381418704986572,
+   "feature_seconds": 0.012668848037719727,
+   "speedup": 89.8378342774338
+  },
+  "DINOv2|ResNet50": {
+   "library": 0.6894702657204138,
+   "features": 0.6894702657204137,
+   "relative_difference": 1.6102551187832684e-16,
+   "gram_seconds": 1.150627851486206,
+   "feature_seconds": 0.01256871223449707,
+   "speedup": 91.54699622512662
+  },
+  "DINOv2|SD-DIFT": {
+   "library": 0.746814070647179,
+   "features": 0.7468140706471789,
+   "relative_difference": 1.4866123554194047e-16,
+   "gram_seconds": 1.139021873474121,
+   "feature_seconds": 0.012667417526245117,
+   "speedup": 89.91744932337053
+  },
+  "SAM|MedSAM": {
+   "library": 0.6332100283749106,
+   "features": 0.6332100283749108,
+   "relative_difference": 3.5066501630571665e-16,
+   "gram_seconds": 1.145338535308838,
+   "feature_seconds": 0.012848377227783203,
+   "speedup": 89.14266097606234
+  },
+  "SAM|ResNet50": {
+   "library": 0.6768315150022399,
+   "features": 0.6768315150022398,
+   "relative_difference": 1.640324068865916e-16,
+   "gram_seconds": 1.1462292671203613,
+   "feature_seconds": 0.012586593627929688,
+   "speedup": 91.06747234429459
+  },
+  "SAM|SD-DIFT": {
+   "library": 0.7661201434957179,
+   "features": 0.7661201434957177,
+   "relative_difference": 2.898300048760856e-16,
+   "gram_seconds": 1.153477668762207,
+   "feature_seconds": 0.012625694274902344,
+   "speedup": 91.35954377218823
+  },
+  "MedSAM|ResNet50": {
+   "library": 0.5319451246925812,
+   "features": 0.531945124692581,
+   "relative_difference": 2.087100667135112e-16,
+   "gram_seconds": 1.152393102645874,
+   "feature_seconds": 0.0126495361328125,
+   "speedup": 91.10160962002412
+  },
+  "MedSAM|SD-DIFT": {
+   "library": 0.6193061720377709,
+   "features": 0.6193061720377709,
+   "relative_difference": 0.0,
+   "gram_seconds": 1.1423280239105225,
+   "feature_seconds": 0.012601852416992188,
+   "speedup": 90.64762751627062
+  },
+  "ResNet50|SD-DIFT": {
+   "library": 0.7652235046405648,
+   "features": 0.7652235046405639,
+   "relative_difference": 1.1606784348806876e-15,
+   "gram_seconds": 1.1462228298187256,
+   "feature_seconds": 0.01364898681640625,
+   "speedup": 83.9786018725545
+  },
+  "self|FetalCLIP": {
+   "library": 68639.00214291381,
+   "features": 68639.0021429138,
+   "relative_difference": 2.1200650904085396e-16
+  },
+  "self|DINOv2": {
+   "library": 9428.608962077047,
+   "features": 9428.608962077047,
+   "relative_difference": 0.0
+  },
+  "self|SAM": {
+   "library": 9501.14791624102,
+   "features": 9501.147916241021,
+   "relative_difference": 1.9144943532944292e-16
+  },
+  "self|MedSAM": {
+   "library": 6919.8719691795095,
+   "features": 6919.871969179508,
+   "relative_difference": 2.628646038029999e-16
+  },
+  "self|ResNet50": {
+   "library": 54404.17008648653,
+   "features": 54404.17008648655,
+   "relative_difference": 4.0121690686302943e-16
+  },
+  "self|SD-DIFT": {
+   "library": 86743.08882882263,
+   "features": 86743.08882882266,
+   "relative_difference": 3.3551757090604325e-16
+  }
+ },
+ "worst_relative_difference": 1.1606784348806876e-15,
+ "equal_to_float64": true,
+ "median_speedup": 90.45986076259834,
+ "configuration": {
+  "cohort": "FETAL_PLANES",
+  "row_count": 4000,
+  "pooling": "native",
+  "analysis_space": "standardise -> 150 components -> unwhitened",
+  "width": null,
+  "width_criterion": "majority_crossing",
+  "k": null,
+  "chance_level": null,
+  "encoder_order": [
+   "FetalCLIP",
+   "DINOv2",
+   "SAM",
+   "MedSAM",
+   "ResNet50",
+   "SD-DIFT"
+  ],
+  "commit": "10aed6bc32bf319d41803ee929693255ea43b018",
+  "frozen_config": "midl_frozen_config.json",
+  "frozen_on": "2026-11-05"
+ }
+}

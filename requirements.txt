@@ -1,5 +1,11 @@
-numpy>=1.20
-torch>=1.9
-scikit-learn>=1.0
-pandas>=1.3
+# Synchronized with pyproject.toml [project] dependencies.
+# For encoder embedding/fine-tuning, install the "encoders" extra:
+#   pip install -e ".[encoders]"
+numpy>=1.24.4
+pandas>=1.5.1
+scikit-learn>=1.4.0
+scipy>=1.10.1
+joblib==1.5.2
+threadpoolctl==3.6.0
+pyyaml==6.0.3
 matplotlib>=3.4

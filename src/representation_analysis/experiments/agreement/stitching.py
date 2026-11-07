@@ -418,6 +418,22 @@ class Stitching:
         return PCA(min(width, *scaled.shape), whiten=True,
                    random_state=self.probes.seed).fit_transform(scaled)
 
+    def load_spaces_for_features(self, features: dict, encoders: list, width: int | None = None) -> dict:
+        """Build the shared space from already-loaded features, not from cache.
+
+        Used by analysis classes that already have the feature matrices in memory.
+        Each encoder's features are standardised and reduced to ``width`` components
+        using this module's randomized-PCA path, which is the one the published
+        retention numbers come from.
+        """
+        spaces = {}
+        for name in encoders:
+            if name not in features:
+                raise KeyError(f"encoder {name} not in provided features")
+            spaces[name] = self.reduced(features[name], whiten=True, width=width)
+            print("  %-14s %s" % (name, spaces[name].shape), flush=True)
+        return spaces
+
     def standardised(self, features: np.ndarray) -> np.ndarray:
         """No reduction at all, which is the configuration the paper's probe results use.
 
@@ -491,8 +507,7 @@ class Stitching:
 
         return make_pipeline(
             StandardScaler(),
-            LogisticRegression(C=self.probes.logistic_c, max_iter=self.probes.max_iter,
-                               multi_class="multinomial")).fit(rows, labels)
+            LogisticRegression(C=self.probes.logistic_c, max_iter=self.probes.max_iter)).fit(rows, labels)
 
     @staticmethod
     def balanced_accuracy(truth: np.ndarray, prediction: np.ndarray) -> float:
@@ -651,7 +666,11 @@ class Stitching:
         from ...config import CATCH_ALL
 
         kept = np.ones(cohort.n_frames, dtype=bool)
-        named = cohort.operator.astype(int) != cohort.operator_names.index(CATCH_ALL)
+        named = (
+            cohort.operator.astype(int) != cohort.operator_names.index(CATCH_ALL)
+            if cohort.operator_names and CATCH_ALL in cohort.operator_names
+            else kept
+        )
         found = [Property("plane", cohort.plane.astype(int), kept),
                  Property("scanner", cohort.machine.astype(int), kept),
                  Property("operator", cohort.operator.astype(int), kept & named)]
@@ -1178,3 +1197,156 @@ class Stitching:
                 "mean_chance": float(np.nanmean(chances)),
                 "excess_over_chance": float(np.nanmean(shares) - np.nanmean(chances))}
         return out
+
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+from representation_analysis.inputs import FrameSource
+from representation_analysis.measures import ProbeSuite
+from representation_analysis.experiments.agreement.stitching import Stitching
+
+@analyses.register()
+class StitchingAnalysis(Analysis):
+    """All-pairs stitching retention matrix for plane classification."""
+    name = "stitch_matrix"
+    design = "All-pairs stitching retention matrix for plane classification."
+    requires = Requirements(
+        columns=("plane", "patient"),
+        min_encoders=2,
+        description="pairwise retention matrix needs plane labels and patient grouping"
+    )
+
+    def __init__(self, config: Config | None = None, width: int = 150,
+                 include_catch_all: bool = False) -> None:
+        super().__init__(config)
+        self.width = width
+        self.include_catch_all = include_catch_all
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--cache", type=Path,
+                            help="Cache directory (default: cohort's text-filled cache)")
+        parser.add_argument("--labels", type=Path,
+                            help="Labels file path (default: cohort's default)")
+        parser.add_argument("--encoders", nargs="*",
+                            help="Encoder names (default: paper audit set)")
+        parser.add_argument("--width", type=int, default=150,
+                            help="PCA width (default: 150)")
+        parser.add_argument("--include-catch-all", action="store_true",
+                            help="Keep the catch-all machine frames")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        plane = np.asarray(labels.plane).astype(int)
+        patient = np.asarray(labels.patient).astype(str)
+
+        stitching_obj = Stitching(self.config, width=self.width)
+        spaces = stitching_obj.load_spaces_for_features(features, encoders, self.width)
+        matrix = stitching_obj.matrix(spaces, plane, patient)
+
+        report = matrix.as_json()
+        report["groupings"] = stitching_obj.groupings(matrix)
+
+        summary = report["summary"]
+        return {
+            "n_frames": labels.n_frames,
+            "width": self.width,
+            "include_catch_all": self.include_catch_all,
+            "encoders": encoders,
+            "summary": summary,
+            "per_pair": report.get("stitched", {}),
+            "groupings": report["groupings"],
+        }
+
+
+@analyses.register()
+class StitchingPropertyAnalysis(Analysis):
+    """Read the plane-stitching maps with scanner, operator and sub-plane probes."""
+    name = "property_stitch"
+    design = "Read the plane-stitching maps with scanner, operator and sub-plane probes."
+    requires = Requirements(
+        columns=("plane", "patient", "machine", "operator"),
+        min_encoders=2,
+        description="property stitching needs plane/patient/machine/operator columns"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        width: str = "150",
+        metric: str = "balanced",
+        givers: list[str] | None = None,
+    ) -> None:
+        super().__init__(config)
+        self.width = width
+        self.metric = metric
+        self.givers = givers
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--cache", type=Path, default=None,
+                            help="Cache directory (default: cohort's text-filled cache)")
+        parser.add_argument("--labels", type=Path,
+                            help="Labels file path (default: cohort's default)")
+        parser.add_argument("--encoders", nargs="*",
+                            help="Encoder names (default: paper audit set)")
+        parser.add_argument("--width", default="150",
+                            help="Whitened PCA width or 'full' (default: 150)")
+        parser.add_argument("--metric", default="balanced",
+                            choices=["balanced", "top1"],
+                            help="Scoring metric")
+        parser.add_argument("--givers", nargs="*", default=None,
+                            help="Restrict giver encoders to split pairs across jobs")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        width_val = 0 if str(self.width).lower() == "full" else int(self.width)
+        stitching_obj = Stitching(self.config, width=width_val if width_val > 0 else WIDTH)
+        spaces = (
+            {name: stitching_obj.standardised(features[name]) for name in encoders}
+            if width_val <= 0
+            else stitching_obj.load_spaces_for_features(features, encoders, width_val)
+        )
+        properties = stitching_obj.properties(labels)
+        groups = labels.patient
+
+        probe = ProbeSuite(self.config)
+        scores = stitching_obj.score_all(
+            spaces, properties, groups,
+            givers=self.givers or encoders, metric=self.metric
+        )
+
+        width = int(next(iter(spaces.values())).shape[1])
+        report = {
+            "design": __doc__,
+            "probe": probe.label,
+            "pca_dim": width,
+            "width_setting": self.width,
+            "metric": self.metric,
+            "n_frames_restricted": labels.n_frames,
+            "encoders": list(spaces),
+            "properties": {
+                p.name: {
+                    "levels": p.levels,
+                    "n_rows": int(p.valid.sum()),
+                    "balanced_chance": p.balanced_chance,
+                    "majority": p.majority,
+                }
+                for p in properties
+            },
+            "rows": [score.as_dict() for score in scores],
+            "summary": stitching_obj.summarise(scores),
+        }
+        return report

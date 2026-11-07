@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
-from ..registry import Registry
+from ..registry import encoders
 
 
 class Transform(str, Enum):
@@ -343,7 +343,6 @@ ENCODERS: tuple[Encoder, ...] = (
 )
 """Every loadable encoder."""
 
-encoders: Registry = Registry("encoder")
 """Every declared encoder, by name, and the way to add one from outside this file.
 
 The registry was closed: ``ENCODERS`` is a module-level tuple and the ``register`` the released

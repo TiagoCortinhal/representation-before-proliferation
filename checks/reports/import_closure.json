@@ -1,5 +1,5 @@
 {
- "n_files": 146,
+ "n_files": 106,
  "roots": [
   "src/representation_analysis",
   "scratch_midl",
@@ -7,12 +7,29 @@
   "scripts"
  ],
  "files": {
-  "src/representation_analysis/__init__.py": {
+  "src/representation_analysis/__init__.py": {},
+  "src/representation_analysis/cli.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
    },
-   "importlib": {
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "inspect": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
     "kind": "stdlib",
     "where": ""
    }
@@ -25,11 +42,11 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pandas": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pandas/__init__.py"
    }
   },
   "src/representation_analysis/cohorts/base.py": {
@@ -47,11 +64,11 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pandas": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pandas/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -69,7 +86,7 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -83,7 +100,57 @@
    },
    "pandas": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pandas/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/cohorts/fp_labels.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/cohorts/hc18.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pandas": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pandas/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/cohorts/labels.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "abc": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -97,18 +164,33 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pandas": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pandas/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "src/representation_analysis/config.py": {
+  "src/representation_analysis/config/__init__.py": {},
+  "src/representation_analysis/config/paths.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "os": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/config/settings.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -125,13 +207,21 @@
     "kind": "stdlib",
     "where": ""
    },
+   "importlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
    "io": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
     "kind": "stdlib",
     "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "os": {
     "kind": "stdlib",
@@ -149,87 +239,21 @@
     "kind": "stdlib",
     "where": ""
    },
+   "subprocess": {
+    "kind": "stdlib",
+    "where": ""
+   },
    "sys": {
     "kind": "stdlib",
     "where": ""
    },
    "threadpoolctl": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/threadpoolctl.py"
-   }
-  },
-  "src/representation_analysis/controls.py": {
-   "PIL": {
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/threadpoolctl.py"
+   },
+   "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "src/representation_analysis/data.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/embedding.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
    }
   },
   "src/representation_analysis/encoders/__init__.py": {},
@@ -247,12 +271,12 @@
     "where": ""
    },
    "diffusers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "os": {
     "kind": "stdlib",
@@ -260,15 +284,15 @@
    },
    "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
    },
    "torchvision": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torchvision/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torchvision/__init__.py"
    },
    "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
+    "kind": "MISSING",
+    "where": ""
    }
   },
   "src/representation_analysis/encoders/loading.py": {
@@ -286,7 +310,7 @@
    },
    "huggingface_hub": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/huggingface_hub/__init__.py"
    },
    "model": {
     "kind": "expected-elsewhere",
@@ -294,11 +318,11 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "open_clip": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "os": {
     "kind": "stdlib",
@@ -310,19 +334,19 @@
    },
    "timm": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/timm/__init__.py"
    },
    "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
    },
    "torchvision": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torchvision/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torchvision/__init__.py"
    },
    "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
+    "kind": "MISSING",
+    "where": ""
    }
   },
   "src/representation_analysis/encoders/registry.py": {
@@ -358,18 +382,18 @@
    },
    "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
    },
    "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "typing": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "src/representation_analysis/encoders_zoo.py": {
+  "src/representation_analysis/encoders/zoo.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -388,7 +412,124 @@
    }
   },
   "src/representation_analysis/experiments/__init__.py": {},
-  "src/representation_analysis/experiments/adaptation.py": {
+  "src/representation_analysis/experiments/agreement/__init__.py": {},
+  "src/representation_analysis/experiments/agreement/cka.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "itertools": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "time": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/experiments/agreement/decodability.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "time": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/experiments/agreement/lineage.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "collections": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "typing": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "yaml": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/yaml/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/agreement/matched_floor.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "itertools": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/agreement/property_stitch.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -399,23 +540,105 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/agreement/random_networks.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
    },
-   "torch": {
+   "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    }
   },
-  "src/representation_analysis/experiments/detector_masks.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
+  "src/representation_analysis/experiments/agreement/rsa.py": {
    "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "itertools": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/agreement/site_shift.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   },
+   "typing": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/experiments/agreement/stitching.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
     "kind": "stdlib",
     "where": ""
    },
@@ -427,9 +650,173 @@
     "kind": "stdlib",
     "where": ""
    },
+   "math": {
+    "kind": "stdlib",
+    "where": ""
+   },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/concepts/__init__.py": {},
+  "src/representation_analysis/experiments/concepts/erasure.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "collections": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/concepts/geometry.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "scipy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/scipy/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/frames/__init__.py": {},
+  "src/representation_analysis/experiments/frames/block_m.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/frames/controls.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/frames/detector_masks.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "collections": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "os": {
     "kind": "stdlib",
@@ -438,72 +825,52 @@
    "pathlib": {
     "kind": "stdlib",
     "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    }
   },
-  "src/representation_analysis/experiments/erasure.py": {
+  "src/representation_analysis/experiments/frames/frame_cache.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
    },
-   "collections": {
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "hashlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
     "kind": "stdlib",
     "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   }
-  },
-  "src/representation_analysis/experiments/external.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
    },
-   "scipy": {
+   "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    }
   },
-  "src/representation_analysis/experiments/geometry.py": {
+  "src/representation_analysis/experiments/frames/head_masks.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
    "__future__": {
     "kind": "stdlib",
     "where": ""
    },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "src/representation_analysis/experiments/head_masks.py": {
-   "__future__": {
+   "argparse": {
     "kind": "stdlib",
     "where": ""
    },
@@ -529,27 +896,412 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
    },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
    "sklearn": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
    },
    "struct": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "src/representation_analysis/experiments/lineage.py": {
+  "src/representation_analysis/experiments/frames/head_windows.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
    },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/frames/pixels.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
    "collections": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/frames/spectrum.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/frames/text_masks.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "paddleocr": {
+    "kind": "expected-elsewhere",
+    "where": "the OCR engine behind the text detector; the masks it produced are shipped, so nothing in this tree needs to run it again"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "re": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/maps/__init__.py": {},
+  "src/representation_analysis/experiments/maps/radial.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "math": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/maps/spatial.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "torch": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
+   },
+   "transformers": {
+    "kind": "MISSING",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/experiments/maps/within_frame.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "scipy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/scipy/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/transfer/__init__.py": {},
+  "src/representation_analysis/experiments/transfer/adaptation.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "torch": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/transfer/external.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "scipy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/scipy/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   }
+  },
+  "src/representation_analysis/experiments/transfer/external_analysis.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/experiments/transfer/training.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "collections": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "torch": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
+   }
+  },
+  "src/representation_analysis/figures/__init__.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "matplotlib": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/matplotlib/__init__.py"
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "typing": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/inputs/__init__.py": {},
+  "src/representation_analysis/inputs/embedding.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "time": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/inputs/frames.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
     "kind": "stdlib",
     "where": ""
    },
@@ -559,22 +1311,55 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
+   }
+  },
+  "src/representation_analysis/measures/__init__.py": {},
+  "src/representation_analysis/measures/probes.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
    },
    "typing": {
     "kind": "stdlib",
     "where": ""
-   },
-   "yaml": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/yaml/__init__.py"
    }
   },
-  "src/representation_analysis/experiments/matched_floor.py": {
+  "src/representation_analysis/measures/resampling.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "typing": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "src/representation_analysis/measures/similarity.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -587,139 +1372,64 @@
     "kind": "stdlib",
     "where": ""
    },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
-   }
-  },
-  "src/representation_analysis/experiments/property_stitch.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
    },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
+   "scipy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/scipy/__init__.py"
    },
    "sklearn": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   },
+   "typing": {
+    "kind": "stdlib",
+    "where": ""
    }
   },
-  "src/representation_analysis/experiments/random_networks.py": {
+  "src/representation_analysis/measures/space.py": {
    "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
     "kind": "stdlib",
     "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
-   }
-  },
-  "src/representation_analysis/experiments/rsa.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   }
-  },
-  "src/representation_analysis/experiments/stitching.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "math": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
    },
    "sklearn": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
    }
   },
-  "src/representation_analysis/experiments/text_masks.py": {
+  "src/representation_analysis/registry/__init__.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
    },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "paddleocr": {
-    "kind": "expected-elsewhere",
-    "where": "the OCR engine behind the text detector; the masks it produced are shipped, so nothing in this tree needs to run it again"
-   },
-   "re": {
+   "typing": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "src/representation_analysis/fp_labels.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/legacy/cohorts/__init__.py": {},
-  "src/representation_analysis/legacy/cohorts/african.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pandas": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
-   }
-  },
-  "src/representation_analysis/legacy/cohorts/base.py": {
+  "src/representation_analysis/registry/analysis_base.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -732,164 +1442,69 @@
     "kind": "stdlib",
     "where": ""
    },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pandas": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
+   "json": {
+    "kind": "stdlib",
+    "where": ""
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
-   }
-  },
-  "src/representation_analysis/legacy/cohorts/brain_subplanes.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
    },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
+   "typing": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "src/representation_analysis/legacy/cohorts/fetal_planes.py": {
+  "src/representation_analysis/verification/__init__.py": {
    "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "pandas": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/legacy/cohorts/ucl.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pandas": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/legacy/encoders/__init__.py": {},
-  "src/representation_analysis/legacy/encoders/dift.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "diffusers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "os": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   },
-   "torchvision": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torchvision/__init__.py"
-   },
-   "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
-   }
-  },
-  "src/representation_analysis/legacy/encoders/loading.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "huggingface_hub": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py"
-   },
-   "model": {
-    "kind": "expected-elsewhere",
-    "where": "MOFO's own repository, inserted on sys.path at load time from $MOFO_CODE; it is third-party code that is not vendored and must not be"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "open_clip": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py"
-   },
-   "os": {
     "kind": "stdlib",
     "where": ""
    },
    "sys": {
     "kind": "stdlib",
     "where": ""
-   },
-   "timm": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py"
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   },
-   "torchvision": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torchvision/__init__.py"
-   },
-   "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
    }
   },
-  "src/representation_analysis/legacy/encoders/registry.py": {
+  "checks/check_analysis_contract.py": {
    "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "tempfile": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_cache_reextraction.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
     "kind": "stdlib",
     "where": ""
    },
@@ -897,13 +1512,517 @@
     "kind": "stdlib",
     "where": ""
    },
-   "enum": {
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "os": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "src/representation_analysis/legacy/environment.py": {
+  "checks/check_checks.py": {
    "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "os": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "subprocess": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_cohort_labels.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "tempfile": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_cohort_metadata.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_cross_twins.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "time": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_crosscheck.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
+   },
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_dift_noise_keying.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "os": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_encoder_closure.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_evidence_regime.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "ast": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "collections": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
+   },
+   "struct": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_floor_shard_identity.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "math": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_hc18_cohort.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_head_masks.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_head_windows.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "collections": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_host_guard.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "contextlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "equivalence": {
+    "kind": "local",
+    "where": "checks/equivalence.py"
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "os": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "socket": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_no_pointer_reads.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "equivalence": {
+    "kind": "local",
+    "where": "checks/equivalence.py"
+   },
+   "hashlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "tempfile": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_public_api_surface.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "ast": {
     "kind": "stdlib",
     "where": ""
    },
@@ -911,131 +2030,28 @@
     "kind": "stdlib",
     "where": ""
    },
-   "os": {
+   "json": {
     "kind": "stdlib",
     "where": ""
    },
-   "platform": {
+   "pathlib": {
     "kind": "stdlib",
     "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
     "where": ""
    },
-   "threadpoolctl": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/threadpoolctl.py"
-   }
-  },
-  "src/representation_analysis/legacy/experiments/__init__.py": {},
-  "src/representation_analysis/legacy/experiments/lineage.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "typing": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "yaml": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/yaml/__init__.py"
-   }
-  },
-  "src/representation_analysis/legacy/experiments/stitching.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "src/representation_analysis/legacy/fp_labels.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "typing": {
+   "types": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "src/representation_analysis/legacy/paths.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "os": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/legacy/probing.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "src/representation_analysis/legacy/scripts/run_brain_subplane.py": {
+  "checks/check_radial.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -1044,13 +2060,17 @@
     "kind": "stdlib",
     "where": ""
    },
+   "equivalence": {
+    "kind": "local",
+    "where": "checks/equivalence.py"
+   },
    "json": {
     "kind": "stdlib",
     "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -1058,10 +2078,72 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
    }
   },
-  "src/representation_analysis/legacy/scripts/run_lineage.py": {
+  "checks/check_random_spec_route.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "ast": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "inspect": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "textwrap": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "torch": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
+   }
+  },
+  "checks/check_registry.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -1080,10 +2162,52 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
    }
   },
-  "src/representation_analysis/legacy/scripts/run_robustness_row.py": {
+  "checks/check_required_paths.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "equivalence": {
+    "kind": "local",
+    "where": "checks/equivalence.py"
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "os": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "subprocess": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/check_spectrum.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -1098,7 +2222,7 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -1106,988 +2230,22 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "src/representation_analysis/legacy/spaces.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/paths.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "os": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/pixels.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   }
-  },
-  "src/representation_analysis/probes.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "typing": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/probing.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "src/representation_analysis/resampling.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "typing": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/similarity.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "typing": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/space.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "src/representation_analysis/spaces.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "src/representation_analysis/training.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   }
-  },
-  "src/representation_analysis/verification_state.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
    },
    "sys": {
     "kind": "stdlib",
     "where": ""
    }
   },
-  "scratch_midl/agreement_baselines.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cka_nulls": {
-    "kind": "local",
-    "where": "scratch_midl/cka_nulls.py"
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/aloka_masks.py": {
+  "checks/check_untrained.py": {
    "PIL": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
    },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/aprime_probe.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "scratch_midl/aprime_show.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/bprime_sweep.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "controls_ab_prime": {
-    "kind": "local",
-    "where": "scratch_midl/controls_ab_prime.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/cka_nulls.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "fasthsic": {
-    "kind": "local",
-    "where": "scratch_midl/fasthsic.py"
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   }
-  },
-  "scratch_midl/controls_ab_prime.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/cv_distances.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/cv_followup.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cv_distances": {
-    "kind": "local",
-    "where": "scratch_midl/cv_distances.py"
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/d0_ceiling_jackknife.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cv_distances": {
-    "kind": "local",
-    "where": "scratch_midl/cv_distances.py"
-   },
-   "cv_followup": {
-    "kind": "local",
-    "where": "scratch_midl/cv_followup.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/d0_partial_disjoint.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cv_distances": {
-    "kind": "local",
-    "where": "scratch_midl/cv_distances.py"
-   },
-   "cv_followup": {
-    "kind": "local",
-    "where": "scratch_midl/cv_followup.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/d0_rsa_variants.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/detector_masks_local.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "collections": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "os": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/donor_audit.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/e1_shift.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/env_probe.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "os": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "site": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/extract_controlled.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/fasthsic.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/h0_balanced.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cv_distances": {
-    "kind": "local",
-    "where": "scratch_midl/cv_distances.py"
-   },
-   "cv_followup": {
-    "kind": "local",
-    "where": "scratch_midl/cv_followup.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/h0_nested_jackknife.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cv_distances": {
-    "kind": "local",
-    "where": "scratch_midl/cv_distances.py"
-   },
-   "cv_followup": {
-    "kind": "local",
-    "where": "scratch_midl/cv_followup.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "h0_balanced": {
-    "kind": "local",
-    "where": "scratch_midl/h0_balanced.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/h0_report.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
@@ -2102,1001 +2260,19 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i0_geometry_controls.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
    },
-   "sklearn": {
+   "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i1_dense_maps.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
+   "stamp": {
     "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   },
-   "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
-   }
-  },
-  "scratch_midl/i1_maskgeom.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i1_occlusion.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "i1_dense_maps": {
-    "kind": "local",
-    "where": "scratch_midl/i1_dense_maps.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   },
-   "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
-   }
-  },
-  "scratch_midl/i1_tokennorm.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "i1_dense_maps": {
-    "kind": "local",
-    "where": "scratch_midl/i1_dense_maps.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   },
-   "transformers": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py"
-   }
-  },
-  "scratch_midl/i2_i3_spatial.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "fasthsic": {
-    "kind": "local",
-    "where": "scratch_midl/fasthsic.py"
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i4_swap_map.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   }
-  },
-  "scratch_midl/i4b_figure.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cmcrameri": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/cmcrameri/__init__.py"
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i4b_swap_arms.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   }
-  },
-  "scratch_midl/i4c_figure.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cmcrameri": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/cmcrameri/__init__.py"
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i4d_dose.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "scipy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   }
-  },
-  "scratch_midl/i4e_dose_figure.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i4f_median_map.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cmcrameri": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/cmcrameri/__init__.py"
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i5_figure.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i6_agreement_preview.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "cmcrameri": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/cmcrameri/__init__.py"
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/i7_pca_rgb_preview.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "matplotlib": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/midl_core.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "scratch_midl/midl_gate.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/p64_overlap.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/p64_probe.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "sys": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scratch_midl/usfm_check.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
-   },
-   "env_probe": {
-    "kind": "local",
-    "where": "scratch_midl/env_probe.py"
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
+    "where": "checks/stamp.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3104,7 +2280,11 @@
    },
    "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
+   },
+   "traceback": {
+    "kind": "stdlib",
+    "where": ""
    }
   },
   "checks/equivalence.py": {
@@ -3122,11 +2302,15 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
+   },
+   "stamp": {
+    "kind": "local",
+    "where": "checks/stamp.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3152,7 +2336,7 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3160,7 +2344,7 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3168,13 +2352,13 @@
    },
    "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
    }
   },
   "checks/equivalence_base.py": {
    "PIL": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
    },
    "__future__": {
     "kind": "stdlib",
@@ -3185,8 +2369,8 @@
     "where": ""
    },
    "detector_masks_local": {
-    "kind": "local",
-    "where": "scratch_midl/detector_masks_local.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "equivalence": {
     "kind": "local",
@@ -3197,12 +2381,12 @@
     "where": ""
    },
    "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3210,7 +2394,7 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3220,7 +2404,7 @@
   "checks/equivalence_controls.py": {
    "PIL": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
    },
    "__future__": {
     "kind": "stdlib",
@@ -3234,9 +2418,13 @@
     "kind": "local",
     "where": "checks/equivalence.py"
    },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3244,7 +2432,7 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3274,7 +2462,7 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3282,7 +2470,7 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3290,7 +2478,7 @@
    },
    "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
    }
   },
   "checks/equivalence_external.py": {
@@ -3310,9 +2498,13 @@
     "kind": "local",
     "where": "checks/equivalence.py"
    },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3320,7 +2512,45 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/equivalence_generation_a.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3341,16 +2571,16 @@
     "where": "checks/equivalence.py"
    },
    "h0_balanced": {
-    "kind": "local",
-    "where": "scratch_midl/h0_balanced.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "h0_nested_jackknife": {
-    "kind": "local",
-    "where": "scratch_midl/h0_nested_jackknife.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3358,7 +2588,45 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/equivalence_legacy_ports.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "dataclasses": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sklearn": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3379,8 +2647,8 @@
     "where": ""
    },
    "e1_shift": {
-    "kind": "local",
-    "where": "scratch_midl/e1_shift.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "equivalence": {
     "kind": "local",
@@ -3388,7 +2656,7 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3396,15 +2664,15 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "scipy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/scipy/__init__.py"
    },
    "sklearn": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3429,12 +2697,12 @@
     "where": "checks/equivalence.py"
    },
    "midl_core": {
-    "kind": "local",
-    "where": "scratch_midl/midl_core.py"
+    "kind": "MISSING",
+    "where": ""
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3442,11 +2710,45 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "scipy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/scipy/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/equivalence_spatial.py": {
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "equivalence": {
+    "kind": "local",
+    "where": "checks/equivalence.py"
+   },
+   "i1_dense_maps": {
+    "kind": "MISSING",
+    "where": ""
+   },
+   "json": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
    },
    "sys": {
     "kind": "stdlib",
@@ -3472,7 +2774,7 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
@@ -3480,11 +2782,11 @@
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
    "sklearn": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sklearn/__init__.py"
    },
    "sys": {
     "kind": "stdlib",
@@ -3547,16 +2849,12 @@
     "where": ""
    }
   },
-  "scripts/build_masks.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
+  "checks/stamp.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
    },
-   "argparse": {
+   "datetime": {
     "kind": "stdlib",
     "where": ""
    },
@@ -3564,33 +2862,7 @@
     "kind": "stdlib",
     "where": ""
    },
-   "multiprocessing": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scripts/convert_ultrasam.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
+   "os": {
     "kind": "stdlib",
     "where": ""
    },
@@ -3598,119 +2870,87 @@
     "kind": "stdlib",
     "where": ""
    },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "torch": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   }
-  },
-  "scripts/embed_cohort.py": {
-   "__future__": {
+   "platform": {
     "kind": "stdlib",
     "where": ""
    },
-   "argparse": {
+   "socket": {
     "kind": "stdlib",
     "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/embed_masked.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/fetch_weights.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "gdown": {
-    "kind": "expected-elsewhere",
-    "where": "an optional download helper used only by scripts/fetch_weights.py"
-   },
-   "huggingface_hub": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "re": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
    },
    "subprocess": {
     "kind": "stdlib",
     "where": ""
    },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   }
+  },
+  "checks/usfm_cache_reproduction.py": {
+   "PIL": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PIL/__init__.py"
+   },
+   "__future__": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "equivalence": {
+    "kind": "local",
+    "where": "checks/equivalence.py"
+   },
+   "numpy": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
+   },
+   "os": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "pathlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "representation_analysis": {
+    "kind": "installed",
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
+   },
+   "sys": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "timm": {
+    "kind": "installed",
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/timm/__init__.py"
+   },
    "torch": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py"
-   },
-   "urllib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "yaml": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/yaml/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/torch/__init__.py"
    }
   },
-  "scripts/rebuild_masks.py": {
+  "checks/verify_refactor.py": {
    "__future__": {
     "kind": "stdlib",
     "where": ""
    },
    "argparse": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "ast": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "importlib": {
+    "kind": "stdlib",
+    "where": ""
+   },
+   "io": {
     "kind": "stdlib",
     "where": ""
    },
@@ -3720,712 +2960,65 @@
    },
    "numpy": {
     "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
+    "where": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/numpy/__init__.py"
    },
    "pathlib": {
     "kind": "stdlib",
     "where": ""
    },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/recheck_text.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
+   "pyflakes": {
+    "kind": "MISSING",
     "where": ""
    },
    "representation_analysis": {
     "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_adaptation.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_brain_subplane.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_cka.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scripts/run_controlled_extraction.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_crop_retention.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "yaml": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/yaml/__init__.py"
-   }
-  },
-  "scripts/run_decodability.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scripts/run_external.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_head_masks.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_leace_diagnostic.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scripts/run_lineage.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_matched_floor.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_operator_shift.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_patch64.py": {
-   "PIL": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
-   },
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pandas": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/pandas/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scripts/run_pixel_convergence.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "time": {
-    "kind": "stdlib",
-    "where": ""
-   }
-  },
-  "scripts/run_property_stitch.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "sklearn": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py"
-   }
-  },
-  "scripts/run_random_networks.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_robustness_row.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
+    "where": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/src/representation_analysis/__init__.py"
    },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_rsa.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "itertools": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_rsa_pixels.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/run_stitch_matrix.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/summarise_finetune.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "math": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   }
-  },
-  "scripts/verify_paper_values.py": {
-   "__future__": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "acquisition_audit": {
-    "kind": "expected-elsewhere",
-    "where": "the frozen release tree; the scratch scripts import it by design and are kept unchanged, so this is history rather than a dependency"
-   },
-   "argparse": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "contextlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "dataclasses": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "hashlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "json": {
+   "subprocess": {
     "kind": "stdlib",
     "where": ""
    },
-   "math": {
+   "sys": {
     "kind": "stdlib",
     "where": ""
-   },
-   "numpy": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py"
-   },
-   "pathlib": {
-    "kind": "stdlib",
-    "where": ""
-   },
-   "representation_analysis": {
-    "kind": "installed",
-    "where": "/home/tiago/.openclaw/workspace/main/repro_refactor/representation-before-proliferation-main/src/representation_analysis/__init__.py"
-   },
-   "yaml": {
-    "kind": "installed",
-    "where": "/home/tiago/anaconda3/envs/midl_refactor/lib/python3.11/site-packages/yaml/__init__.py"
    }
   }
  },
- "missing": {},
+ "missing": {
+  "diffusers": [
+   "src/representation_analysis/encoders/dift.py"
+  ],
+  "transformers": [
+   "src/representation_analysis/encoders/dift.py",
+   "src/representation_analysis/encoders/loading.py",
+   "src/representation_analysis/encoders/ultrasam.py",
+   "src/representation_analysis/experiments/maps/spatial.py"
+  ],
+  "open_clip": [
+   "src/representation_analysis/encoders/loading.py"
+  ],
+  "detector_masks_local": [
+   "checks/equivalence_base.py"
+  ],
+  "midl_core": [
+   "checks/equivalence_base.py",
+   "checks/equivalence_similarity.py"
+  ],
+  "h0_balanced": [
+   "checks/equivalence_geometry.py"
+  ],
+  "h0_nested_jackknife": [
+   "checks/equivalence_geometry.py"
+  ],
+  "e1_shift": [
+   "checks/equivalence_probes.py"
+  ],
+  "i1_dense_maps": [
+   "checks/equivalence_spatial.py"
+  ],
+  "pyflakes": [
+   "checks/verify_refactor.py"
+  ]
+ },
  "syntax_errors": []
 }

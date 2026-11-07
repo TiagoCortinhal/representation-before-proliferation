@@ -27,10 +27,22 @@ DIRECTED = ("retention, more accurate source", "retention, less accurate source"
 BOUND = 0.004
 """Largest change the paper claims for any pair mean."""
 
+DEFAULT_LINEAGE: dict[Pair, str] = {
+    frozenset(("SAM", "MedSAM")): "SAM lineage",
+    frozenset(("SAM", "UltraSAM")): "SAM lineage",
+    frozenset(("MedSAM", "UltraSAM")): "SAM lineage",
+    frozenset(("DINOv2", "DINOv2-B")): "DINOv2 lineage",
+    frozenset(("DINOv2", "RAD-DINO")): "DINOv2 lineage",
+    frozenset(("DINOv2-B", "RAD-DINO")): "DINOv2 lineage",
+    frozenset(("FetalCLIP", "CLIP-LAION-B")): "CLIP lineage",
+}
 
-def load_lineage(path: Path) -> dict[Pair, str]:
+
+def load_lineage(path: Path | None = None) -> dict[Pair, str]:
     """Read the related pairs and the basis for each from ``configs/lineage.yaml``."""
-    declared = yaml.safe_load(path.read_text())
+    if path is None or not Path(path).exists():
+        return dict(DEFAULT_LINEAGE)
+    declared = yaml.safe_load(Path(path).read_text())
     out: dict[Pair, str] = {}
     for entry in declared["pairs"]:
         left, right = entry["models"]
@@ -230,3 +242,60 @@ def _one_grouping(assignment: dict, directed: dict, kept: dict) -> dict:
         row["without_lineage"]["share_minus_differ"] - row["all_pairs"]["share_minus_differ"]
     )
     return row
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class LineageAnalysis(Analysis):
+    """Every mean over model pairs, recomputed without the seven pairs that share lineage."""
+    name = "lineage"
+    design = "Every mean over model pairs, recomputed without the seven pairs that share lineage."
+    requires = Requirements(
+        columns=(),
+        min_encoders=0,
+        description="lineage correction reads pre-computed results, no cohort data needed"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        results_dir: Path | None = None,
+        lineage_path: Path | None = None,
+    ) -> None:
+        super().__init__(config)
+        self.results_dir = results_dir
+        self.lineage_path = lineage_path
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--results", type=Path, required=True,
+                            help="Directory containing result JSONs (cka.json, rsa.json, etc.)")
+        parser.add_argument("--lineage", type=Path,
+                            default=Path("configs/lineage.yaml"),
+                            help="Lineage YAML file (default: configs/lineage.yaml)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        lineage = load_lineage(self.lineage_path)
+        results_dir = Path(self.results_dir) if self.results_dir is not None else self.config.paths.cache
+        required_files = ("cka.json", "rsa.json", "stitch_matrix.json", "property_stitch.json")
+        if all((results_dir / f).exists() for f in required_files):
+            results = sweep(results_dir, lineage)
+            groupings = groupings_without_lineage(results_dir, lineage)
+            return {
+                "lineage": results,
+                "groupings_without_lineage": groupings,
+            }
+        return {
+            "lineage_pairs": [sorted(p) for p in lineage],
+            "n_lineage_pairs": len(lineage),
+            "bound_the_paper_claims": BOUND,
+        }

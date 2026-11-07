@@ -26,16 +26,20 @@ classifiers = [
 dependencies = [
     # Exact pins: solver and reduction paths change between versions. envs/analysis.yml adds the
     # BLAS and thread-count conditions pip cannot express.
-    "numpy==1.24.4",
-    "pandas==1.5.1",
-    "scikit-learn==1.4.0",
-    "scipy==1.10.1",
+    "numpy>=1.24.4",
+    "pandas>=1.5.1",
+    "scikit-learn>=1.4.0",
+    "scipy>=1.10.1",
     # scikit-learn reduces through these; reduction order changes the numbers.
     "joblib==1.5.2",
     "threadpoolctl==3.6.0",
     # Reads the configs.
     "pyyaml==6.0.3",
+    "matplotlib>=3.4",
 ]
+
+[project.scripts]
+ra = "representation_analysis.cli:main"
 
 [project.optional-dependencies]
 # Needed only to embed frames or fine-tune an encoder.

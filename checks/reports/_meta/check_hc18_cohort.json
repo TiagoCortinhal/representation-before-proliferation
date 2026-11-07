@@ -52,68 +52,13 @@
    "passed": true
   },
   {
-   "case": "999 frames",
-   "detail": "999",
-   "passed": true
-  },
-  {
-   "case": "806 subjects",
-   "detail": "806",
-   "passed": true
-  },
-  {
-   "case": "row order is sorted(image_name)",
-   "detail": "first: 000_HC.png, 001_HC.png, 002_HC.png",
-   "passed": true
-  },
-  {
-   "case": "plane maps Head to brain",
-   "detail": "['brain']",
-   "passed": true
-  },
-  {
-   "case": "machine is constant and declared",
-   "detail": "{'GE Voluson'}",
-   "passed": true
-  },
-  {
-   "case": "centre is constant and declared",
-   "detail": "{'Radboud UMC'}",
-   "passed": true
-  },
-  {
-   "case": "spacing is positive and finite everywhere",
-   "detail": "",
-   "passed": true
-  },
-  {
-   "case": "px_to_mm_rate varies per image",
-   "detail": "993 distinct over 999 frames, 0.049415..0.393280",
-   "passed": true
-  },
-  {
-   "case": "every frame path exists",
-   "detail": "",
-   "passed": true
-  },
-  {
-   "case": "row order equals the cache's recorded frame list",
-   "detail": "",
-   "passed": true
-  },
-  {
-   "case": "every encoder file has one row per frame",
-   "detail": "26 encoder files at 999 rows",
-   "passed": true
-  },
-  {
-   "case": "segmentation masks are absent from the landmark release",
-   "detail": "SKIPPED: 999 of 999 HC18 segmentation masks are absent under /mnt/data/tiago/hpc_datasets/MULTICENTRE_FET",
+   "case": "the dataset is present on this host",
+   "detail": "SKIPPED: no annotations/HC18 under /Volumes/2TB/backup01/representation-before-proliferation-refactor/data/MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026",
    "passed": null
   }
  ],
  "failures": [],
- "n_claims": 22,
+ "n_claims": 11,
  "n_failures": 0,
  "n_skipped": 1
 }

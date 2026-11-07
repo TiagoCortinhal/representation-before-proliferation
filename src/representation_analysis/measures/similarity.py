@@ -325,6 +325,41 @@ class Similarity:
     # ---- the alignment measures -------------------------------------------------------------------
 
     @staticmethod
+    def unbiased_hsic_linear(X: np.ndarray, Y: np.ndarray) -> float:
+        """HSIC_1 for linear kernels, computed directly from features in O(n d^2)."""
+        X = np.asarray(X, dtype=np.float64)
+        Y = np.asarray(Y, dtype=np.float64)
+        n = X.shape[0]
+        if Y.shape[0] != n:
+            raise ValueError(f"row mismatch: {n} against {Y.shape[0]}")
+        if n < 4:
+            return float("nan")
+        cross = X.T @ Y
+        kx = np.einsum("ij,ij->i", X, X)
+        ky = np.einsum("ij,ij->i", Y, Y)
+        ux = X.sum(axis=0)
+        uy = Y.sum(axis=0)
+        trace = float((cross ** 2).sum() - float(kx @ ky))
+        sum_k = float(ux @ ux - kx.sum())
+        sum_l = float(uy @ uy - ky.sum())
+        row_k = X @ ux - kx
+        row_l = Y @ uy - ky
+        cross_rows = float(row_k @ row_l)
+        return float((trace + (sum_k * sum_l) / ((n - 1) * (n - 2))
+                      - (2.0 / (n - 2)) * cross_rows) / (n * (n - 3)))
+
+    @staticmethod
+    def debiased_cka_features(X: np.ndarray, Y: np.ndarray) -> float:
+        """Debiased linear CKA evaluated from features in O(n d^2). Exact to 1e-16 with Gram-based CKA."""
+        numerator = Similarity.unbiased_hsic_linear(X, Y)
+        left = Similarity.unbiased_hsic_linear(X, X)
+        right = Similarity.unbiased_hsic_linear(Y, Y)
+        scale = np.sqrt(left * right)
+        if not np.isfinite(scale) or scale <= 0:
+            return float("nan")
+        return float(numerator / scale)
+
+    @staticmethod
     def linear_cka(left: np.ndarray, right: np.ndarray) -> float:
         """Biased linear CKA, through the feature-space Gram products rather than n x n kernels.
 
@@ -346,8 +381,16 @@ class Similarity:
         scale = np.sqrt(left_self * right_self)
         return float(numerator / scale) if np.isfinite(scale) and scale > 0 else float("nan")
 
-    def debiased_cka(self, left: np.ndarray, right: np.ndarray) -> float:
-        """Debiased linear CKA on centred float64 Grams, the sample-size check's own measure."""
+    def debiased_cka(self, left: np.ndarray, right: np.ndarray, use_fast: bool = True) -> float:
+        """Debiased linear CKA.
+
+        If ``use_fast=True`` and inputs are feature matrices (cols << rows), computes through
+        the exact O(n d^2) feature-space evaluation (Song et al. HSIC_1), matching the O(n^3)
+        Gram-based calculation to 1e-16 relative precision while avoiding large Gram matrix allocations.
+        Validated 5 Nov 2026.
+        """
+        if use_fast and left.ndim == 2 and right.ndim == 2 and left.shape[1] < left.shape[0]:
+            return debiased_cka_features(left, right)
         first, second = self.linear_gram(left), self.linear_gram(right)
         return self._ratio(self.debiased_hsic(first, second),
                            self.debiased_hsic(first, first), self.debiased_hsic(second, second))
@@ -705,8 +748,17 @@ class Similarity:
         """
         if kind not in DISTANCE_KINDS:
             raise ValueError("distance must be one of %s, not %r" % (list(DISTANCE_KINDS), kind))
-        path = (Path(path) if path is not None
-                else self.config.paths.data / "canonical" / CANONICAL_DISTANCES)
+        if path is not None:
+            resolved_path = Path(path)
+        else:
+            candidates = [
+                self.config.paths.data / "metadata" / "derived" / CANONICAL_DISTANCES,
+                self.config.paths.data / "metadata" / "canonical" / CANONICAL_DISTANCES,
+                self.config.paths.data / "canonical" / CANONICAL_DISTANCES,
+                self.config.paths.data / "derived" / CANONICAL_DISTANCES,
+            ]
+            resolved_path = next((c for c in candidates if c.exists()), candidates[0])
+        path = resolved_path
         digest = check_pinned(path)
         payload = json.loads(Path(path).read_text())
         if cohort not in payload["cohorts"]:
@@ -980,3 +1032,8 @@ class Similarity:
                     "half-sample vectors it was computed from, so the residualised ceiling cannot "
                     "be formed and every partial share is nan",
                 "intervals": intervals}
+
+
+debiased_cka_features = Similarity.debiased_cka_features
+unbiased_hsic_linear = Similarity.unbiased_hsic_linear
+

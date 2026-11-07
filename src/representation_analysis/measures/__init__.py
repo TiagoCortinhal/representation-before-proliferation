@@ -21,9 +21,10 @@ reaching here cannot pick it up by accident.
 from .probes import (  # noqa: F401
     CHANCE_STRIDE, CHUNK, NEIGHBOUR_K, TARGET_CLASSES, Fitted, ProbeSuite,
 )
-from .resampling import VERSION, Interval, Resampler  # noqa: F401
+from .resampling import VERSION, Interval, Resampler, encoder_bootstrap  # noqa: F401
 from .similarity import (  # noqa: F401
     ALIGNMENT_MEASURES, CANONICAL_DISTANCES, CEILING_SPLITS, DISTANCE_KINDS, NULL_DRAWS,
     PIXEL_BASELINE, RBF_SCALE, UNTRAINED_PREFIX, Categories, CategoryDistances, Similarity,
+    debiased_cka_features, unbiased_hsic_linear,
 )
-from .space import PRESCALINGS, ReleaseSpace, Space  # noqa: F401
+from .space import PRESCALINGS, ReleaseSpace, Space, WHITENED_IS_CANCELLED  # noqa: F401

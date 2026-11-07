@@ -319,8 +319,12 @@ class Controls:
                  grid: int = MASK_GRID):
         self.config = config or Config()
         self.probes = self.config.probes
-        self.root = (Path(controls_root) if controls_root is not None
-                     else self.config.paths.data / "out_controls")
+        if controls_root is not None:
+            self.root = Path(controls_root)
+        elif (self.config.paths.data / "masks" / "controls").exists():
+            self.root = self.config.paths.data / "masks" / "controls"
+        else:
+            self.root = self.config.paths.data / "out_controls"
         self.grid = int(grid)
         self._cones = None
         self._texts = None
@@ -948,4 +952,60 @@ class Controls:
                 "FETAL PLANES ships no pixel spacing, so tissue per pixel differs by scanner and "
                 "no mask or crop in this study equalises it. Any residual scanner decodability "
                 "may be a sampling-density effect rather than a representational one."),
+        }
+
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+from representation_analysis.inputs import FrameSource
+from representation_analysis.measures import ProbeSuite
+
+@analyses.register()
+class ControlsAnalysis(Analysis):
+    """Geometry controls: text mask, cone, sector_flat, A', b_square, b_reference."""
+    name = "controls"
+    design = "Geometry controls: text mask, cone, sector_flat, A', b_square, b_reference."
+    requires = Requirements(
+        columns=("machine", "operator"),
+        min_encoders=1,
+        description="controls need machine/operator for scanner decodability tests"
+    )
+
+    def __init__(self, config: Config | None = None) -> None:
+        super().__init__(config)
+        self.controls = Controls(config)
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--cache", type=Path,
+                            help="Cache directory (default: cohort's text-filled cache)")
+        parser.add_argument("--labels", type=Path,
+                            help="Labels file path (default: cohort's default)")
+        parser.add_argument("--encoders", nargs="*",
+                            help="Encoder names (default: paper audit set)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        # Controls are applied to frames, not features
+        # This analysis returns the control metadata for each condition
+        from ...inputs import CONDITIONS
+
+        b_sq = (
+            self.controls.b_square().describe()
+            if (self.controls.root / "keep_over_frames_q050.npy").exists()
+            else B_SQUARE.describe()
+        )
+        return {
+            "conditions": list(CONDITIONS),
+            "b_square": b_sq,
+            "native_geometry": {},
         }

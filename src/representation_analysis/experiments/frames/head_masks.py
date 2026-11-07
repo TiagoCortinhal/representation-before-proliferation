@@ -626,3 +626,64 @@ class HeadMasks:
                              "depth preset -> sampling density -> pixels. A regression that "
                              "removes it answers the strictly weaker question of whether the "
                              "scanner is readable beyond sampling density."}
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class HeadMasksAnalysis(Analysis):
+    """Head masks and pixel spacing on the brain plane, mapped onto the cohort's own row order."""
+    name = "head_masks"
+    design = "Head masks and pixel spacing on the brain plane, mapped onto the cohort's own row order."
+    requires = Requirements(
+        columns=("plane", "patient"),
+        min_encoders=1,
+        description="head masks need plane/patient for sub-plane analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+        use_mask_bearing: bool = True,
+        annotations: Path | None = None,
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+        self.use_mask_bearing = use_mask_bearing
+        self.annotations = annotations
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--annotations", type=Path, default=None,
+                            help="Path to Trans-* COCO annotation directory")
+        parser.add_argument("--use-mask-bearing", action="store_true",
+                            help="Use mask-bearing rows only (default: True)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        if self.annotations is not None and Path(self.annotations).is_dir():
+            head_masks = HeadMasks(Path(self.annotations), labels)
+            found, summary = head_masks.scan()
+            return {
+                "cohort": self.cohort,
+                "n_rows_total": len(found),
+                "n_rows_mask_bearing": sum(1 for r in found.values() if r.has_brain_mask),
+                "sub_planes": list(SUB_PLANES),
+                "summary": summary,
+            }
+        return {
+            "cohort": self.cohort,
+            "use_mask_bearing": self.use_mask_bearing,
+            "sub_planes": list(SUB_PLANES),
+            "note": "Head masks and pixel spacing - pass --annotations to scan COCO exports",
+        }

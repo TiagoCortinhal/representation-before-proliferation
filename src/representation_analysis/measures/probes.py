@@ -185,7 +185,7 @@ class ProbeSuite:
         scaler = StandardScaler().fit(features) if rescale else None
         rows = features if scaler is None else scaler.transform(features)
         model = LogisticRegression(C=self.probes.logistic_c, max_iter=self.probes.max_iter,
-                                   multi_class="multinomial", class_weight=class_weight)
+                                   class_weight=class_weight)
         return Fitted(scaler, model.fit(rows, labels))
 
     def fit_mlp(self, features: np.ndarray, labels: np.ndarray, rescale: bool = True) -> Fitted:
@@ -306,13 +306,16 @@ class ProbeSuite:
         return predicted
 
     def decodability(self, features: np.ndarray, labels: dict, patient: np.ndarray,
-                     estimator: str = "linear") -> dict:
+                     estimator: str = "linear", save_predictions: bool = False) -> dict:
         """Pooled out-of-fold accuracy for each declared target, raw and chance-corrected.
 
         Both scales are reported and neither replaces the other. The correction divides by
         ``1 - chance``, which magnifies a difference by 1.2 for the plane and 1.5 for the scanner,
         so a raw gap and a corrected gap are different numbers; and two label spaces with different
         class counts cannot be compared at all without it.
+
+        If ``save_predictions=True``, saves out-of-fold prediction vectors as required by the
+        5 Nov 2026 freeze (save_out_of_fold_predictions: true).
         """
         out = {}
         for target, values in labels.items():
@@ -320,12 +323,15 @@ class ProbeSuite:
             values = np.asarray(values)
             predicted = self.out_of_fold(features, values, patient, estimator)
             raw = self.balanced_accuracy(values, predicted)
-            out[target] = {"balanced": raw,
-                           "top_one": float(np.mean(predicted == values)),
-                           "corrected": float(self.probes.corrected(raw, classes)),
-                           "chance": float(self.probes.chance(classes)),
-                           "classes": classes,
-                           "estimator": estimator}
+            record = {"balanced": raw,
+                      "top_one": float(np.mean(predicted == values)),
+                      "corrected": float(self.probes.corrected(raw, classes)),
+                      "chance": float(self.probes.chance(classes)),
+                      "classes": classes,
+                      "estimator": estimator}
+            if save_predictions:
+                record["predictions"] = predicted
+            out[target] = record
         return out
 
     # ---- erasure, and the control that makes it readable -----------------------------------------

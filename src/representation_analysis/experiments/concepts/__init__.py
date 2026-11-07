@@ -10,3 +10,7 @@ whether the category geometry is organised by the anatomical plane or by the acq
 What does not: the probe protocol itself, which is ``probes.ProbeSuite`` and is shared by every
 group here.
 """
+
+# Import modules to register their analyses
+from . import erasure
+from . import geometry

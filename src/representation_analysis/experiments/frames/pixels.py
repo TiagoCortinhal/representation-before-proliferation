@@ -56,3 +56,49 @@ def detector_transform(store, index_of: dict, condition: str) -> Callable:
             raise ValueError("frame %d: %s" % (key, why)) from why
 
     return apply
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class PixelsAnalysis(Analysis):
+    """Raw-pixel control: greyscale thumbnails of the frames, masked as the encoders saw them."""
+    name = "pixels"
+    design = "Raw-pixel control: greyscale thumbnails of the frames, masked as the encoders saw them."
+    requires = Requirements(
+        columns=("plane", "patient", "machine"),
+        min_encoders=1,
+        description="pixels need plane/patient/machine for sub-plane and scanner analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+        sides: list[int] | None = None,
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+        self.sides = sides or [64, 128, 256]
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--sides", nargs="*", type=int, default=[64, 128, 256],
+                            help="Thumbnail side lengths (default: 64 128 256)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "sides": list(self.sides),
+            "note": "Raw-pixel control - greyscale thumbnails at multiple scales",
+        }

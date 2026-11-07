@@ -1,0 +1,28 @@
+{
+ "design": "Inventory and digest the new rung caches so the configuration can pin them.\n\nThe rung caches are INPUTS rather than reported numbers, so they carry no configuration stamp. What\nthey must carry is identity: a sha256 per cache and the row count, so that the analysis cannot\nsilently read a different cache. That is what `check_cache` was meant to provide and never did,\nbecause nothing called it.\n\nRefuses rather than reports if a cache is not 12,058 rows: the rungs must be row-aligned with the\npanel, and a short cache would pair different frames row by row -- which is the failure that turned\nout NOT to have happened with the old rungs and would be unforgivable in the new ones.\n",
+ "expect_rows": 12058,
+ "caches": {},
+ "n_caches": 0,
+ "problems": [],
+ "code_snapshot": {
+  "snapshot_dir": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/frozen_5528840",
+  "manifest_sha256": "c70c79ea3cde72c4aa220a8f167e992233c109fd85565073a226fbf4e7b521a7",
+  "pinned_for_job": "5528840",
+  "pinned_at": "2026-11-05T17:36:20",
+  "library_commit": "10aed6bc32bf319d41803ee929693255ea43b018",
+  "library_tree_clean": true,
+  "n_files": 10,
+  "files": {
+   "sddift_reextract.py": "a69813a65941fb400065fd31429fa999271cb69b6411e7a9295e91c51522bd24",
+   "autoencoder_ladder.py": "e28163d02bd61f082d248ab22218252008ff41db4f231aba8b32508f286ad81c",
+   "digest_rung_caches.py": "4acbb83a6244167301ae2f42d861a3ced6a4a093cf7e337ee1adf8937f0fa872",
+   "frame_lists.py": "e6cec48346d588bb23a657387be15a1b0c53341b7ced246c2ca37b2ef6dca7a4",
+   "frozen.py": "d083375aa06e32cbe2d4faa6debf6e726b97747069b46ed4a0f737a7688b2e76",
+   "knn_measures.py": "82e18ec110031b53b72a4cbb9415fb1a6e3c4e0bd600b4d608e344ba0f85ee56",
+   "reference_metrics.py": "bdde7d472ebad19de037502d2b0635e6bcefe9df316b3d56d5bd020f2ce77b89",
+   "snapshot_guard.py": "6573c0656bdc4959b22088acb330c590bdd6571cf644598c82a5e0c0e7e77504",
+   "midl_frozen_config.json": "a88a71849df1954556ec33510eee55fe70b3cfd000d2299a935e7d18573b2d3a",
+   "ladder_split_20261105.json": "da4a2211c1ed5784b49fe51599ed5a1924021b5701b8821c5a98005e371c1d47"
+  }
+ }
+}

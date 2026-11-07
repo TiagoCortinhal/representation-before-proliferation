@@ -4,30 +4,32 @@
  "machine": {
   "blas": {
    "libraries": [
+    "openblas",
+    "accelerate",
     "lapack"
    ],
-   "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    include_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    include_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/home/tiago/anaconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C\n    not found = FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL\n",
+   "raw": "Build Dependencies:\n  blas:\n    detection method: system\n    found: true\n    include directory: unknown\n    lib directory: unknown\n    name: accelerate\n    openblas configuration: unknown\n    pc file directory: unknown\n    version: unknown\n  lapack:\n    detection method: system\n    found: true\n    include directory: unknown\n    lib directory: unknown\n    name: accelerate\n    openblas configuration: unknown\n    pc file directory: unknown\n    version: unknown\nCompilers:\n  c:\n    commands: cc\n    linker: ld64\n    name: clang\n    version: 15.0.0\n  c++:\n    commands: c++\n    linker: ld64\n    name: clang\n    version: 15.0.0\n  cython:\n    commands: cython\n    linker: cython\n    name: cython\n    version: 3.1.0\nMachine Information:\n  build:\n    cpu: aarch64\n    endian: little\n    family: aarch64\n    system: darwin\n  host:\n    cpu: aarch64\n    endian: little\n    family: aarch64\n    system: darwin\nPython Information:\n  path: /private/var/folders/w5/_8wgjw3j5cg6mgrth3s2kg9m0000gn/T/build-env-xniqzs4k/bin/python\n  version: '3.12'\nSIMD Extensions:\n  baseline:\n  - NEON\n  - NEON_FP16\n  - NEON_VFPV4\n  - ASIMD\n  found:\n  - ASIMDHP\n  not found:\n  - ASIMDFHM\n\n",
    "threadpools": [
     {
      "internal_api": "openblas",
-     "num_threads": 1,
+     "num_threads": 10,
      "prefix": "libopenblas",
      "user_api": "blas",
-     "version": "0.3.25"
+     "version": "0.3.30"
     },
     {
      "internal_api": "openmp",
-     "num_threads": 1,
-     "prefix": "libgomp",
+     "num_threads": 10,
+     "prefix": "libomp",
      "user_api": "openmp",
      "version": null
     }
    ]
   },
-  "cpu_count": 4,
-  "host": "media-server",
-  "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
-  "processor": "Intel(R) Core(TM) i5-3330 CPU @ 3.00GHz"
+  "cpu_count": 10,
+  "host": "CiTIUS-2.local",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "processor": "arm"
  },
  "n_comparisons": 25,
  "n_failures": 0,
@@ -72,9 +74,9 @@
   },
   {
    "case": "ridge r2 (patients=2)",
-   "frozen": 0.9703978252611153,
+   "frozen": 0.9703978252611152,
    "passed": true,
-   "ported": 0.9703978252611153
+   "ported": 0.9703978252611152
   },
   {
    "case": "ridge out_of_fold (patients=3)",
@@ -124,9 +126,9 @@
   },
   {
    "case": "ridge r2 (patients=6)",
-   "frozen": 0.9864028650520623,
+   "frozen": 0.9864028650520622,
    "passed": true,
-   "ported": 0.9864028650520623
+   "ported": 0.9864028650520622
   },
   {
    "case": "ridge out_of_fold (patients=8)",
@@ -137,9 +139,9 @@
   },
   {
    "case": "ridge r2 (patients=8)",
-   "frozen": 0.9738394580910491,
+   "frozen": 0.973839458091049,
    "passed": true,
-   "ported": 0.9738394580910491
+   "ported": 0.973839458091049
   },
   {
    "case": "ridge out_of_fold (patients=13)",
@@ -169,9 +171,9 @@
   },
   {
    "case": "within_cell_cka",
-   "frozen": 0.10356061340915229,
+   "frozen": 0.1035606134091523,
    "passed": true,
-   "ported": 0.10356061340915229
+   "ported": 0.1035606134091523
   },
   {
    "case": "within_cell_overlap",

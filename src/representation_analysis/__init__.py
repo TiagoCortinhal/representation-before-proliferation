@@ -25,9 +25,8 @@ nothing touches ``torch``. The heavy work lives behind the classes, so a script 
     measures/     what is computed from them: the space, similarity, probes, intervals
     cohorts/      the datasets, their label sources, and the per-cohort mask conditions
     encoders/     the declarations, the five loader families, the untrained counterparts
-    experiments/  five subpackages, grouped by subject
-    analyses/     the dispatch contract
-    registry/     the generic Registry the three open sets are built from
+    experiments/  five subpackages, grouped by subject; each Analysis subclass registers here
+    registry/     the generic Registry and shared instances for each of the four open sets
     verification/ which modules have passed their equivalence check
 
 A flat root is where a module goes when nobody decides where it belongs, and this one had
@@ -45,12 +44,10 @@ plausible number rather than an exception.
 """
 
 from .config import CATCH_ALL, Config
-from .inputs import CONDITIONS, CohortLabels, FrameSource
-from .measures import ProbeSuite
-from .measures import Resampler
-from .measures import PRESCALINGS, ReleaseSpace, Space
+from .inputs import CONDITIONS, CohortLabels, EmbeddingCache, FrameSource
+from .measures import PRESCALINGS, ProbeSuite, ReleaseSpace, Resampler, Similarity, Space
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "Config",
@@ -67,3 +64,7 @@ __all__ = [
     "Resampler",
     "__version__",
 ]
+
+# The single analyses registry lives in registry/__init__.py.
+# Re-export it here for convenience; do NOT create a second instance.
+from .registry import Registry, analyses

@@ -23,4 +23,13 @@ needing. Adding an experiment is dropping a file into the right subpackage and n
 The grouping is by subject rather than by paper section, because a section is renamed between
 rounds and a subject is not. Where a module could sit in two groups the question to ask is what its
 first argument is: a frame, a pair, a position, a cohort, or a concept.
+
+Importing a subpackage here triggers the side-effect registrations in its modules.
 """
+
+# Import subpackages so their Analysis subclasses register with the single registry.
+from . import frames
+from . import agreement
+from . import maps
+from . import transfer
+from . import concepts

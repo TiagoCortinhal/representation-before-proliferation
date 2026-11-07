@@ -47,6 +47,15 @@ class LoadedEncoder:
     spec: Encoder
     embed: EmbedFn
     module: object | None = None
+    transform: object | None = None
+    """The loader's OWN input transform, when it has one that ``build_transform`` cannot restate.
+
+    Only open_clip sets this. Its preprocessing comes from the library, not from our geometry
+    table, and it used to stay inside the loader's closure -- so anything that needed pixels
+    outside ``embed`` rebuilt them with ``build_transform`` and got a DIFFERENT crop and
+    normalisation than the embedding it was about to be compared with. A dense map computed that
+    way is not the spatial form of its own pooled row.
+    """
 
     def __call__(self, images: Sequence) -> np.ndarray:
         return self.embed(images)
@@ -146,7 +155,7 @@ def _load_open_clip(encoder: Encoder, device: str) -> LoaderResult:
             batch = torch.stack([preprocess(image) for image in images]).to(device)
             return model.encode_image(batch).float().cpu().numpy()
 
-    return embed, model.visual
+    return embed, model.visual, preprocess
 
 
 def _load_huggingface(encoder: Encoder, device: str) -> LoaderResult:
@@ -632,8 +641,11 @@ SAM_CHECKPOINTS = (
 def load(encoder: Encoder, device: str = "cuda") -> LoadedEncoder:
     """Load one encoder."""
     loader = _load_sam if encoder.identifier in SAM_CHECKPOINTS else LOADERS[encoder.family]
-    embed, module = loader(encoder, device)
-    return LoadedEncoder(encoder, embed, module)
+    # A loader may return two values or three. The third is its own transform, which only
+    # open_clip has; unpacking with a star keeps every other loader untouched rather than
+    # editing five signatures to carry a None.
+    embed, module, *rest = loader(encoder, device)
+    return LoadedEncoder(encoder, embed, module, rest[0] if rest else None)
 
 
 REQUIRED_PATHS = ("weights_env", "code_env")

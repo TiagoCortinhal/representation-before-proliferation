@@ -46,3 +46,61 @@ def random_eraser(width: int, rank: int, seed: int) -> Eraser:
     basis = np.linalg.qr(rng.normal(size=(width, rank)))[0]
     projector = np.eye(width) - basis @ basis.T
     return lambda matrix: matrix @ projector.T
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class ErasureAnalysis(Analysis):
+    """Linear concept erasure with LEACE (Belrose et al. 2023), plus a random-subspace control."""
+    name = "erasure"
+    design = "Linear concept erasure with LEACE (Belrose et al. 2023), plus a random-subspace control."
+    requires = Requirements(
+        columns=("machine", "operator", "plane"),
+        min_encoders=2,
+        description="erasure needs machine/operator/plane for concept erasure"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        target: str = "machine",
+    ) -> None:
+        super().__init__(config)
+        self.target = target
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--target", default="machine",
+                            choices=["machine", "operator", "plane"],
+                            help="Target concept to erase (default: machine)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        group = np.asarray(getattr(labels, self.target)).astype(int)
+        per_encoder = {}
+        for name in encoders:
+            mat = np.asarray(features[name], dtype=np.float64)
+            eraser, rank = leace_fit(mat, group)
+            erased = eraser(mat)
+            ctrl_eraser = random_eraser(mat.shape[1], rank, seed=0)
+            ctrl = ctrl_eraser(mat)
+            per_encoder[name] = {
+                "rank_removed": int(rank),
+                "erased_norm": float(np.linalg.norm(erased)),
+                "random_control_norm": float(np.linalg.norm(ctrl)),
+            }
+        return {
+            "target": self.target,
+            "n_encoders": len(per_encoder),
+            "per_encoder": per_encoder,
+        }

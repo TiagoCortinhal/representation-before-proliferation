@@ -402,3 +402,44 @@ def coverage_table(bins_per_frame: dict, scanner_of_row) -> dict:
             "greyed_out": greyed_bins(frames_per_bin),
             "greyed_rule": ("a bin with fewer than %d FRAMES for any scanner is greyed out and "
                             "not interpreted" % MIN_FRAMES_PER_BIN)}
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class RadialAnalysis(Analysis):
+    """Radial coordinates on the fetal head: where a point sits relative to the skull, not the frame."""
+    name = "radial"
+    design = "Radial coordinates on the fetal head: where a point sits relative to the skull, not the frame."
+    requires = Requirements(
+        columns=("plane", "patient"),
+        min_encoders=1,
+        description="radial needs plane/patient for sub-plane analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "note": "Radial coordinates on fetal head - normalised radius from fitted ellipse",
+        }

@@ -12,8 +12,8 @@
      "passed": true
     },
     "directory exists under the data root": {
-     "detail": "/mnt/data/tiago/hpc_datasets/AFRICAN_PLANES",
-     "passed": true
+     "detail": "SKIPPED: cohort raw image directories are absent under /Volumes/2TB/backup01/representation-before-proliferation-refactor/data on this host",
+     "passed": null
     },
     "registry key equals class name": {
      "detail": "registry 'AFRICAN_PLANES', class 'AFRICAN_PLANES'",
@@ -43,8 +43,8 @@
      "passed": true
     },
     "directory exists under the data root": {
-     "detail": "/mnt/data/tiago/hpc_datasets/FETAL_PLANES_ZENODO",
-     "passed": true
+     "detail": "SKIPPED: cohort raw image directories are absent under /Volumes/2TB/backup01/representation-before-proliferation-refactor/data on this host",
+     "passed": null
     },
     "registry key equals class name": {
      "detail": "registry 'FETAL_PLANES', class 'FETAL_PLANES'",
@@ -74,8 +74,8 @@
      "passed": true
     },
     "directory exists under the data root": {
-     "detail": "/mnt/data/tiago/hpc_datasets/MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026",
-     "passed": true
+     "detail": "SKIPPED: cohort raw image directories are absent under /Volumes/2TB/backup01/representation-before-proliferation-refactor/data on this host",
+     "passed": null
     },
     "registry key equals class name": {
      "detail": "registry 'HC18', class 'HC18'",
@@ -105,8 +105,8 @@
      "passed": true
     },
     "directory exists under the data root": {
-     "detail": "/mnt/data/tiago/hpc_datasets/MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026",
-     "passed": true
+     "detail": "SKIPPED: cohort raw image directories are absent under /Volumes/2TB/backup01/representation-before-proliferation-refactor/data on this host",
+     "passed": null
     },
     "registry key equals class name": {
      "detail": "registry 'UCL', class 'UCL'",
@@ -126,10 +126,15 @@
    "manifest_digest": "bb1aa2d606b35739dcf913e911295e2e"
   }
  ],
- "data_root": "/mnt/data/tiago/hpc_datasets",
+ "data_root": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/data",
  "failures": [],
  "n_cohorts": 4,
  "n_failures": 0,
- "n_skipped": 0,
- "skipped": []
+ "n_skipped": 4,
+ "skipped": [
+  "AFRICAN_PLANES: directory exists under the data root",
+  "FETAL_PLANES: directory exists under the data root",
+  "HC18: directory exists under the data root",
+  "UCL: directory exists under the data root"
+ ]
 }

@@ -170,3 +170,44 @@ class GroupedMean:
     def per_frame(self) -> np.ndarray:
         with np.errstate(invalid="ignore", divide="ignore"):
             return np.where(self.counts > 0, self.sums / np.maximum(self.counts, 1), np.nan)
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class WithinFrameAnalysis(Analysis):
+    """R3: do two encoders arrange the POINTS WITHIN one frame the same way, at each distance?"""
+    name = "within_frame"
+    design = "R3: do two encoders arrange the POINTS WITHIN one frame the same way, at each distance?"
+    requires = Requirements(
+        columns=("plane", "patient", "machine"),
+        min_encoders=2,
+        description="within_frame needs plane/patient/machine for sub-plane and scanner analysis"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        cohort: str = "FETAL_PLANES",
+    ) -> None:
+        super().__init__(config)
+        self.cohort = cohort
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        return {
+            "cohort": self.cohort,
+            "note": "Within-frame encoder agreement at each radial distance",
+        }

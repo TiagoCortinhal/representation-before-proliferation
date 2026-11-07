@@ -4,8 +4,8 @@
   {
    "check": "check_registry",
    "count_key": "n_cases",
-   "detail": "evaluated 13 items (n_cases)",
-   "evaluated": 13,
+   "detail": "evaluated 16 items (n_cases)",
+   "evaluated": 16,
    "exit": 0,
    "passed": true,
    "ran": true
@@ -22,8 +22,8 @@
   {
    "check": "check_cohort_labels",
    "count_key": "n_claims",
-   "detail": "evaluated 80 items (n_claims)",
-   "evaluated": 80,
+   "detail": "evaluated 57 items (n_claims)",
+   "evaluated": 57,
    "exit": 0,
    "passed": true,
    "ran": true
@@ -40,8 +40,8 @@
   {
    "check": "check_public_api_surface",
    "count_key": "n_accesses",
-   "detail": "evaluated 225 items (n_accesses)",
-   "evaluated": 225,
+   "detail": "evaluated 113 items (n_accesses)",
+   "evaluated": 113,
    "exit": 0,
    "passed": true,
    "ran": true
@@ -49,8 +49,8 @@
   {
    "check": "check_analysis_contract",
    "count_key": "n_claims",
-   "detail": "evaluated 24 items (n_claims)",
-   "evaluated": 24,
+   "detail": "evaluated 51 items (n_claims)",
+   "evaluated": 51,
    "exit": 0,
    "passed": true,
    "ran": true
@@ -58,8 +58,8 @@
   {
    "check": "check_hc18_cohort",
    "count_key": "n_claims",
-   "detail": "evaluated 22 items (n_claims)",
-   "evaluated": 22,
+   "detail": "evaluated 11 items (n_claims)",
+   "evaluated": 11,
    "exit": 0,
    "passed": true,
    "ran": true
@@ -85,8 +85,8 @@
   {
    "check": "verify_refactor",
    "count_key": "sum(results[].total)",
-   "detail": "evaluated 231 items (sum(results[].total))",
-   "evaluated": 231,
+   "detail": "evaluated 196 items (sum(results[].total))",
+   "evaluated": 196,
    "exit": 0,
    "passed": true,
    "ran": true
@@ -109,7 +109,6 @@
   "check_radial",
   "check_random_spec_route",
   "check_required_paths",
-  "check_scripts_run",
   "check_spectrum",
   "check_untrained",
   "equivalence",

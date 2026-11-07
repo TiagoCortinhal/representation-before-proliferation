@@ -11,3 +11,14 @@ the radially averaged power spectra of the frames as the encoders received them.
 What does not: anything whose subject is a representation. If a module's first argument is a
 feature matrix rather than a frame or a mask, it belongs in another group.
 """
+
+# Import modules to register their analyses
+from . import block_m
+from . import controls
+from . import detector_masks
+from . import frame_cache
+from . import head_masks
+from . import head_windows
+from . import pixels
+from . import spectrum
+from . import text_masks

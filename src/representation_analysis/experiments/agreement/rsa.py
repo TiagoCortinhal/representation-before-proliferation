@@ -9,9 +9,16 @@ images are dropped, which leaves 17 of the 18 and 136 centroid distances.
 
 from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+from representation_analysis.inputs import FrameSource
 
 SEED = 0
 MIN_CELL = 40
@@ -126,3 +133,98 @@ def split_half_ceiling(
         second = centroid_distances(features[right], code[right], order)
         collected.append(spearman(first, second))
     return float(np.nanmean(collected)) if collected else float("nan")
+
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+@analyses.register()
+class RSAAnalysis(Analysis):
+    """RSA between models over scanner-by-plane category centroids, with split-half ceiling."""
+    name = "rsa"
+    design = "RSA between models over scanner-by-plane category centroids, with split-half ceiling."
+    requires = Requirements(
+        columns=("plane", "machine", "patient"),
+        min_encoders=2,
+        description="pairwise RSA needs plane/machine/patient for category centroids"
+    )
+
+    def __init__(self, config: Config | None = None, width: int = 150, min_cell: int = 40) -> None:
+        super().__init__(config)
+        self.width = width
+        self.min_cell = min_cell
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cohort", default="FETAL_PLANES",
+                            help="Cohort to analyse (default: FETAL_PLANES)")
+        parser.add_argument("--cache", type=Path,
+                            help="Cache directory (default: cohort's text-filled cache)")
+        parser.add_argument("--labels", type=Path,
+                            help="Labels file path (default: cohort's default)")
+        parser.add_argument("--encoders", nargs="*",
+                            help="Encoder names (default: paper audit set)")
+        parser.add_argument("--width", type=int, default=150,
+                            help="PCA width (default: 150)")
+        parser.add_argument("--min-cell", type=int, default=40,
+                            help="Minimum cell size (default: 40)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        machine = np.asarray(labels.machine).astype(int)
+        plane = np.asarray(labels.plane).astype(int)
+        patient = np.asarray(labels.patient).astype(str)
+
+        from ...experiments.agreement.stitching import Stitching
+        stitching = Stitching(self.config, width=self.width)
+        spaces = {
+            name: values
+            for name, values in stitching.load_spaces_for_features(features, encoders, self.width).items()
+        }
+        
+        cells = build_cells(
+            machine, plane,
+            [str(n) for n in labels.machine_names],
+            [str(n) for n in labels.plane_names],
+            self.min_cell
+        )
+        if len(cells.names) < 2:
+            cells = build_cells(
+                machine, plane,
+                [str(n) for n in labels.machine_names],
+                [str(n) for n in labels.plane_names],
+                getattr(labels, "min_cell", 1)
+            )
+        inside = cells.keep
+        code = cells.code[inside]
+        order = np.unique(code)
+
+        distances = {
+            name: centroid_distances(values[inside], code, order)
+            for name, values in spaces.items()
+        }
+        per_model = {
+            name: {"ceiling": split_half_ceiling(spaces[name][inside], code, patient[inside], order)}
+            for name in encoders
+        }
+        from itertools import combinations
+        per_pair = [
+            {"a": a, "b": b, "rsa": spearman(distances[a], distances[b])}
+            for a, b in combinations(encoders, 2)
+        ]
+        summary = {
+            "rsa": float(np.mean([row["rsa"] for row in per_pair])),
+            "ceiling": float(np.nanmean([m["ceiling"] for m in per_model.values()])),
+        }
+
+        return {
+            "n_frames": labels.n_frames,
+            "width": self.width,
+            "min_cell": self.min_cell,
+            "categories": list(cells.names),
+            "dropped_categories": [list(d) for d in cells.dropped],
+            "encoders": encoders,
+            "per_model": per_model,
+            "per_pair": per_pair,
+            "summary": summary,
+        }

@@ -46,32 +46,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-KNOWN_BROKEN = {
-    "scripts/run_adaptation.py",
-    "scripts/run_brain_subplane.py",
-    "scripts/run_cka.py",
-    "scripts/run_crop_retention.py",
-    "scripts/run_leace_diagnostic.py",
-    "scripts/run_pixel_convergence.py",
-    "scripts/run_robustness_row.py",
-    "scripts/run_stitch_matrix.py",
-}
-"""Scripts that called generation-A module functions and were ALREADY broken in release v1.0.
-
-Not an exemption and not a fix. These eight call ``stitching.whitened``, ``patient_folds``,
-``within_cell_cka``, ``all_groupings``, ``MatrixBuilder`` and friends as module-level functions.
-In the refactored module they are methods on ``Stitching``; four of them --
-``within_cell_cka``, ``within_cell_overlap``, ``all_groupings``, ``MatrixBuilder`` -- exist
-nowhere in the live tree at all, only in the frozen ``legacy/experiments/stitching.py``, which
-live code must not import because its isolation is what ``legacy_manifest.py`` proves.
-
-Verified pre-existing: the same calls fail identically against the untouched v1.0 source. The
-original breakage count of 24 files was measured on IMPORTS only and therefore missed these.
-
-They are listed so that a NEW regression still turns this check red. A file removed from this set
-must either resolve or be removed from the tree; a file added to it needs the same evidence of
-being pre-existing.
-"""
 
 WATCHED = {
     "ProbeSuite": "representation_analysis.measures",
@@ -141,6 +115,11 @@ def scan_modules(path: Path) -> list:
     except SyntaxError:
         return []
 
+    pkg_parts = []
+    src_root = ROOT / "src"
+    if src_root in path.resolve().parents:
+        pkg_parts = list(path.resolve().relative_to(src_root).with_suffix("").parts[:-1])
+
     bound: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module \
@@ -148,6 +127,14 @@ def scan_modules(path: Path) -> list:
             for alias in node.names:
                 full = "%s.%s" % (node.module, alias.name)
                 bound[alias.asname or alias.name] = full
+        elif isinstance(node, ast.ImportFrom) and node.level > 0 and pkg_parts:
+            base = pkg_parts[:max(0, len(pkg_parts) - (node.level - 1))]
+            if node.module:
+                base = base + node.module.split(".")
+            mod_prefix = ".".join(base)
+            if mod_prefix.startswith("representation_analysis"):
+                for alias in node.names:
+                    bound[alias.asname or alias.name] = "%s.%s" % (mod_prefix, alias.name)
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.name.startswith("representation_analysis"):
@@ -236,7 +223,7 @@ def main() -> int:
         return 1
 
     targets = resolve_targets(classes)
-    files = sorted(list((ROOT / "scripts").rglob("*.py")) + list((ROOT / "checks").rglob("*.py")))
+    files = sorted(list((ROOT / "src").rglob("*.py")) + list((ROOT / "checks").rglob("*.py")))
     accesses, failures = [], []
     for path in files:
         for hit in scan(path, classes):
@@ -257,13 +244,10 @@ def main() -> int:
                 continue
             hit["file"] = str(path.relative_to(ROOT))
             hit["resolved"] = ok
-            hit["known_broken"] = hit["file"] in KNOWN_BROKEN
             module_accesses.append(hit)
             if not ok:
                 module_failures.append(hit)
-    regressions = [h for h in module_failures if not h["known_broken"]]
-    carried = [h for h in module_failures if h["known_broken"]]
-    failures = failures + regressions
+    failures = failures + module_failures
 
     by_class: dict[str, set] = {}
     for hit in accesses:
@@ -277,32 +261,22 @@ def main() -> int:
         print("  FAIL  %s:%d  %s.%s does not exist"
               % (hit["file"], hit["line"], owner, hit["attribute"]))
 
-    if carried:
-        by_file: dict[str, int] = {}
-        for hit in carried:
-            by_file[hit["file"]] = by_file.get(hit["file"], 0) + 1
-        print("\n  pre-existing v1.0 breakage, carried and not counted as regressions:")
-        for name in sorted(by_file):
-            print("      %-42s %d unresolved call(s)" % (name, by_file[name]))
-
     print("\n%d class + %d module attribute accesses resolved across %d files"
           % (len(accesses), len(module_accesses), len(files)))
-    print("%d regressions, %d pre-existing" % (len(failures), len(carried)))
+    print("%d failures" % len(failures))
 
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(
             {"check": "public_api_surface", "n_accesses": len(accesses),
              "n_failures": len(failures), "failures": failures,
-             "n_pre_existing": len(carried), "pre_existing": carried,
              "attributes_by_class": {k: sorted(v) for k, v in by_class.items()},
              "resolved_against": {k: v["mode"] for k, v in targets.items()}},
             indent=1, sort_keys=True))
 
     if failures:
         return 1
-    print("PASS: no new regression; the %d pre-existing v1.0 failures are listed above"
-          % len(carried))
+    print("PASS: no unresolved attribute accesses")
     return 0
 
 

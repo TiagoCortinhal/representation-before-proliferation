@@ -41,8 +41,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = ROOT / "src"
 RETIRED_NAMES = ("representation_analysis.spaces", "representation_analysis.probing",
                  "representation_analysis.encoders_zoo", "representation_analysis.core",
-                 "representation_analysis.registries", "representation_analysis.cli",
-                 "representation_analysis.cohorts_old")
+                 "representation_analysis.registries", "representation_analysis.cohorts_old",
+                 "representation_analysis.legacy", "representation_analysis.analyses")
 """Module paths that must no longer resolve.
 
 Checked by name rather than by looking for the files, because the failure mode is a module that is
@@ -85,7 +85,9 @@ def _resolve(module: str, attribute: str) -> str | None:
 
 
 def check_callers_resolve() -> dict:
-    files = sorted(list((ROOT / "scripts").rglob("*.py")) + list((ROOT / "checks").rglob("*.py")))
+    src_files = sorted(PACKAGE_ROOT.rglob("*.py"))
+    check_files = sorted((ROOT / "checks").rglob("*.py"))
+    files = src_files + check_files
     failures = {}
     for path in files:
         try:
@@ -93,15 +95,23 @@ def check_callers_resolve() -> dict:
         except SyntaxError as error:
             failures.setdefault(str(path.relative_to(ROOT)), []).append("syntax: %s" % error)
             continue
+        is_src = path.is_relative_to(PACKAGE_ROOT)
+        pkg_parts = list(path.relative_to(PACKAGE_ROOT).parts[:-1]) if is_src else []
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module \
-                    and node.module.startswith("representation_analysis"):
-                for alias in node.names:
-                    if alias.name == "*":
-                        continue
-                    problem = _resolve(node.module, alias.name)
-                    if problem:
-                        failures.setdefault(str(path.relative_to(ROOT)), []).append(problem)
+            if isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                if node.level > 0 and is_src:
+                    base = pkg_parts[:len(pkg_parts) - (node.level - 1)]
+                    target_mod = ".".join(base + ([mod] if mod else []))
+                else:
+                    target_mod = mod
+                if target_mod.startswith("representation_analysis"):
+                    for alias in node.names:
+                        if alias.name == "*":
+                            continue
+                        problem = _resolve(target_mod, alias.name)
+                        if problem:
+                            failures.setdefault(str(path.relative_to(ROOT)), []).append(problem)
             elif isinstance(node, ast.Import):
                 for alias in node.names:
                     if alias.name.startswith("representation_analysis"):
@@ -241,7 +251,7 @@ def check_no_undefined_names() -> dict:
     import io
 
     out, err = io.StringIO(), io.StringIO()
-    api.checkRecursive([str(ROOT / "src"), str(ROOT / "scripts"), str(ROOT / "checks")],
+    api.checkRecursive([str(ROOT / "src"), str(ROOT / "checks")],
                        reporter.Reporter(out, err))
     interesting = [line for line in out.getvalue().splitlines()
                    if "undefined name" in line or "invalid syntax" in line]

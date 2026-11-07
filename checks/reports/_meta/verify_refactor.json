@@ -6,19 +6,19 @@
    "failures": {},
    "name": "modules import",
    "passed": true,
-   "total": 82
+   "total": 72
   },
   {
    "failures": {},
    "name": "callers resolve",
    "passed": true,
-   "total": 124
+   "total": 113
   },
   {
    "failures": [],
    "name": "retired modules unreachable",
    "passed": true,
-   "total": 7
+   "total": 8
   },
   {
    "failures": {},
@@ -36,7 +36,8 @@
    "failures": [],
    "name": "no undefined names",
    "passed": true,
-   "total": 1
+   "skipped": "pyflakes is not installed",
+   "total": 0
   }
  ]
 }

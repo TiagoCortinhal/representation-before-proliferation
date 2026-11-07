@@ -113,7 +113,142 @@
   },
   {
    "case": "the registry is readable",
-   "detail": "0 registered",
+   "detail": "27 registered",
+   "passed": true
+  },
+  {
+   "case": "adaptation: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "block_m: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "cka: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "controls: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "decodability: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "detector_masks: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "erasure: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "external: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "external_shift: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "frame_cache: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "geometry: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "head_masks: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "head_windows: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "lineage: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "matched_floor: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "pixels: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "property_stitch: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "radial: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "random_networks: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "rsa: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "site_shift: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "spatial: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "spectrum: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "stitch_matrix: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "text_masks: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "training: declares name, design and Requirements",
+   "detail": "",
+   "passed": true
+  },
+  {
+   "case": "within_frame: declares name, design and Requirements",
+   "detail": "",
    "passed": true
   },
   {
@@ -123,8 +258,36 @@
   }
  ],
  "failures": [],
- "n_claims": 24,
+ "n_claims": 51,
  "n_failures": 0,
- "n_registered": 0,
- "registered": []
+ "n_registered": 27,
+ "registered": [
+  "adaptation",
+  "block_m",
+  "cka",
+  "controls",
+  "decodability",
+  "detector_masks",
+  "erasure",
+  "external",
+  "external_shift",
+  "frame_cache",
+  "geometry",
+  "head_masks",
+  "head_windows",
+  "lineage",
+  "matched_floor",
+  "pixels",
+  "property_stitch",
+  "radial",
+  "random_networks",
+  "rsa",
+  "site_shift",
+  "spatial",
+  "spectrum",
+  "stitch_matrix",
+  "text_masks",
+  "training",
+  "within_frame"
+ ]
 }

@@ -600,3 +600,88 @@ class ExternalShift:
             out["within_cohort"] = self.within_cohort(features, target_plane, target_patient)
             out["n_target_subjects"] = int(len(np.unique(np.asarray(target_patient))))
         return out
+
+# ---- Analysis registration ---------------------------------------------------------------------
+
+import argparse
+from pathlib import Path
+
+from representation_analysis.registry import analyses
+from representation_analysis.registry.analysis_base import Analysis, Requirements
+from representation_analysis.config import Config
+
+@analyses.register()
+class ExternalShiftAnalysis(Analysis):
+    """ALine on the two external cohorts, and the columns neither of them carries."""
+    name = "external_shift"
+    design = "ALine on the two external cohorts (UCL and African Planes), and the columns neither of them carries."
+    requires = Requirements(
+        columns=("plane", "patient"),
+        min_encoders=2,
+        description="external shift needs plane/patient for cross-cohort transfer"
+    )
+
+    def __init__(
+        self,
+        config: Config | None = None,
+        target: str = "UCL",
+        width: str = "full",
+    ) -> None:
+        super().__init__(config)
+        self.target = target
+        self.width = width
+
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--target", required=True, choices=["UCL", "AFRICAN_PLANES"],
+                            help="Target cohort: UCL or AFRICAN_PLANES")
+        parser.add_argument("--width", default="full",
+                            help="Width for PCA reduction (default: full)")
+        parser.add_argument("--out", type=Path, required=True,
+                            help="Output JSON path")
+        from ...cohorts.fp_labels import add_labels_argument
+        add_labels_argument(parser)
+
+    def run(self, labels, features: dict, encoders: list) -> dict:
+        shift = ExternalShift(self.config, width=self.width)
+        fp_cache = self.config.paths.cohort_cache("FETAL_PLANES")
+        target_cache = self.config.paths.cohort_cache(self.target)
+
+        has_disk_labels = (
+            (fp_cache / "fp_labels.npz").exists()
+            or (fp_cache.parent / "fp_emb" / "fp_labels.npz").exists()
+        ) and any(
+            (target_cache / f).exists()
+            for f in ("ucl_frames.npz", "afr_labels.npz", "frames.npz")
+        )
+
+        if has_disk_labels:
+            source_keep, plane, patient = shift.source_cohort(fp_cache, self.target)
+            target_keep, target_plane, target_patient = shift.target_cohort(self.target, target_cache)
+
+            feat_dict = {}
+            for name in encoders:
+                got = shift.features(name, fp_cache, target_cache, source_keep, target_keep)
+                if got is not None and not isinstance(got, str):
+                    feat_dict[name] = got
+        else:
+            raw_plane = getattr(labels, "plane_label", labels.plane)
+            mapped = np.array([
+                FP_PLANE_TO_SHARED.get(int(p), str(p))
+                if isinstance(p, (int, np.integer))
+                else str(p).lower().replace("fetal ", "")
+                for p in raw_plane
+            ])
+            keep = np.isin(mapped, list(SHARED_PLANES[self.target]))
+            plane = mapped[keep]
+            patient = np.asarray(labels.patient)[keep]
+            target_plane = plane
+            target_patient = patient
+            feat_dict = {
+                name: (np.asarray(features[name])[keep], np.asarray(features[name])[keep])
+                for name in encoders
+                if name in features
+            }
+
+        result = shift.arm(feat_dict, plane, patient, target_plane, target_patient)
+        return result

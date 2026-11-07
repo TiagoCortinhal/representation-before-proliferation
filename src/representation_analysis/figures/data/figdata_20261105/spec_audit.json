@@ -1,0 +1,1206 @@
+{
+ "design": "Every script behind a paper number, against the five axes of the specification. Read from code.\n\nFour configuration mismatches surfaced in two days and each invalidated a comparison: the\ncalibration on 4,878 instead of 12,058, the coarse 41-pair architecture split reported as\ncross-architecture, the whitened/unwhitened space gap against ISBI, and granularity.py on mean\npooling. The first specification audit covered the measure scripts and granularity.py was not in\nit, which is why its pooling survived until today. So this enumerates rather than waits for the\nnext collision.\n\nThe five axes, each detected from SOURCE patterns and never from an sbatch file or from memory:\n\n1. COHORT and row count  -- which cohort() call, whether a frame list is the route, and what\n   `--max-rows` defaults to. A default that silently narrows is the defect class that produced the\n   4,878 calibration.\n2. POOLING             -- `E_*.npy` is native (each model's own); `pool_feature_grid` is the\n   spatial mean over the dense grid. Both present means selectable; mean only means the script is\n   on the labelled sensitivity convention rather than the canonical one.\n3. ANALYSIS SPACE      -- the `ReleaseSpace` prescale and width, and crucially whether the script\n   takes `.unwhitened` or `.whitened`. Whitening moves mean CKA from 0.484 to 0.183, so this axis\n   alone can account for a comparison failing.\n4. RESOLVED WIDTH      -- derived at run time via `derive_shared_rank`, or hard-coded. A hard-coded\n   width reproduces the fault at the next cache change.\n5. k AND CHANCE        -- a fixed `K`, or `NEIGHBOUR_FRACTION` scaling with n, and whether a chance\n   level is computed at all. A fixed k means the chance floor k/(n-1) differs between cohorts,\n   which is why the two FETAL PLANES cohorts can never be mixed in one claim.\n\nNothing is fixed. Each disagreement is reported for ruling, because several of them change which\nnumber the paper reports.\n",
+ "spec": {
+  "cohort": "panel-only at 12,058; AE arms at 4,878",
+  "pooling": "native",
+  "space": "standardise -> 150 -> unwhitened",
+  "width": "derived at run time",
+  "k": "0.406% of n, chance k/(n-1) stated"
+ },
+ "rows": [
+  {
+   "script": "arch_permutation",
+   "role": "text 1 architecture does not explain agreement",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": false,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "none detected"
+    },
+    "space": {
+     "prescale": null,
+     "widths": null,
+     "unwhitened_uses": 0,
+     "whitened_uses": 0,
+     "effective": "no ReleaseSpace detected"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "autoencoder_ladder",
+   "role": "F3 ladder rungs; text 5, 7, 8",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "12058",
+      "4878"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 11,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": true,
+     "chance_computed": false,
+     "effective": "fraction-scaled"
+    }
+   }
+  },
+  {
+   "script": "calibration_levels",
+   "role": "T3 calibration and the d/n prediction",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": 0,
+     "row_counts_in_source": [
+      "4878"
+     ]
+    },
+    "pooling": {
+     "native_cache": false,
+     "mean_pooled_dense": true,
+     "selectable": false,
+     "effective": "MEAN ONLY"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": [
+      49
+     ],
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "FIXED k"
+    }
+   }
+  },
+  {
+   "script": "capability_trend",
+   "role": "F3 capacity, both panels; text 12 MOFO sensitivity",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "12058"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": true,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "cka_biased_probe",
+   "role": "provenance: biased vs debiased (not a paper number)",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 1,
+     "effective": "both (selectable or compared)"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "cka_spaces",
+   "role": "lineage stratum per pair; whitening sensitivity (provenance only)",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 2,
+     "whitened_uses": 2,
+     "effective": "both (selectable or compared)"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "cka_two_intervals",
+   "role": "T2 agreement means, encoder vs patient intervals",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": true,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": true,
+     "chance_computed": false,
+     "effective": "fraction-scaled"
+    }
+   }
+  },
+  {
+   "script": "crossing_2x2",
+   "role": "T6 convention sensitivity; section 5.1 width crossing",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "12058",
+      "4878"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": true,
+     "selectable": false,
+     "effective": "both paths present"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": true,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "dissim_claims",
+   "role": "text 9 objective does not predict dissimilarity",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": false,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "none detected"
+    },
+    "space": {
+     "prescale": null,
+     "widths": null,
+     "unwhitened_uses": 0,
+     "whitened_uses": 0,
+     "effective": "no ReleaseSpace detected"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "f2_heatmap",
+   "role": "F2 similarity heatmap (a) and (b)",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": 0,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "1",
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": [
+      49
+     ],
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "FIXED k"
+    }
+   }
+  },
+  {
+   "script": "figure_knn_curves",
+   "role": "F4 figure assembly",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": false,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "none detected"
+    },
+    "space": {
+     "prescale": null,
+     "widths": [
+      "0",
+      "1"
+     ],
+     "unwhitened_uses": 0,
+     "whitened_uses": 0,
+     "effective": "no ReleaseSpace detected"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": true,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "frame_maps",
+   "role": "supplementary per-encoder frame MDS",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": false,
+     "mean_pooled_dense": true,
+     "selectable": false,
+     "effective": "MEAN ONLY"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": true,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "gcca_spectrum",
+   "role": "F1 sharedness spectrum (all four cohorts)",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": true,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": null,
+     "widths": [
+      "0",
+      "1",
+      "150"
+     ],
+     "unwhitened_uses": 0,
+     "whitened_uses": 0,
+     "effective": "no ReleaseSpace detected"
+    },
+    "width": {
+     "derived_at_runtime": true,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "granularity",
+   "role": "F5 granularity / RSA at category level",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": 0,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": true,
+     "selectable": true,
+     "effective": "selectable"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": true,
+     "chance_computed": true,
+     "effective": "fraction-scaled"
+    }
+   }
+  },
+  {
+   "script": "knn_lattice",
+   "role": "T5 lattice enrichment",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": null,
+     "unwhitened_uses": 1,
+     "whitened_uses": 1,
+     "effective": "both (selectable or compared)"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": true,
+     "chance_computed": true,
+     "effective": "fraction-scaled"
+    }
+   }
+  },
+  {
+   "script": "knn_measures",
+   "role": "F4 k-curves; T2 four agreement measures",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": true,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "424"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": null,
+     "unwhitened_uses": 1,
+     "whitened_uses": 1,
+     "effective": "both (selectable or compared)"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": true,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "knn_reconcile",
+   "role": "T4 published comparison",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "12058",
+      "4878"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": true,
+     "selectable": false,
+     "effective": "both paths present"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 2,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": [
+      49
+     ],
+     "fraction_scaled": true,
+     "chance_computed": true,
+     "effective": "both"
+    }
+   }
+  },
+  {
+   "script": "knn_siblings",
+   "role": "text 11 small-k subject identity",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": null,
+     "unwhitened_uses": 1,
+     "whitened_uses": 1,
+     "effective": "both (selectable or compared)"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": true,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "mds_honest",
+   "role": "supplementary MDS, metric arm",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": false,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "none detected"
+    },
+    "space": {
+     "prescale": null,
+     "widths": null,
+     "unwhitened_uses": 0,
+     "whitened_uses": 0,
+     "effective": "no ReleaseSpace detected"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "mds_supplementary",
+   "role": "supplementary model-level MDS",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": null,
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": false,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "none detected"
+    },
+    "space": {
+     "prescale": null,
+     "widths": [
+      "0",
+      "1",
+      "150"
+     ],
+     "unwhitened_uses": 0,
+     "whitened_uses": 0,
+     "effective": "no ReleaseSpace detected"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "normalisation_audit",
+   "role": "text 3 external validation (random vs trained)",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": null,
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 0,
+     "whitened_uses": 0,
+     "effective": "no ReleaseSpace detected"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": [
+      "37"
+     ]
+    },
+    "k": {
+     "fixed_k": [
+      49
+     ],
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "FIXED k"
+    }
+   }
+  },
+  {
+   "script": "procrustes_calibrated",
+   "role": "T2 Procrustes column",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "12058"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 1,
+     "effective": "both (selectable or compared)"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "rank_matched_null",
+   "role": "F3(b) rank-matched null",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "4878",
+      "999"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 2,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": [
+      "37"
+     ]
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "rowset_probe",
+   "role": "provenance: row-set isolation (not a paper number)",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": null
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": false,
+     "selectable": false,
+     "effective": "native"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": null,
+     "unwhitened_uses": 0,
+     "whitened_uses": 1,
+     "effective": "WHITENED"
+    },
+    "width": {
+     "derived_at_runtime": false,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "width_sweep",
+   "role": "pre-registration row C (AE2 ordering)",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": 0,
+     "row_counts_in_source": [
+      "4878"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": true,
+     "selectable": true,
+     "effective": "selectable"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 3,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": true,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  },
+  {
+   "script": "width_vs_dn",
+   "role": "conventions section, width as a function of d/n",
+   "status": "read",
+   "axes": {
+    "cohort": {
+     "cohort_calls": [
+      "FETAL_PLANES"
+     ],
+     "frame_list_route": false,
+     "max_rows_default": null,
+     "row_counts_in_source": [
+      "12058"
+     ]
+    },
+    "pooling": {
+     "native_cache": true,
+     "mean_pooled_dense": true,
+     "selectable": false,
+     "effective": "both paths present"
+    },
+    "space": {
+     "prescale": [
+      "standardise"
+     ],
+     "widths": [
+      "150"
+     ],
+     "unwhitened_uses": 1,
+     "whitened_uses": 0,
+     "effective": "unwhitened"
+    },
+    "width": {
+     "derived_at_runtime": true,
+     "hard_coded": null
+    },
+    "k": {
+     "fixed_k": null,
+     "fraction_scaled": false,
+     "chance_computed": false,
+     "effective": "k not used"
+    }
+   }
+  }
+ ],
+ "disagreements": [
+  [
+   "autoencoder_ladder",
+   "k",
+   "k used but no chance level computed"
+  ],
+  [
+   "calibration_levels",
+   "pooling",
+   "mean-pooled ONLY; spec says native"
+  ],
+  [
+   "calibration_levels",
+   "k",
+   "fixed k [49], not fraction-scaled"
+  ],
+  [
+   "calibration_levels",
+   "k",
+   "k used but no chance level computed"
+  ],
+  [
+   "cka_two_intervals",
+   "k",
+   "k used but no chance level computed"
+  ],
+  [
+   "f2_heatmap",
+   "space",
+   "widths ['1', '150'], not 150"
+  ],
+  [
+   "f2_heatmap",
+   "k",
+   "fixed k [49], not fraction-scaled"
+  ],
+  [
+   "f2_heatmap",
+   "k",
+   "k used but no chance level computed"
+  ],
+  [
+   "figure_knn_curves",
+   "space",
+   "widths ['0', '1'], not 150"
+  ],
+  [
+   "frame_maps",
+   "pooling",
+   "mean-pooled ONLY; spec says native"
+  ],
+  [
+   "gcca_spectrum",
+   "space",
+   "widths ['0', '1', '150'], not 150"
+  ],
+  [
+   "mds_supplementary",
+   "space",
+   "widths ['0', '1', '150'], not 150"
+  ],
+  [
+   "normalisation_audit",
+   "width",
+   "hard-coded ['37']"
+  ],
+  [
+   "normalisation_audit",
+   "k",
+   "fixed k [49], not fraction-scaled"
+  ],
+  [
+   "normalisation_audit",
+   "k",
+   "k used but no chance level computed"
+  ],
+  [
+   "rank_matched_null",
+   "width",
+   "hard-coded ['37']"
+  ],
+  [
+   "rowset_probe",
+   "space",
+   "whitened only; spec says unwhitened"
+  ]
+ ],
+ "figure_configuration": {
+  "cohort": "panel-only at 12,058; AE arms at 4,878",
+  "row_count": "NOT RECORDED IN THIS ARTEFACT",
+  "pooling": "native",
+  "analysis_space": "standardise -> 150 -> unwhitened",
+  "k": "0.406% of n, chance k/(n-1) stated",
+  "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+  "measure": "NOT RECORDED IN THIS ARTEFACT",
+  "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+  "artefact_mtime": "05 Nov 2026 11:48",
+  "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption.",
+  "width_fields_recorded": "NONE RECORDED",
+  "majority_crossing": "NOT RECORDED IN THIS ARTEFACT -- the canonical value is 38 (12,058, native) from crossing_2x2; derived_dimension_leading_run is a DIFFERENT quantity, the count of directions above the null threshold, and must not be used as the width",
+  "configuration_as_the_job_printed_it": "NO LOG FOUND -- this artefact cannot support its own caption and the configuration must be taken from the specification audit rather than guessed",
+  "configuration_source_log": "none",
+  "configuration_trust": "NO CONFIGURATION AVAILABLE. candidate logs exist (ch_f1_spectrum_5528472.out, rf_spectrum_5527621.out, rf_gccaspec_smoke_5527808.out) but printed no configuration lines, so this job never recorded its configuration anywhere"
+ }
+}

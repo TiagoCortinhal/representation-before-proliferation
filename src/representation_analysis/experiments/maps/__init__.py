@@ -11,3 +11,8 @@ from it.
 What does not: a readout pooled over the whole frame. Once position is averaged away the question
 is no longer spatial.
 """
+
+# Import modules to register their analyses
+from . import radial
+from . import spatial
+from . import within_frame

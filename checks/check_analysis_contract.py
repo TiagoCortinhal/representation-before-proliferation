@@ -42,9 +42,10 @@ def main() -> int:
     args = parser.parse_args()
 
     from representation_analysis import Config
-    from representation_analysis.analyses import (SCHEMA, Analysis, Requirements, Result, Unmet,
+    from representation_analysis.registry import (SCHEMA, Analysis, Requirements, Result, Unmet,
                                                   analyses)
     from representation_analysis.inputs import CohortLabels
+    import representation_analysis.experiments as _experiments  # noqa: F401
 
     rows: list = []
 

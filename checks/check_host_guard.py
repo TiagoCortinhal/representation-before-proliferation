@@ -119,6 +119,39 @@ def main() -> None:
                                        "operator_override": operator_override,
                                        "pattern_table_run_without_override": True})
 
+    if not module.ALLOWED_HOSTS:
+        # Release configuration: host checking is disabled so any host may run the package.
+        os.environ.setdefault(module.DATA_VARIABLE, str(Path.cwd()))
+        os.environ.setdefault(module.CACHE_VARIABLE, str(Path.cwd()))
+        for hostname in ("media-server", "hpc-node8", "localhost"):
+            check.exact("release host_allowed(%r) is True" % hostname,
+                        np.array([module.host_allowed(hostname)]), np.array([True]))
+            check.exact("release require_allowed_host(%r) returns host" % hostname,
+                        np.array([module.require_allowed_host(hostname)]), np.array([hostname]))
+        check.exact("release require_allowed_host('') defaults to localhost",
+                    np.array([module.require_allowed_host("")]), np.array(["localhost"]))
+        ok = False
+        try:
+            module.Config()
+            ok = True
+        except SystemExit:
+            ok = False
+        check.exact("Config() starts in release configuration when paths are set",
+                    np.array([ok]), np.array([True]))
+        with without_paths(module):
+            exited = False
+            try:
+                module.Config()
+            except SystemExit:
+                exited = True
+            check.exact("CONTROL paths unset -> Config still exits",
+                        np.array([exited]), np.array([True]))
+        payload = check.report(args.out)
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(payload, indent=1))
+        print("wrote %s" % args.out)
+        sys.exit(0 if check.passed else 1)
+
     with without_override(module):
         for hostname in REFUSED:
             check.exact("host_allowed(%r) is False" % hostname,

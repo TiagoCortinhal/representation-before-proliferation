@@ -1,0 +1,174 @@
+{
+ "design": "Biased vs debiased linear CKA in both spaces, over all 120 pairs: does either give 0.26?\n\nThe published value's configuration is now known from the paper's own Methods: the first 150\nprincipal components scaled to unit variance, all 120 pairs, \"linear CKA\" with no debiasing\nstated. Two of those three match our measurement exactly, so the candidates are the MEASURE and\nthe reading of \"scaled to unit variance\".\n\nFour cells are computed, which is the same 2x2 `rev6_reconciliation` reported on 30 pairs:\n\n    {biased, debiased} x {standardised-then-150-unwhitened, 150-whitened}\n\n`rev6` found biased exceeds debiased by only +0.0123 on the whitened space, so if that offset holds\nat 120 pairs then biasedness alone cannot explain 0.26 against our 0.183. The point of running it\nis to turn that extrapolation into a measurement, and to see whether 0.26 falls on any of the four\ncells rather than between two of them.\n\nThis is cheap where the debiased matrix was not: `Similarity.linear_cka` is computed in FEATURE\nspace, O(n*d^2) with d=150, while `debiased_cka` builds n x n Grams at O(n^2). The 42-minute matrix\nbecomes seconds.\n\nNo value is reconciled. The four cells are reported as measured, beside the published 0.26.\n",
+ "n_frames": 12058,
+ "published_value": 0.26,
+ "published_configuration": {
+  "source": "/mnt/beegfs/home/tiago.fernandes/misc/paper.tex, 11 Oct 2026",
+  "table_row": "Individual images, CKA (shuffled within categories) & 0.26 & 0.08",
+  "space_as_written": "first 150 principal components of each embedding, scaled to unit variance",
+  "pair_set_as_written": "all 120 pairs of models",
+  "measure_as_written": "linear CKA (no debiasing stated)"
+ },
+ "cells": {
+  "standardised_150_unwhitened|biased_linear_cka": {
+   "mean": 0.4848108058832814,
+   "n_pairs": 120,
+   "min": 0.15185398961111052,
+   "max": 0.7490510039827396,
+   "seconds": 3.398521661758423,
+   "distance_from_published": 0.2248108058832814
+  },
+  "standardised_150_unwhitened|debiased_cka": {
+   "mean": 0.4843222492644742,
+   "n_pairs": 120,
+   "min": 0.15150969663966388,
+   "max": 0.7486861906410198,
+   "seconds": 2645.6469333171844,
+   "distance_from_published": 0.2243222492644742
+  },
+  "whitened_150|biased_linear_cka": {
+   "mean": 0.19408975892751548,
+   "n_pairs": 120,
+   "min": 0.08001505216310374,
+   "max": 0.3002616310085978,
+   "seconds": 3.610581874847412,
+   "distance_from_published": -0.06591024107248453
+  },
+  "whitened_150|debiased_cka": {
+   "mean": 0.1831291919325282,
+   "n_pairs": 120,
+   "min": 0.06843865435261785,
+   "max": 0.2905461553357403,
+   "seconds": 2204.5555334091187,
+   "distance_from_published": -0.07687080806747182
+  }
+ },
+ "nearest_cell": "whitened_150|biased_linear_cka",
+ "provenance": {
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+  "executable": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/bin/python",
+  "sys_path": [
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/wt_floorarray_20261030/src",
+   "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python311.zip",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/lib-dynload",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages",
+   "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/setuptools/_vendor",
+   "/tmp/tmp6o22lug2"
+  ],
+  "packages": {
+   "numpy": "1.24.4",
+   "numpy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/numpy/__init__.py",
+   "scipy": "1.10.1",
+   "scipy.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/scipy/__init__.py",
+   "sklearn": "1.4.0",
+   "sklearn.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/sklearn/__init__.py",
+   "torch": "2.4.1+cu121",
+   "torch.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/torch/__init__.py",
+   "timm": "1.0.30",
+   "timm.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/timm/__init__.py",
+   "transformers": "4.46.3",
+   "transformers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/transformers/__init__.py",
+   "open_clip": "3.3.0",
+   "open_clip.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/open_clip/__init__.py",
+   "einops": "0.8.2",
+   "einops.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/einops/__init__.py",
+   "diffusers": "0.31.0",
+   "diffusers.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/diffusers/__init__.py",
+   "huggingface_hub": "0.36.2",
+   "huggingface_hub.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/huggingface_hub/__init__.py",
+   "safetensors": "0.8.0",
+   "safetensors.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/safetensors/__init__.py",
+   "matplotlib": "3.10.9",
+   "matplotlib.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/matplotlib/__init__.py",
+   "PIL": "11.3.0",
+   "PIL.__file__": "/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib/python3.11/site-packages/PIL/__init__.py"
+  },
+  "threads": 1,
+  "repository": {
+   "worktree": "unavailable (CalledProcessError)",
+   "branch": "unavailable (CalledProcessError)",
+   "commit": "unavailable (CalledProcessError)",
+   "is_linked_worktree": false,
+   "dirty_tracked": 1,
+   "dirty_tracked_files": [
+    "vailable (CalledProcessError)"
+   ],
+   "untracked": 0,
+   "clean_source": false
+  },
+  "machine": {
+   "host": "hpc-fat1",
+   "platform": "Linux-4.18.0-305.el8.x86_64-x86_64-with-glibc2.28",
+   "processor": "Intel(R) Xeon(R) Gold 6248 CPU @ 2.50GHz",
+   "cpu_count": 80,
+   "blas": {
+    "libraries": [
+     "lapack"
+    ],
+    "raw": "blas_info:\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\n    define_macros = [('HAVE_CBLAS', None)]\nblas_opt_info:\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    libraries = ['cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\n    language = c\nlapack_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = f77\nlapack_opt_info:\n    libraries = ['lapack', 'blas', 'lapack', 'blas', 'cblas', 'blas', 'cblas', 'blas']\n    library_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/lib']\n    language = c\n    define_macros = [('NO_ATLAS_INFO', 1), ('HAVE_CBLAS', None)]\n    include_dirs = ['/mnt/beegfs/home/tiago.fernandes/miniconda3/envs/midl_refactor/include']\nSupported SIMD extensions in this NumPy install:\n    baseline = SSE,SSE2,SSE3\n    found = SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX\n    not found = AVX512_CNL,AVX512_ICL\n",
+    "threadpools": [
+     {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 16,
+      "prefix": "libopenblas",
+      "version": "0.3.25"
+     },
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     },
+     {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "version": null
+     }
+    ]
+   }
+  },
+  "accelerator": {
+   "torch_cuda_version": "12.1",
+   "cuda_available": false,
+   "cudnn_enabled": true,
+   "cudnn_version": 90100,
+   "cudnn_benchmark": false,
+   "cudnn_deterministic": false,
+   "cudnn_allow_tf32": true,
+   "matmul_allow_tf32": false,
+   "float32_matmul_precision": "highest",
+   "driver_version": "unavailable (FileNotFoundError)",
+   "blas": [
+    "cblas",
+    "blas",
+    "cblas",
+    "blas"
+   ]
+  },
+  "paths": {
+   "ACQAUDIT_DATA": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "ACQAUDIT_CACHE": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI",
+   "REFACTOR_RESULTS": "results_refactor",
+   "ACQAUDIT_FRAMES": null,
+   "frames_rebased": false,
+   "FETAL_PLANES_cache": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/fp_emb_notext"
+  },
+  "probes": {
+   "width": 150,
+   "folds": 5,
+   "logistic_c": 0.1,
+   "max_iter": 2000,
+   "jackknife_groups": 20,
+   "half_samples": 200,
+   "seed": 0
+  }
+ }
+}

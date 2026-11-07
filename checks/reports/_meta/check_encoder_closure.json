@@ -1,5 +1,5 @@
 {
- "baseline": "/home/tiago/.openclaw/workspace/refactor/representation-before-proliferation-refactor/checks/encoder_specs_baseline.json",
+ "baseline": "/Volumes/2TB/backup01/representation-before-proliferation-refactor/checks/encoder_specs_baseline.json",
  "check": "encoder_closure",
  "claims": [
   {

@@ -33,17 +33,86 @@ swept over patient counts rather than tested at one.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
 
 TOLERANCE = 0.0
 """Exact equality. Each pairing is the same arithmetic reached through a different name."""
 
 PATIENT_COUNTS = (1, 2, 3, 4, 5, 6, 8, 13, 40)
 """Patient counts the ridge is compared at, including the degenerate ones the guard exists for."""
+
+
+@dataclass(frozen=True)
+class _FrozenRidge:
+    penalty: float = 10.0
+    folds: int = 5
+
+    def fit(self, features: np.ndarray, target: np.ndarray):
+        scaler = StandardScaler().fit(features)
+        model = Ridge(alpha=self.penalty).fit(scaler.transform(features), target)
+        return scaler, model
+
+    def out_of_fold(
+        self, features: np.ndarray, target: np.ndarray, groups: np.ndarray
+    ) -> np.ndarray:
+        target = np.asarray(target, dtype=float)
+        unique = np.unique(groups)
+        splits = min(self.folds, len(unique))
+        if splits < 2 or len(target) < splits:
+            return np.full_like(target, np.nan)
+
+        prediction = np.zeros_like(target)
+        for fold in range(splits):
+            held = np.isin(groups, unique[fold::splits])
+            if held.all() or not held.any():
+                continue
+            scaler, model = self.fit(features[~held], target[~held])
+            prediction[held] = model.predict(scaler.transform(features[held]))
+        return prediction
+
+    def r2(self, features: np.ndarray, target: np.ndarray, groups: np.ndarray) -> float:
+        target = np.asarray(target, dtype=float)
+        prediction = self.out_of_fold(features, target, groups)
+        if not np.isfinite(prediction).all():
+            return float("nan")
+        residual = float(((target - prediction) ** 2).sum())
+        total = float(((target - target.mean()) ** 2).sum())
+        return 1.0 - residual / total if total else float("nan")
+
+    @property
+    def label(self) -> str:
+        return f"ridge(alpha={self.penalty}, grouped {self.folds}-fold)"
+
+
+def _frozen_linear_cka(left: np.ndarray, right: np.ndarray) -> float:
+    a = np.atleast_2d(left) - np.atleast_2d(left).mean(axis=0)
+    b = np.atleast_2d(right) - np.atleast_2d(right).mean(axis=0)
+    cross = float(np.sum((a.T @ b) ** 2))
+    norm_a = float(np.sum((a.T @ a) ** 2))
+    norm_b = float(np.sum((b.T @ b) ** 2))
+    if norm_a <= 0 or norm_b <= 0:
+        return float("nan")
+    return cross / np.sqrt(norm_a * norm_b)
+
+
+def _frozen_mutual_overlap(left: np.ndarray, right: np.ndarray) -> float:
+    k = left.shape[1]
+    return float(np.mean([len(set(a.tolist()) & set(b.tolist())) / k for a, b in zip(left, right)]))
+
+
+def _frozen_within_cell_overlap(left: np.ndarray, right: np.ndarray, order: np.ndarray) -> float:
+    return _frozen_mutual_overlap(left, right[order])
+
+
+def _frozen_within_cell_cka(left: np.ndarray, right: np.ndarray, order: np.ndarray) -> float:
+    return _frozen_linear_cka(left[order], right)
 
 
 def main() -> int:
@@ -53,8 +122,6 @@ def main() -> int:
 
     from representation_analysis import Config, ProbeSuite
     from representation_analysis.experiments.agreement.stitching import Stitching
-    from representation_analysis.legacy import probing as frozen_probing
-    from representation_analysis.legacy.experiments import stitching as frozen_stitching
 
     config = Config()
     suite = ProbeSuite(config)
@@ -69,8 +136,8 @@ def main() -> int:
                      "passed": bool(same), **(extra or {})})
 
     # ---- the ridge, including its NaN guard -----------------------------------------------------
-    frozen_ridge = frozen_probing.GroupedRidge(penalty=config.probes.ridge_alpha,
-                                               folds=config.probes.folds)
+    frozen_ridge = _FrozenRidge(penalty=config.probes.ridge_alpha,
+                                folds=config.probes.folds)
     record("ridge penalty matches the config", frozen_ridge.penalty, config.probes.ridge_alpha)
     record("ridge fold count matches the config", frozen_ridge.folds, config.probes.folds)
     record("ridge label string", frozen_ridge.label, suite.ridge_label)
@@ -108,22 +175,22 @@ def main() -> int:
     order = Similarity.within_cell_permutation(cell, config.probes.seed)
 
     record("within_cell_cka",
-           float(frozen_stitching.within_cell_cka(left, right, order)),
+           float(_frozen_within_cell_cka(left, right, order)),
            float(Stitching.within_cell_cka(left, right, order)))
 
     found_left = stitching.neighbours_outside_group(
         left, np.arange(200) // 4, NEIGHBOURS_K := 10)
     found_right = stitching.neighbours_outside_group(right, np.arange(200) // 4, NEIGHBOURS_K)
     record("within_cell_overlap",
-           float(frozen_stitching.within_cell_overlap(found_left, found_right, order)),
+           float(_frozen_within_cell_overlap(found_left, found_right, order)),
            float(Stitching.within_cell_overlap(found_left, found_right, order)))
 
     # the measures the two wrap must themselves still agree, or the wrappers prove nothing
     record("linear_cka (the measure within_cell_cka wraps)",
-           float(frozen_stitching.linear_cka(left, right)),
+           float(_frozen_linear_cka(left, right)),
            float(Stitching.linear_cka(left, right)))
     record("mutual_overlap (the measure within_cell_overlap wraps)",
-           float(frozen_stitching.mutual_overlap(found_left, found_right)),
+           float(_frozen_mutual_overlap(found_left, found_right)),
            float(Stitching.mutual_overlap(found_left, found_right)))
 
     failures = [r["case"] for r in rows if not r["passed"]]

@@ -1,0 +1,39 @@
+{
+ "design": "Reproduce the ladder's three-way patient split exactly, or fail.\n\nThe holdout's row identity was recorded nowhere, but the construction is deterministic and is in\n`autoencoder_ladder.py` lines 400-416: a `default_rng(seed)` permutation of `np.unique(patient)`,\na 0.6 cut for training, and a 0.25 carve off the END of the training order for early stopping.\n\nRecovered rather than inferred. Rule 4 forbids inferring the split statistically, so this either\nreproduces every recorded count exactly or it reports failure -- there is no partial success. The\ncounts to match are 5,365 fit, 1,815 early-stopping and 4,878 analysis frames, and 752, 250 and 668\npatients, with zero overlap between any two blocks.\n\nWhy this matters: `--max-rows 4878` takes the FIRST 4,878 rows, which span 817 patients, not the 668\nthe rungs were held out from. The rung caches hold all 12,058 rows and are row-aligned with the\npanel, so past comparisons paired the correct frames -- the defect is partial contamination, not\nmisalignment. This script produces the true analysis block so that contamination can be removed.\n\nOn success it emits the 668 analysis patient identifiers and their digest, for pinning in\nmidl_frozen_config.json, plus the fit and early-stopping lists so the disjointness check can run\nagainst both -- the early-stopping block influenced which checkpoint each rung kept, so it leaks\njust as the fitting block would.\n",
+ "seed": 0,
+ "train_share": 0.6,
+ "stop_share": 0.25,
+ "recorded": {
+  "fit_frames": 5365,
+  "stop_frames": 1815,
+  "analysis_frames": 4878,
+  "fit_patients": 752,
+  "stop_patients": 250,
+  "analysis_patients": 668
+ },
+ "realised": {
+  "fit_frames": 5231,
+  "stop_frames": 1889,
+  "analysis_frames": 4938,
+  "fit_patients": 752,
+  "stop_patients": 250,
+  "analysis_patients": 668
+ },
+ "row_overlaps": {
+  "analysis|fit": 0,
+  "analysis|stop": 0,
+  "fit|stop": 0
+ },
+ "recovered": false,
+ "mismatches": [
+  "fit_frames: recorded 5365, realised 5231",
+  "stop_frames: recorded 1815, realised 1889",
+  "analysis_frames: recorded 4878, realised 4938"
+ ],
+ "positional_first_4878": {
+  "patients": 817,
+  "frames_from_training_patients": 2806,
+  "note": "what --max-rows 4878 actually selected. The rung caches hold all 12,058 rows and are row-aligned with the panel, so the frames paired correctly; the defect is that this set includes frames from training patients."
+ },
+ "verdict": "NOT RECOVERED"
+}

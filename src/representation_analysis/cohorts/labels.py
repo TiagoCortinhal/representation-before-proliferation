@@ -41,10 +41,7 @@ import numpy as np
 
 from ..config import CATCH_ALL, Config
 from ..inputs import CohortLabels
-from ..registry import Registry
-
-label_sources: Registry = Registry("label source", key="cohort")
-"""Label sources by cohort name. A cohort without one gets :class:`FramesLabels`."""
+from ..registry import label_sources
 
 
 def _cells_and_categories(primary, plane_codes, primary_names, plane_names, min_cell):
@@ -97,7 +94,15 @@ class FetalPlanesLabels(LabelSource):
         """
         from ..config import paths as _paths
 
-        return self.config.paths.cache / _paths.RAW_FETAL_PLANES_CACHE / "fp_labels.npz"
+        root = self.config.paths.cache
+        for candidate in [
+            root / "embeddings" / "pooled" / _paths.RAW_FETAL_PLANES_CACHE / "fp_labels.npz",
+            root / "metadata" / "labels" / "fp_labels.npz",
+            root / _paths.RAW_FETAL_PLANES_CACHE / "fp_labels.npz",
+        ]:
+            if candidate.exists():
+                return candidate
+        return root / "embeddings" / "pooled" / _paths.RAW_FETAL_PLANES_CACHE / "fp_labels.npz"
 
     def load(self, include_catch_all: bool = False, min_cell: int = 40,
              labels_path: Path | None = None) -> CohortLabels:
@@ -185,7 +190,9 @@ class FramesLabels(LabelSource):
             machine_names=group_names, plane_names=plane_names,
             operator_names=operator_names,
             cells=cells, categories=categories, category_counts=counts,
-            include_catch_all=bool(include_catch_all), min_cell=int(min_cell))
+            include_catch_all=bool(include_catch_all), min_cell=int(min_cell),
+            spacing=frames.spacing, centre=frames.centre,
+            subplane=frames.subplane, extra=frames.extra)
 
 
 def source_for(cohort: str, config: Config | None = None) -> LabelSource:

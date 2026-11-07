@@ -1,0 +1,260 @@
+{
+ "design": "Collect the measurement JSONs for F1-F4 and stamp each with its own configuration.\n\nThe figure captions have to carry cohort, row count, pooling, analysis space, resolved width and k\nwith its chance level, and those must come from the artefact rather than from a message. So each\nfile gets a `figure_configuration` block.\n\nEvery field is READ from what the artefact already records. Where an artefact does not record a\nfield, the block says so explicitly -- \"NOT RECORDED IN THIS ARTEFACT\" -- rather than carrying a\nvalue inferred from the script or from memory. A caption written against an inferred configuration\nis how the mean-pooled granularity numbers were nearly described as native.\n\nSupersession is marked rather than hidden: a file whose numbers a running rerun will replace is\nstamped with the job that supersedes it, so a draft plotted from it can be recognised later.\n",
+ "built": "5 Nov 2026",
+ "entries": [
+  {
+   "label": "F1_spectrum_FETAL_PLANES",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F1_spectrum_FETAL_PLANES.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 12058,
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "eigenvalue / 16 = fraction of the sixteen encoders sharing the direction; 1.0 means all sixteen span it",
+    "resolved_width": 342,
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 12:50",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F1_spectrum_HC18",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F1_spectrum_HC18.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 999,
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "eigenvalue / 16 = fraction of the sixteen encoders sharing the direction; 1.0 means all sixteen span it",
+    "resolved_width": 183,
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 18:19",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F1_spectrum_UCL",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F1_spectrum_UCL.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 424,
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "eigenvalue / 16 = fraction of the sixteen encoders sharing the direction; 1.0 means all sixteen span it",
+    "resolved_width": 162,
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 18:19",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F1_spectrum_AFRICAN",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F1_spectrum_AFRICAN.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 450,
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "eigenvalue / 16 = fraction of the sixteen encoders sharing the direction; 1.0 means all sixteen span it",
+    "resolved_width": 166,
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 18:19",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F2_heatmap_matrices",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F2_heatmap_matrices.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 12058,
+    "pooling": "native",
+    "analysis_space": "NOT RECORDED IN THIS ARTEFACT",
+    "resolved_width": "NOT RECORDED IN THIS ARTEFACT",
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "05 Nov 2026 12:21",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption.",
+    "superseded_by": "F2b_fraction_k 5528707 (k now fraction-scaled)",
+    "draft_warning": "a rerun will replace these numbers; plot it, but mark the figure a draft"
+   }
+  },
+  {
+   "label": "F3a_capability_latent",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F3a_capability_latent.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": "NOT RECORDED IN THIS ARTEFACT",
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "pc150_unwhitened",
+    "resolved_width": "NOT RECORDED IN THIS ARTEFACT",
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "31 Oct 2026 15:30",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F3a_capability_params",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F3a_capability_params.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": "NOT RECORDED IN THIS ARTEFACT",
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "pc150_unwhitened",
+    "resolved_width": "NOT RECORDED IN THIS ARTEFACT",
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 19:05",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F3a_capability_nomofo",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F3a_capability_nomofo.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": "NOT RECORDED IN THIS ARTEFACT",
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "pc150_unwhitened",
+    "resolved_width": "NOT RECORDED IN THIS ARTEFACT",
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 19:21",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F3_ladder_latent",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F3_ladder_latent.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 12058,
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "NOT RECORDED IN THIS ARTEFACT",
+    "resolved_width": 37,
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "01 Nov 2026 12:09",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F3_ladder_params",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F3_ladder_params.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 12058,
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "NOT RECORDED IN THIS ARTEFACT",
+    "resolved_width": 37,
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "01 Nov 2026 13:15",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "F4_knn_curves",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/F4_knn_curves.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": 12058,
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "NOT RECORDED IN THIS ARTEFACT",
+    "resolved_width": "NOT RECORDED IN THIS ARTEFACT",
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "Huh et al. 2024 metrics.py, vendored as reference_metrics.py; calibrated-similarity provides calibration only, not CKNNA",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "31 Oct 2026 03:10",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "width_vs_n_ladder",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/width_vs_n_ladder.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": "NOT RECORDED IN THIS ARTEFACT",
+    "pooling": "native (primary); the 387 reference also mean-pooled",
+    "analysis_space": 150,
+    "resolved_width": 150,
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 18:20",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "crossing_2x2",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/crossing_2x2.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "NOT RECORDED IN THIS ARTEFACT",
+    "row_count": "NOT RECORDED IN THIS ARTEFACT",
+    "pooling": "NOT RECORDED IN THIS ARTEFACT",
+    "analysis_space": "NOT RECORDED IN THIS ARTEFACT",
+    "resolved_width": "NOT RECORDED IN THIS ARTEFACT",
+    "k": "NOT RECORDED IN THIS ARTEFACT",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "04 Nov 2026 16:25",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  },
+  {
+   "label": "spec_audit",
+   "file": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/figdata_20261105/spec_audit.json",
+   "status": "stamped",
+   "configuration": {
+    "cohort": "panel-only at 12,058; AE arms at 4,878",
+    "row_count": "NOT RECORDED IN THIS ARTEFACT",
+    "pooling": "native",
+    "analysis_space": "standardise -> 150 -> unwhitened",
+    "resolved_width": "NOT RECORDED IN THIS ARTEFACT",
+    "k": "0.406% of n, chance k/(n-1) stated",
+    "chance_level": "NOT RECORDED IN THIS ARTEFACT",
+    "measure": "NOT RECORDED IN THIS ARTEFACT",
+    "provenance_commit": "NOT RECORDED IN THIS ARTEFACT",
+    "artefact_mtime": "05 Nov 2026 11:48",
+    "note": "every field above is read from this artefact; NOT RECORDED means the artefact does not carry it and it must not be inferred for a caption."
+   }
+  }
+ ]
+}
