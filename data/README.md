@@ -58,7 +58,7 @@ data/
   - `ladder_3way/`: Latent-dimension and parameter ladder representations (`E_AE2.npy` ... `E_AE256.npy`, `autoencoder_ladder.json`).
   - `rand_HC18/`, `rand_UCL/`, `rand_AFRICAN_PLANES/`: Untrained randomly-initialized twin representations for external cohorts.
 - `results/` & `data/results/`: 125 result JSONs across all convergence, geometry, restriction, and capability experiments.
-- `data/scratch/`: Intermediate arrays, experimental audits, and reference proof scripts.
+- External HPC scratch archive: `/Volumes/2TB/backup01/hpc_scratch_archive/` (intermediate debug logs and proofs, kept outside git repository).
 - `jobs_reference/paper_bundle_code/`: HPC paper bundle batch runners (`jobs/`) and analysis driver scripts (`scripts/`).
 
 ---
