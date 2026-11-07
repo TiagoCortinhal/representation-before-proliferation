@@ -41,10 +41,31 @@ data/
 │   ├── labels/                 # Aligned label arrays (fp_labels.npz, afr_labels.npz, etc.)
 │   └── frame_lists/            # Cohort splits and 20 patient-disjoint matched-brain draws
 │
-└── [Baselines & Sweeps]
-    ├── baselines_r105_part2/   # Random initialization weights and baseline representations
-    └── finetune_cells/         # Cross-scanner adaptation and fine-tuning log sweeps
+├── [Baselines & Sweeps]
+│   ├── baselines_r105_part2/   # Random initialization weights and baseline representations
+│   ├── sweeps/finetune_cells/  # Cross-scanner adaptation and fine-tuning cell JSONs (87+ cells)
+│   └── embeddings/finetune/    # Adapted multi-cohort embeddings (90 model-machine-arm cells)
 ```
+
+---
+
+## Adaptation and Fine-Tuning Assets
+
+- `data/sweeps/finetune_cells/`: Contains JSON logs per fine-tuning cell (`cell_<encoder>_<machine>_<arm>.json`). Each records dataset splits (carved whole patients), probe evaluations, and accuracy before/after adaptation across held-out scanners.
+- `data/embeddings/finetune/`: Four-cohort re-embedded features (`E_FETAL_PLANES.npy`, `E_HC18.npy`, `E_UCL.npy`, `E_AFRICAN.npy`) for each adapted cell.
+- `pretrained_models/finetuned/`: Saved PyTorch model checkpoints (`ckpt_<encoder>_<machine>_<arm>.pt`), untracked in Git.
+- `jobs_reference/finetune/`: Execution scripts, Slurm batch submitters, and verification utilities (`run_finetune_cell.py`, `ft_main.sbatch`, `ft_sam.sbatch`, `ft_worker.sh`, `collect_cells.py`).
+
+---
+
+## P1 SD-DIFT External Cohort Swap (7 Nov 2026)
+
+The per-batch single-draw SD-DIFT baseline on external cohorts was superseded by the N=16 per-row-keyed ensemble:
+- `data/embeddings/pooled/hc18_emb/E_SD-DIFT.npy` (`b10867c7cec0187c...`)
+- `data/embeddings/pooled/ucl_emb_notext_v2/E_SD-DIFT.npy` (`7dbe1ad50085a030...`)
+- `data/embeddings/pooled/afr_emb_notext/E_SD-DIFT.npy` (`ba58ce609487a225...`)
+
+Previous single-draw arrays are preserved under `superseded/` subdirectories.
 
 ---
 

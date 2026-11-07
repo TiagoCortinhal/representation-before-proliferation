@@ -312,6 +312,185 @@ class Adaptation:
             return float("nan")
         return float((frozen.gap - adapted.gap) / frozen.gap)
 
+    @staticmethod
+    def exact_sign_test(successes: int, total: int) -> float:
+        """Exact two-sided sign test. Ties are excluded by the caller."""
+        if total == 0:
+            return float("nan")
+        from math import comb
+        tail = sum(comb(total, i) for i in range(min(successes, total - successes) + 1))
+        return float(min(1.0, 2.0 * tail / (2 ** total)))
+
+    @staticmethod
+    def bootstrap_interval(values: list[float], n_bootstrap: int = MODEL_BOOTSTRAP,
+                           seed: int = MODEL_BOOTSTRAP_SEED) -> dict:
+        """Percentile bootstrap confidence interval over models."""
+        if not values:
+            return {"mean": None, "lo": None, "hi": None, "n": 0}
+        rng = np.random.default_rng(seed)
+        arr = np.asarray(values, dtype=float)
+        draws = rng.choice(arr, size=(n_bootstrap, arr.size), replace=True).mean(axis=1)
+        return {
+            "mean": float(arr.mean()),
+            "lo": float(np.percentile(draws, 2.5)),
+            "hi": float(np.percentile(draws, 97.5)),
+            "n": int(arr.size),
+        }
+
+    @staticmethod
+    def recovery_interval(before: list[float], after: list[float],
+                          names: list[str] | None = None,
+                          n_bootstrap: int = RECOVERY_BOOTSTRAP,
+                          seed: int = RECOVERY_SEED) -> dict:
+        """Paired percentile bootstrap over models for 1 - mean(after) / mean(before)."""
+        if not before or len(before) != len(after):
+            return {"point": None, "lo": None, "hi": None, "n_models": 0}
+        if names is not None:
+            from ...encoders.registry import PAPER_AUDIT
+            rank = {name: pos for pos, name in enumerate(PAPER_AUDIT)}
+            order = sorted(range(len(names)), key=lambda i: (rank.get(names[i], len(rank)), names[i]))
+            lhs = np.asarray([before[i] for i in order], dtype=float)
+            rhs = np.asarray([after[i] for i in order], dtype=float)
+        else:
+            lhs = np.asarray(before, dtype=float)
+            rhs = np.asarray(after, dtype=float)
+        rng = np.random.default_rng(seed)
+        index = rng.integers(0, lhs.size, size=(n_bootstrap, lhs.size))
+        draws = 1.0 - rhs[index].mean(axis=1) / lhs[index].mean(axis=1)
+        return {
+            "point": float(1.0 - rhs.mean() / lhs.mean()),
+            "lo": float(np.percentile(draws, 2.5)),
+            "hi": float(np.percentile(draws, 97.5)),
+            "n_models": int(lhs.size),
+            "n_resamples": n_bootstrap,
+            "seed": seed,
+        }
+
+    @classmethod
+    def load_cells(cls, cells_dir: Path,
+                   models: tuple[str, ...] | list[str] | None = None) -> list[dict]:
+        """Load all cell JSONs from cells_dir matching cell_*.json or finetune_*.json."""
+        import json
+        files = sorted(cells_dir.glob("cell_*.json"))
+        if not files:
+            files = sorted(cells_dir.glob("*.json"))
+        records = []
+        for path in files:
+            try:
+                record = json.loads(path.read_text())
+                if "rows" in record:
+                    if models is None or record.get("encoder") in models:
+                        records.append(record)
+            except Exception:
+                continue
+        return records
+
+    def summarise_sweep(self, cells_dir: Path,
+                        models: list[str] | None = None,
+                        arms: tuple[str, ...] = TRAINING_ARMS,
+                        allow_missing: bool = True) -> dict:
+        """Summarise the full fine-tuning sweep across models and held-out scanners."""
+        from ...encoders import registry
+        if models is None:
+            target_models = [name for name in registry.PAPER_AUDIT if registry.get(name).fine_tuned]
+        else:
+            target_models = list(models)
+
+        records = self.load_cells(cells_dir, target_models)
+        by_arm_cell: dict[str, dict[tuple[str, str], dict]] = {}
+        for r in records:
+            arm = r.get("arm")
+            enc = r.get("encoder")
+            machine = r.get("held_out_filename_spelling", r.get("held_out_machine", "").replace(" ", "-"))
+            if not arm or not enc or not machine:
+                continue
+            by_arm_cell.setdefault(arm, {})[(enc, machine)] = r
+
+        summary: dict = {
+            "cells_dir": str(cells_dir),
+            "n_cells_loaded": len(records),
+            "target_models": target_models,
+            "arms": {},
+        }
+
+        for arm in arms:
+            cells_map = by_arm_cell.get(arm, {})
+            model_gains, model_gap_after, model_gap_frozen, evaluated_models = [], [], [], []
+            cell_details = []
+
+            for m in target_models:
+                m_cells = [cells_map[(m, scan)] for scan in CELL_SCANNERS if (m, scan) in cells_map]
+                if not m_cells:
+                    continue
+                gains_m, after_m, frozen_m = [], [], []
+                for cell in m_cells:
+                    frozen_row = next((r for r in cell["rows"] if r["arm"] == REFERENCE_ARM), None)
+                    adapted_row = next((r for r in cell["rows"] if r["arm"] == arm), None)
+                    if frozen_row is None or adapted_row is None:
+                        continue
+                    gain = adapted_row["unseen"] - frozen_row["unseen"]
+                    gap_a = adapted_row.get("gap", adapted_row["pooled"] - adapted_row["unseen"])
+                    gap_f = frozen_row.get("gap", frozen_row["pooled"] - frozen_row["unseen"])
+                    gains_m.append(gain)
+                    after_m.append(gap_a)
+                    frozen_m.append(gap_f)
+                    cell_details.append({
+                        "encoder": m,
+                        "scanner": cell.get("held_out_machine"),
+                        "arm": arm,
+                        "frozen_unseen": frozen_row["unseen"],
+                        "adapted_unseen": adapted_row["unseen"],
+                        "unseen_gain": gain,
+                        "frozen_gap": gap_f,
+                        "adapted_gap": gap_a,
+                        "gap_change": gap_a - gap_f,
+                    })
+
+                if gains_m:
+                    model_gains.append(float(np.mean(gains_m)))
+                    model_gap_after.append(float(np.mean(after_m)))
+                    model_gap_frozen.append(float(np.mean(frozen_m)))
+                    evaluated_models.append(m)
+
+            n_models = len(evaluated_models)
+            n_improved = sum(g > 0 for g in model_gains)
+            n_gap_closed = sum((a - f) < 0 for a, f in zip(model_gap_after, model_gap_frozen))
+
+            rec_ci = self.recovery_interval(model_gap_frozen, model_gap_after, evaluated_models)
+            gain_ci = self.bootstrap_interval(model_gains)
+            gap_after_ci = self.bootstrap_interval(model_gap_after)
+            gap_frozen_ci = self.bootstrap_interval(model_gap_frozen)
+            sign_p = self.exact_sign_test(n_improved, n_models)
+
+            summary["arms"][arm] = {
+                "n_models": n_models,
+                "n_cells": len(cells_map),
+                "recovered_share": rec_ci,
+                "unseen_gain": {
+                    **gain_ci,
+                    "n_improved": n_improved,
+                    "sign_test_p": sign_p,
+                },
+                "gap_after": gap_after_ci,
+                "gap_frozen": gap_frozen_ci,
+                "n_gap_closed": n_gap_closed,
+                "per_model": {
+                    evaluated_models[i]: {
+                        "unseen_gain": model_gains[i],
+                        "gap_frozen": model_gap_frozen[i],
+                        "gap_after": model_gap_after[i],
+                        "recovered_share_own_gap": (
+                            (model_gap_frozen[i] - model_gap_after[i]) / model_gap_frozen[i]
+                            if abs(model_gap_frozen[i]) > 1e-12 else float("nan")
+                        ),
+                    }
+                    for i in range(n_models)
+                },
+                "cell_details": cell_details,
+            }
+
+        return summary
+
     def summarise(self, scores: list, reference: str = "frozen") -> dict:
         """Each arm against the recipe-matched reference, per encoder and then over encoders."""
         by_encoder: dict = {}
@@ -375,20 +554,62 @@ class AdaptationAnalysis(Analysis):
     def __init__(
         self,
         config: Config | None = None,
+        cells_dir: Path | None = None,
         cohort: str = "FETAL_PLANES",
     ) -> None:
         super().__init__(config)
+        self.cells_dir = cells_dir
         self.cohort = cohort
 
     @classmethod
     def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--cells-dir", type=Path, default=None,
+                            help="Directory containing cell_*.json records (default: data/sweeps/finetune_cells)")
         parser.add_argument("--cohort", default="FETAL_PLANES",
                             help="Cohort to analyse (default: FETAL_PLANES)")
-        parser.add_argument("--out", type=Path, required=True,
+        parser.add_argument("--models", nargs="*", default=None,
+                            help="Restrict to specified encoders")
+        parser.add_argument("--arm", choices=("all", "finetune", "finetune-aug"), default="all",
+                            help="Training arm to evaluate (default: all)")
+        parser.add_argument("--allow-missing", action="store_true", default=True,
+                            help="Summarise present cells even if incomplete")
+        parser.add_argument("--out", type=Path, default=None,
                             help="Output JSON path")
 
-    def run(self, labels, features: dict, encoders: list) -> dict:
-        return {
-            "cohort": "FETAL_PLANES",
-            "note": "Fine-tuning against unseen-scanner gap",
-        }
+    def run(self, labels=None, features: dict | None = None, encoders: list | None = None,
+            cells_dir: Path | None = None, arm: str = "all", models: list[str] | None = None,
+            out: Path | None = None, allow_missing: bool = True, **kwargs) -> dict:
+        import json
+        target_cells_dir = cells_dir or self.cells_dir
+        if target_cells_dir is None:
+            # Check standard data locations
+            candidates = [
+                self.config.data_dir / "sweeps" / "finetune_cells",
+                self.config.data_dir / "finetune_cells",
+                Path("data/sweeps/finetune_cells"),
+            ]
+            for c in candidates:
+                if c.exists() and any(c.glob("*.json")):
+                    target_cells_dir = c
+                    break
+            if target_cells_dir is None:
+                target_cells_dir = candidates[0]
+
+        arms = TRAINING_ARMS if arm == "all" else (arm,)
+        adapter = Adaptation(self.config)
+        results = adapter.summarise_sweep(
+            cells_dir=target_cells_dir,
+            models=models or encoders,
+            arms=arms,
+            allow_missing=allow_missing,
+        )
+        results["cohort"] = self.cohort
+
+        if out is not None:
+            out = Path(out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            tmp = out.with_suffix(".tmp")
+            tmp.write_text(json.dumps(results, indent=2))
+            tmp.replace(out)
+
+        return results
