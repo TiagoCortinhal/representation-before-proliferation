@@ -23,5 +23,6 @@ checkpoints/
 # Internal developer documentation and test suites
 STRUCTURE_AND_FLOW.md
 HPC_FINETUNE_TASKS.md
+AGENTS.md
 checks/
 caches
