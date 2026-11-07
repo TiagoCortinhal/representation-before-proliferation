@@ -1,9 +1,0 @@
-{
- "check": "legacy_manifest",
- "claim": "legacy/ has been retired after all capabilities were lifted and verified",
- "release": "release_0dbaf60",
- "status": "retired",
- "n_files": 18,
- "n_failed": 0,
- "passed": true
-}
