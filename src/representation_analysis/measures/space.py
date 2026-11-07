@@ -32,6 +32,7 @@ import numpy as np
 from ..config import Config
 
 PRESCALINGS = ("centre", "standardise")
+PCA_SOLVER = "LAPACK dgesdd exact SVD"
 WHITENED_IS_CANCELLED: bool = True
 """The canonical configuration freezes scaling to 'unwhitened'. Whitened is cancelled (5 Nov 2026)."""
 
@@ -51,6 +52,8 @@ class Space:
     native_dim: int
     n_rows: int
     prescale: str
+    basis: np.ndarray | None = None
+    solver: str = PCA_SOLVER
 
     def matrix(self, whitened: bool = False) -> np.ndarray:
         """Return the representation matrix. Defaults to unwhitened per the 5 Nov freeze."""
@@ -59,7 +62,73 @@ class Space:
     def describe(self) -> dict:
         return {"space": self.name, "k": self.k, "native_dim": self.native_dim,
                 "n_rows": self.n_rows, "prescale": self.prescale,
+                "solver": self.solver,
                 "variance_share_total": float(self.variance_share.sum())}
+
+
+def save_saved_space(path: Path | str, spaces: dict[str, Space], *,
+                     frame_rows: np.ndarray, digest: str, prescale: str) -> None:
+    """Save all encoder spaces for a frame set with digest and space_fit_rows."""
+    import hashlib
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "frame_rows": np.asarray(frame_rows, dtype=np.int64),
+        "digest": np.asarray([str(digest)]),
+        "prescale": np.asarray([str(prescale)]),
+        "solver": np.asarray([PCA_SOLVER]),
+    }
+    for name, sp in spaces.items():
+        payload[f"E_{name}"] = sp.unwhitened.astype(np.float32)
+        payload[f"var_{name}"] = sp.variance_share.astype(np.float64)
+        if sp.basis is not None:
+            payload[f"basis_{name}"] = sp.basis.astype(np.float64)
+        else:
+            # Orthonormal basis: left singular vectors
+            U, _, _ = np.linalg.svd(sp.unwhitened.astype(np.float64), full_matrices=False)
+            payload[f"basis_{name}"] = U.astype(np.float64)
+    np.savez_compressed(path, **payload)
+
+
+def load_saved_space(path: Path | str) -> dict:
+    """Load a saved space archive and return a dict with spaces, bases and metadata."""
+    data = np.load(path, allow_pickle=True)
+    frame_rows = data["frame_rows"]
+    digest = str(data["digest"].item() if hasattr(data["digest"], "item") else data["digest"][0])
+    prescale = str(data["prescale"].item() if hasattr(data["prescale"], "item") else data["prescale"][0])
+    solver = str(data["solver"].item() if "solver" in data and hasattr(data["solver"], "item") else PCA_SOLVER)
+    
+    encoders = [k[2:] for k in data.files if k.startswith("E_")]
+    spaces = {}
+    bases = {}
+    for enc in encoders:
+        unwhitened = data[f"E_{enc}"]
+        var_share = data[f"var_{enc}"] if f"var_{enc}" in data else np.array([])
+        basis = data[f"basis_{enc}"] if f"basis_{enc}" in data else None
+        if basis is None:
+            basis, _, _ = np.linalg.svd(unwhitened.astype(np.float64), full_matrices=False)
+        bases[enc] = basis
+        spaces[enc] = Space(
+            name=enc,
+            unwhitened=unwhitened,
+            whitened=unwhitened,
+            variance_share=var_share,
+            k=int(unwhitened.shape[1]),
+            native_dim=int(unwhitened.shape[1]),
+            n_rows=int(unwhitened.shape[0]),
+            prescale=prescale,
+            basis=basis,
+            solver=solver,
+        )
+    return {
+        "frame_rows": frame_rows,
+        "digest": digest,
+        "prescale": prescale,
+        "solver": solver,
+        "encoders": encoders,
+        "spaces": spaces,
+        "bases": bases,
+    }
 
 
 class ReleaseSpace:
@@ -99,7 +168,9 @@ class ReleaseSpace:
             whitened=np.ascontiguousarray(left[:, :k] * np.sqrt(len(scaled))),
             variance_share=(values ** 2 / (values ** 2).sum())[:k],
             k=k, native_dim=int(block.shape[1]), n_rows=int(len(scaled)),
-            prescale=self.prescale)
+            prescale=self.prescale,
+            basis=np.ascontiguousarray(left[:, :k]),
+            solver=PCA_SOLVER)
 
     def load(self, cache: Path, name: str, keep: np.ndarray | None = None,
              rows: np.ndarray | None = None) -> Space:
