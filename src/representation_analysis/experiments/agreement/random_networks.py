@@ -185,7 +185,7 @@ class RandomNetworksAnalysis(Analysis):
     @classmethod
     def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
         parser.add_argument("--cache", type=Path,
-                            default=Path("data/fp_emb_notext"),
+                            default=Path("data/fp_emb"),
                             help="FETAL_PLANES cache directory")
         parser.add_argument("--pixels", type=Path, required=True,
                             help="32x32 pixel features file")
@@ -195,7 +195,7 @@ class RandomNetworksAnalysis(Analysis):
                             help="k for k-NN (default: 10)")
         parser.add_argument("--out", type=Path, required=True,
                             help="Output JSON path")
-        from ...cohorts.fp_labels import add_labels_argument
+        from ...cohorts.labels.fp_labels import add_labels_argument
         add_labels_argument(parser)
 
     def _columns(self, stored: dict, keep: np.ndarray) -> dict[str, np.ndarray]:
@@ -248,7 +248,7 @@ def _run_legacy(
     out: Path,
 ) -> None:
     """Legacy script shim - maintained for compatibility."""
-    from ...cohorts.fp_labels import load_fp_labels
+    from ...cohorts.labels.fp_labels import load_fp_labels
 
     config = Config()
     stored, provenance = load_fp_labels(cache, labels_path)

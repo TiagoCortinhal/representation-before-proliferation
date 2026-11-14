@@ -27,7 +27,7 @@ import numpy as np
 from representation_analysis.registry import analyses
 from representation_analysis.registry.analysis_base import Analysis, Requirements
 from representation_analysis.config import Config
-from representation_analysis.cohorts.hc18 import HC18
+from representation_analysis.cohorts.datasets.hc18 import HC18
 from representation_analysis.inputs import FrameSource
 from representation_analysis.measures import ProbeSuite
 from .rsa import build_cells, centroid_distances, spearman, split_half_ceiling

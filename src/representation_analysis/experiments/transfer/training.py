@@ -13,8 +13,13 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
-from ...encoders.loading import IMAGENET_MEAN, IMAGENET_STD, build_transform, load
-from ...encoders.registry import Encoder
+from ...encoders.declarations import Encoder
+from ...encoders.loaders import (
+    IMAGENET_MEAN,
+    IMAGENET_STD,
+    build_transform,
+    load,
+)
 
 BATCH = 32
 WORKERS = 4

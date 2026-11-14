@@ -12,7 +12,7 @@ import numpy as np
 
 from ...registry import analyses, Analysis, Requirements
 from ...config import Config, paths
-from ...cohorts.african import African
+from ...cohorts.datasets.african import African
 from ...encoders import registry
 from .external import INNER_FOLDS, SEED, inner_folds, reduce
 from ...measures import ProbeSuite
@@ -80,13 +80,13 @@ class External(Analysis):
                             help="Width for reduction (default: full)")
         parser.add_argument("--out", type=Path, required=True,
                             help="Output JSON path")
-        from ...cohorts.fp_labels import add_labels_argument
+        from ...cohorts.labels.fp_labels import add_labels_argument
         add_labels_argument(parser)
 
     def _source_labels(self, fp_cache: Path, labels_path: Path | None = None) -> tuple:
         wanted = SHARED_PLANES[self.target]
         codes = [code for code, name in FP_PLANE_TO_SHARED.items() if name in wanted]
-        from ...cohorts.fp_labels import load_fp_labels
+        from ...cohorts.labels.fp_labels import load_fp_labels
         stored, _ = load_fp_labels(fp_cache, labels_path)
         keep = np.isin(stored["plane"], codes)
         plane = np.array([FP_PLANE_TO_SHARED[int(code)] for code in stored["plane"][keep]])
@@ -252,7 +252,7 @@ def _run_legacy(
     out: Path,
 ) -> None:
     """Legacy script shim - maintained for compatibility."""
-    from ...cohorts.fp_labels import load_fp_labels
+    from ...cohorts.labels.fp_labels import load_fp_labels
     from ...config import paths
 
     config = Config()

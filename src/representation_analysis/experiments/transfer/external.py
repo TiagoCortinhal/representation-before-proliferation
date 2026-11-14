@@ -136,7 +136,7 @@ an unlabelled one.
 def african_plane_map() -> dict:
     """The five-country plane mapping, from the cohort class when it is importable."""
     try:
-        from ...cohorts.african import African
+        from ...cohorts.datasets.african import African
     except ImportError:
         return dict(AFRICAN_PLANE_MAP)
     if dict(African.plane_map) != AFRICAN_PLANE_MAP:
@@ -215,7 +215,7 @@ class ExternalShift:
         whatever labels it is handed, so handing it codes would transfer a probe trained on one
         numbering to a cohort numbered another way and relabel every image silently.
         """
-        from ...cohorts.fp_labels import load_fp_labels
+        from ...cohorts.labels.fp_labels import load_fp_labels
 
         wanted = SHARED_PLANES[target]
         codes = [code for code, name in FP_PLANE_TO_SHARED.items() if name in wanted]
@@ -639,7 +639,7 @@ class ExternalShiftAnalysis(Analysis):
                             help="Width for PCA reduction (default: full)")
         parser.add_argument("--out", type=Path, required=True,
                             help="Output JSON path")
-        from ...cohorts.fp_labels import add_labels_argument
+        from ...cohorts.labels.fp_labels import add_labels_argument
         add_labels_argument(parser)
 
     def run(self, labels, features: dict, encoders: list) -> dict:

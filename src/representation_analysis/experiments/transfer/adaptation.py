@@ -346,7 +346,7 @@ class Adaptation:
         if not before or len(before) != len(after):
             return {"point": None, "lo": None, "hi": None, "n_models": 0}
         if names is not None:
-            from ...encoders.registry import PAPER_AUDIT
+            from ...encoders.declarations import PAPER_AUDIT
             rank = {name: pos for pos, name in enumerate(PAPER_AUDIT)}
             order = sorted(range(len(names)), key=lambda i: (rank.get(names[i], len(rank)), names[i]))
             lhs = np.asarray([before[i] for i in order], dtype=float)

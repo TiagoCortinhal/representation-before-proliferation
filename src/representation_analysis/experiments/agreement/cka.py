@@ -148,7 +148,7 @@ def _run_legacy(
     out: Path,
 ) -> None:
     """Legacy script shim - maintained for compatibility."""
-    from ...cohorts.fp_labels import load_fp_labels
+    from ...cohorts.labels.fp_labels import load_fp_labels
 
     config = Config()
     _, provenance = load_fp_labels(cache, labels_path)

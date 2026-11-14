@@ -233,7 +233,7 @@ class Spatial:
         and by nothing else. The second branch is for a transformers vision model that returns
         tokens on ``last_hidden_state``; everything left is timm.
         """
-        from ...encoders.registry import Family
+        from ...encoders.declarations import Family
 
         if bool(spec.options.get("neck")):
             return "sam"

@@ -21,3 +21,5 @@ from . import lineage
 from . import property_stitch
 from . import cka
 from . import decodability
+from . import benchmark_replication
+from . import topology_divergence
