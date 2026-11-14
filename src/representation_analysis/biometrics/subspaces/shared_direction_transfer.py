@@ -18,15 +18,17 @@ Provides class-based implementations for:
 
 from __future__ import annotations
 
+import io
 import itertools
 import json
 import math
 import time
+import zipfile
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.ndimage import sobel
+from scipy.ndimage import binary_fill_holes, sobel
 from scipy.stats import spearmanr
 from sklearn.linear_model import RidgeCV
 from sklearn.pipeline import Pipeline, make_pipeline
@@ -39,7 +41,6 @@ from ...experiments.capacity.resnet_series import PANEL_ENCODERS
 from ...measures.alignment import (
     centred_gram,
     hsic_unbiased_fast,
-    two_step_calibrate,
 )
 from ...measures.probes import Fitted, balanced_accuracy, fit_linear
 
@@ -176,6 +177,15 @@ class HeadBiometryTableBuilder:
             float((unit < 10.0 / 255.0).mean()),
             float(np.mean(grad_x**2 + grad_y**2)),
         )
+
+    @staticmethod
+    def skull_filled_mask(rgb_mask: np.ndarray) -> tuple[bool, np.ndarray]:
+        """Extract the ``Brain`` skull-outline class (RGB 255,0,0) with interior holes filled."""
+        arr = np.asarray(rgb_mask)
+        brain = (arr[..., 0] == 255) & (arr[..., 1] == 0) & (arr[..., 2] == 0)
+        if not bool(brain.any()):
+            return False, brain
+        return True, np.asarray(binary_fill_holes(brain), dtype=bool)
 
     @staticmethod
     def skull_outline_mask_from_coco(
@@ -988,32 +998,28 @@ class SharedDirectionTransferAnalyzer:
                 gl, gr = grams[left_e], grams[right_e]
                 denom = math.sqrt(self_t[left_e] * self_t[right_e]) + 1e-12
                 raw = float(hsic_unbiased_fast(gl, gr) / denom)
-                cal_res = two_step_calibrate(
-                    views_1062[left_e],
-                    views_1062[right_e],
-                    lambda _x, _y, order=None, gl=gl, gr=gr, denom=denom: float(
-                        hsic_unbiased_fast(
-                            gl,
-                            gr
-                            if order is None
-                            else gr[np.ix_(order, order)],
-                        )
-                        / denom
-                    ),
-                    draws=draws_k,
-                    alpha=alpha,
-                    smax=1.0,
-                    seed=index,
-                    pass_permutation_order=True,
-                )
+                import torch
+                gen = torch.Generator().manual_seed(index)
+                n_obs = int(gl.shape[0])
+                nulls = np.empty(draws_k, dtype=np.float64)
+                for d_idx in range(draws_k):
+                    order = torch.randperm(n_obs, generator=gen).numpy()
+                    nulls[d_idx] = float(
+                        hsic_unbiased_fast(gl, gr[np.ix_(order, order)]) / denom
+                    )
+                all_vals = np.sort(np.concatenate([[raw], nulls]))
+                idx_tau = int(np.ceil((1.0 - alpha) * len(all_vals))) - 1
+                tau_v = float(all_vals[idx_tau])
+                cal_v = float(np.clip((raw - tau_v) / max(1.0 - tau_v, 1e-12), 0.0, 1.0))
+                p_v = float((1 + int(np.sum(nulls >= raw))) / len(all_vals))
                 key = f"{left_e}|{right_e}"
                 cells[key] = {
                     "raw": raw,
-                    "tau": float(cal_res["tau"]),
-                    "calibrated": float(cal_res["calibrated"]),
-                    "p_value": float(cal_res["p_value"]),
+                    "tau": tau_v,
+                    "calibrated": cal_v,
+                    "p_value": p_v,
                 }
-                zero += int(float(cal_res["calibrated"]) <= 0.0)
+                zero += int(cal_v <= 0.0)
             raws = np.array([c["raw"] for c in cells.values()])
             cals = np.array([c["calibrated"] for c in cells.values()])
             bandwidths_out[label] = {
@@ -1341,6 +1347,210 @@ class SharedDirectionTransferAnalyzer:
             "omp_num_threads": thread_pool_value("OMP_NUM_THREADS"),
             "openblas_num_threads": thread_pool_value("OPENBLAS_NUM_THREADS"),
             "threads_realised_at_write": realised_threads(),
+            "seconds": round(time.time() - t0, 1),
+        }
+
+    def evaluate_head_table(
+        self,
+        names: np.ndarray,
+        machines: np.ndarray,
+        biometry_root: str | Path,
+        *,
+        orig_sizes: dict[str, tuple[int, int]] | None = None,
+        head_rule: str = "skull",
+    ) -> dict[str, Any]:
+        """Build the fetal head biometry table using the filled Brain skull-outline mask."""
+        from PIL import Image
+
+        t0 = time.time()
+        lsb = Path(biometry_root)
+        names_arr = np.asarray(names).astype(str)
+        mach_arr = np.asarray(machines).astype(str)
+
+        ps: dict[str, float] = {}
+        src: dict[str, str] = {}
+        for sub, csvname in (
+            ("Trans-thalamic", "Trans-Thalamic-Pixel-Size.csv"),
+            ("Trans-cerebellum", "Trans-cerebellum-Pixel-Size.csv"),
+            ("Trans-ventricular", "Trans-ventricular-Pixel-Size.csv"),
+        ):
+            for line in (lsb / sub / csvname).read_text().splitlines()[1:]:
+                if line.strip():
+                    nm, val = line.split(",")[:2]
+                    ps[nm.strip()] = float(val)
+                    src[nm.strip()] = sub
+
+        masks: dict[str, tuple[str, str]] = {}
+        segzip: dict[str, Path] = {}
+        for sub in ("Trans-thalamic", "Trans-cerebellum", "Trans-ventricular"):
+            cand = sorted((lsb / sub).glob("*egmentation*.zip"))
+            segzip[sub] = cand[0]
+            with zipfile.ZipFile(cand[0]) as zf:
+                for info in zf.infolist():
+                    if info.filename.startswith(
+                        "SegmentationClass/"
+                    ) and info.filename.endswith(".png"):
+                        masks[Path(info.filename).name] = (sub, info.filename)
+
+        head_flag = np.array([nm in ps for nm in names_arr], dtype=bool)
+        hidx = np.flatnonzero(head_flag)
+        cols = {
+            k: np.full(len(names_arr), np.nan, dtype=np.float64)
+            for k in (
+                "pixel_size_mm",
+                "annot_w",
+                "annot_h",
+                "orig_w",
+                "orig_h",
+                "hc_annot_px",
+                "hc_orig_px",
+                "hc_model224_px",
+                "hc_mm_annot_reading",
+                "hc_mm_orig_reading",
+                "scale_model224_px_per_mm_annot_reading",
+                "scale_model224_px_per_mm_orig_reading",
+                "head_area_frac",
+                "release_original_w",
+                "release_original_h",
+            )
+        }
+        zips: dict[str, zipfile.ZipFile] = {}
+        n_mask = 0
+        excluded: list[dict[str, Any]] = []
+        for idx in hidx:
+            nm = str(names_arr[idx])
+            cols["pixel_size_mm"][idx] = ps[nm]
+            if nm not in masks:
+                continue
+            sub, member = masks[nm]
+            if sub not in zips:
+                zips[sub] = zipfile.ZipFile(segzip[sub])
+            rgb = np.asarray(
+                Image.open(io.BytesIO(zips[sub].read(member))).convert("RGB")
+            )
+            if head_rule == "skull":
+                has_skull, mask = HeadBiometryTableBuilder.skull_filled_mask(
+                    rgb
+                )
+                if not has_skull:
+                    labels_rgb = sorted(
+                        {
+                            tuple(int(v) for v in c)
+                            for c in rgb.reshape(-1, 3)
+                        }
+                        - {(0, 0, 0)}
+                    )
+                    excluded.append(
+                        {
+                            "name": nm,
+                            "folder": sub,
+                            "machine": str(mach_arr[idx]),
+                            "labels_rgb_present": [list(c) for c in labels_rgb],
+                        }
+                    )
+                    continue
+            else:
+                mask = rgb.sum(axis=2) > 0
+            ah, aw = mask.shape
+            osz = lsb / f"{sub}-orginal-size" / nm
+            if osz.exists():
+                rw, rh = Image.open(osz).size
+                cols["release_original_w"][idx] = float(rw)
+                cols["release_original_h"][idx] = float(rh)
+            if orig_sizes is not None and nm in orig_sizes:
+                ow, oh = orig_sizes[nm]
+            elif osz.exists():
+                ow, oh = int(cols["release_original_w"][idx]), int(
+                    cols["release_original_h"][idx]
+                )
+            else:
+                ow, oh = aw, ah
+            cols["annot_w"][idx] = float(aw)
+            cols["annot_h"][idx] = float(ah)
+            cols["orig_w"][idx] = float(ow)
+            cols["orig_h"][idx] = float(oh)
+            _, _, per_a, _ = HeadBiometryTableBuilder.ellipse_from_mask(mask)
+            _, _, per_o, _ = HeadBiometryTableBuilder.ellipse_from_mask(
+                mask, ow / aw, oh / ah
+            )
+            _, _, per_m, area_m = HeadBiometryTableBuilder.ellipse_from_mask(
+                mask, 224.0 / aw, 224.0 / ah
+            )
+            cols["hc_annot_px"][idx] = per_a
+            cols["hc_orig_px"][idx] = per_o
+            cols["hc_model224_px"][idx] = per_m
+            cols["head_area_frac"][idx] = area_m / (224.0 * 224.0)
+            cols["hc_mm_annot_reading"][idx] = per_a * ps[nm]
+            cols["hc_mm_orig_reading"][idx] = per_o * ps[nm]
+            cols["scale_model224_px_per_mm_annot_reading"][idx] = (
+                224.0 / math.sqrt(aw * ah) / ps[nm]
+            )
+            cols["scale_model224_px_per_mm_orig_reading"][idx] = (
+                224.0 / math.sqrt(ow * oh) / ps[nm]
+            )
+            n_mask += 1
+        for zf in zips.values():
+            zf.close()
+
+        ok = np.isfinite(cols["hc_mm_annot_reading"])
+        verify: dict[str, Any] = {}
+        for reading in ("annot", "orig"):
+            vec = cols[f"hc_mm_{reading}_reading"]
+            per: dict[str, Any] = {}
+            for mname in np.unique(mach_arr[ok]):
+                sel = ok & (mach_arr == mname)
+                per[str(mname)] = {
+                    "n": int(sel.sum()),
+                    "median_hc_mm": float(np.median(vec[sel])),
+                    "iqr_hc_mm": [
+                        float(np.percentile(vec[sel], 25)),
+                        float(np.percentile(vec[sel], 75)),
+                    ],
+                }
+            meds = [x["median_hc_mm"] for x in per.values() if x["n"] >= 10]
+            verify[reading] = {
+                "per_machine": per,
+                "max_over_min_machine_median": (
+                    float(max(meds) / min(meds)) if meds else None
+                ),
+                "eta2_machine": self.eta_squared(vec[ok], mach_arr[ok]),
+            }
+        dims: dict[str, int] = {}
+        for idx in np.flatnonzero(ok):
+            key = "annotation %dx%d <- original %dx%d" % (
+                int(cols["annot_w"][idx]),
+                int(cols["annot_h"][idx]),
+                int(cols["orig_w"][idx]),
+                int(cols["orig_h"][idx]),
+            )
+            dims[key] = dims.get(key, 0) + 1
+        chosen = min(
+            verify, key=lambda r: verify[r]["max_over_min_machine_median"] or 9e9
+        )
+        return {
+            "n_images": int(len(names_arr)),
+            "n_head_with_pixel_size": int(head_flag.sum()),
+            "n_head_with_mask": int(n_mask),
+            "pixel_size_entries": int(len(ps)),
+            "pixel_size_entries_by_folder": {
+                s: sum(1 for v in src.values() if v == s)
+                for s in sorted(set(src.values()))
+            },
+            "annotation_vs_original_dimensions": dims,
+            "reading_check": verify,
+            "reading_chosen": chosen,
+            "head_rule": head_rule,
+            "n_excluded_no_skull_outline": int(len(excluded)),
+            "excluded_no_skull_outline": excluded,
+            "excluded_by_machine": {
+                mm: sum(1 for e in excluded if e["machine"] == mm)
+                for mm in sorted({e["machine"] for e in excluded})
+            },
+            "excluded_by_folder": {
+                ff: sum(1 for e in excluded if e["folder"] == ff)
+                for ff in sorted({e["folder"] for e in excluded})
+            },
+            "columns": cols,
             "seconds": round(time.time() - t0, 1),
         }
 

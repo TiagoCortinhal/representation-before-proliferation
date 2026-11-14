@@ -11,18 +11,17 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.stats import spearmanr
+from scipy.stats import pearsonr, rankdata, spearmanr
 from sklearn.decomposition import PCA
 from sklearn.neighbors import KNeighborsClassifier, NearestNeighbors
 
 from ...config import Config
 from ...config.frozen import check_neighbourhood_rule, measure_neighbourhood
 from ...measures.alignment import (
-    cknna_sparse,
+    cknna_score,
     debiased_cka_features,
     mutual_knn_score,
     procrustes_similarity,
-    top_k_indices,
 )
 from ..capacity.resnet_series import MEASURES, PANEL_ENCODERS
 from ..patches.agreement import _l2_normalise
@@ -180,10 +179,8 @@ class SegmentationTransferAnalyzer:
             if k_cknna < 2:
                 out["cknna"][(enc_a, enc_b)] = float("nan")
             else:
-                idx_a, sim_a = top_k_indices(la, k_cknna)
-                idx_b, sim_b = top_k_indices(lb, k_cknna)
                 out["cknna"][(enc_a, enc_b)] = float(
-                    cknna_sparse(idx_a, sim_a, idx_b, sim_b)
+                    cknna_score(la, lb, k=k_cknna, normalize=False)
                 )
             if exclude_same_ids is not None:
                 s_cat = np.sort(
@@ -322,5 +319,172 @@ class SegmentationTransferAnalyzer:
             "permutation_method": (
                 f"encoder labels permuted in the representational matrix, "
                 f"{permutations} times, two-sided"
+            ),
+        }
+
+    @staticmethod
+    def encoder_bootstrap_mean(
+        values_by_pair: dict[tuple[str, str], float],
+        encoders: list[str] | tuple[str, ...],
+        rng: np.random.Generator,
+        n_draws: int = DEFAULT_BOOT_DRAWS,
+    ) -> list[float | None]:
+        """Compute 95% encoder-bootstrap confidence interval for the pair mean."""
+        pairs = list(values_by_pair)
+        pos = {enc: idx for idx, enc in enumerate(encoders)}
+        vals = np.array([values_by_pair[p] for p in pairs], dtype=float)
+        means: list[float] = []
+        for _ in range(n_draws):
+            sampled = set(
+                rng.choice(
+                    len(encoders), size=len(encoders), replace=True
+                ).tolist()
+            )
+            kept = [
+                v
+                for (a_enc, b_enc), v in zip(pairs, vals)
+                if pos[a_enc] in sampled
+                and pos[b_enc] in sampled
+                and np.isfinite(v)
+            ]
+            if kept:
+                means.append(float(np.mean(kept)))
+        if not means:
+            return [None, None]
+        return [
+            float(np.percentile(means, 2.5)),
+            float(np.percentile(means, 97.5)),
+        ]
+
+    @staticmethod
+    def spearman_link(
+        x_by_pair: dict[tuple[str, str], float],
+        y_by_pair: dict[tuple[str, str], float],
+        encoders: list[str] | tuple[str, ...],
+        rng: np.random.Generator,
+        perms: int = 2000,
+    ) -> dict[str, Any]:
+        """Correlate pairwise values with encoder-label permutation p-value."""
+        pairs = [
+            p
+            for p in x_by_pair
+            if p in y_by_pair
+            and np.isfinite(x_by_pair[p])
+            and np.isfinite(y_by_pair[p])
+        ]
+        if len(pairs) < 10:
+            return {"estimable": False, "n_pairs": len(pairs)}
+        x_vec = np.array([x_by_pair[p] for p in pairs], dtype=float)
+        y_vec = np.array([y_by_pair[p] for p in pairs], dtype=float)
+        rho = float(spearmanr(x_vec, y_vec)[0])
+        null_rhos: list[float] = []
+        encs = list(encoders)
+        for _ in range(perms):
+            perm_map = dict(zip(encs, rng.permutation(encs)))
+            yp_list = [
+                y_by_pair.get(
+                    (perm_map[a_enc], perm_map[b_enc]),
+                    y_by_pair.get(
+                        (perm_map[b_enc], perm_map[a_enc]), float("nan")
+                    ),
+                )
+                for a_enc, b_enc in pairs
+            ]
+            yp_arr = np.array(yp_list, dtype=float)
+            ok = np.isfinite(yp_arr)
+            null_rhos.append(float(spearmanr(x_vec[ok], yp_arr[ok])[0]))
+        p_val = float(
+            (np.sum(np.abs(null_rhos) >= abs(rho)) + 1)
+            / (len(null_rhos) + 1)
+        )
+        loeo = [
+            float(
+                spearmanr(
+                    [x_by_pair[q] for q in pairs if enc not in q],
+                    [y_by_pair[q] for q in pairs if enc not in q],
+                )[0]
+            )
+            for enc in encs
+        ]
+        return {
+            "spearman_rho": rho,
+            "permutation_p": p_val,
+            "n_pairs": len(pairs),
+            "loeo_range": [min(loeo), max(loeo)],
+            "permutation_method": (
+                f"encoder labels permuted in the representational matrix, "
+                f"{perms} times, two-sided"
+            ),
+        }
+
+    @staticmethod
+    def partial_spearman_link(
+        x_by_pair: dict[tuple[str, str], float],
+        y_by_pair: dict[tuple[str, str], float],
+        covariates_by_pair: dict[tuple[str, str], tuple[float, float]],
+        encoders: list[str] | tuple[str, ...],
+        rng: np.random.Generator,
+        perms: int = 2000,
+    ) -> dict[str, Any]:
+        """Partial Spearman correlation controlling for pair covariates."""
+        pairs = [
+            p
+            for p in x_by_pair
+            if p in y_by_pair
+            and p in covariates_by_pair
+            and np.isfinite(x_by_pair[p])
+            and np.isfinite(y_by_pair[p])
+        ]
+        if len(pairs) < 10:
+            return {"estimable": False, "n_pairs": len(pairs)}
+        design = np.column_stack(
+            [np.ones(len(pairs))]
+            + [
+                rankdata([covariates_by_pair[p][j] for p in pairs])
+                for j in range(2)
+            ]
+        )
+
+        def _proj(vec: np.ndarray) -> np.ndarray:
+            return vec - design @ np.linalg.lstsq(design, vec, rcond=None)[0]
+
+        rx = _proj(rankdata([x_by_pair[p] for p in pairs]))
+
+        def _stat(y_vals: list[float] | np.ndarray) -> float:
+            return float(pearsonr(rx, _proj(rankdata(y_vals)))[0])
+
+        rho = _stat([y_by_pair[p] for p in pairs])
+        null_rhos: list[float] = []
+        encs = list(encoders)
+        for _ in range(perms):
+            perm_map = dict(zip(encs, rng.permutation(encs)))
+            yp_list = [
+                y_by_pair.get(
+                    (perm_map[a_enc], perm_map[b_enc]),
+                    y_by_pair.get(
+                        (perm_map[b_enc], perm_map[a_enc]), float("nan")
+                    ),
+                )
+                for a_enc, b_enc in pairs
+            ]
+            if np.all(np.isfinite(yp_list)):
+                null_rhos.append(_stat(yp_list))
+        p_val = float(
+            (np.sum(np.abs(null_rhos) >= abs(rho)) + 1)
+            / (len(null_rhos) + 1)
+        )
+        return {
+            "partial_spearman_rho": rho,
+            "permutation_p": p_val,
+            "n_pairs": len(pairs),
+            "n_permutations": len(null_rhos),
+            "covariates": [
+                "mean_dice_with_truth",
+                "abs_difference_dice_with_truth",
+            ],
+            "partial_method": (
+                "ranks of x, y and both covariates; x and y residualised on "
+                "[1, covariate ranks] by OLS; Pearson of residuals; encoder "
+                "labels permuted in the representational matrix, two-sided"
             ),
         }

@@ -71,27 +71,56 @@ class GradedAgreementAnalyzer:
         self.permutations = int(permutations)
         self.shuffles = int(shuffles)
 
-    @staticmethod
-    def knn_excluding_groups(
-        features: np.ndarray, groups: np.ndarray, k: int
-    ) -> tuple[np.ndarray, float]:
-        """Find top-k Euclidean neighbours on L2-normalised rows excluding same group."""
+    _RAW_KNN_CACHE: dict[tuple[int, int, int], tuple[np.ndarray, int]] = {}
+
+    @classmethod
+    def _raw_knn_indices(
+        cls, features: np.ndarray, n_query: int
+    ) -> np.ndarray:
+        """Return cached brute-force L2-normalised nearest-neighbour indices."""
+        key = (id(features), features.shape[0], features.shape[1])
+        cached = cls._RAW_KNN_CACHE.get(key)
+        if cached is not None and cached[1] >= n_query:
+            return cached[0][:, :n_query]
         normed = features / (
             np.linalg.norm(features, axis=1, keepdims=True) + 1e-12
         )
-        group_arr = np.asarray(groups)
-        max_group = int(
-            np.bincount(np.unique(group_arr, return_inverse=True)[1]).max()
-        )
-        n_query = min(len(normed), int(k) + max_group + 1)
         indices = (
             NearestNeighbors(n_neighbors=n_query, algorithm="brute", n_jobs=-1)
             .fit(normed)
             .kneighbors(normed, return_distance=False)
         )
-        out = np.full((len(normed), int(k)), -1, dtype=np.int64)
+        if len(cls._RAW_KNN_CACHE) >= 32:
+            cls._RAW_KNN_CACHE.clear()
+        cls._RAW_KNN_CACHE[key] = (indices, n_query)
+        return indices
+
+    @classmethod
+    def knn_excluding_groups(
+        cls,
+        features: np.ndarray,
+        groups: np.ndarray,
+        k: int,
+        *,
+        perm: np.ndarray | None = None,
+    ) -> tuple[np.ndarray, float]:
+        """Find top-k Euclidean neighbours on L2-normalised rows excluding same group."""
+        n_rows = len(features)
+        group_arr = np.asarray(groups)
+        max_group = int(
+            np.bincount(np.unique(group_arr, return_inverse=True)[1]).max()
+        )
+        n_query = min(n_rows, int(k) + max_group + 1)
+        base_indices = cls._raw_knn_indices(features, n_query)
+        if perm is not None:
+            inv_perm = np.empty_like(perm)
+            inv_perm[perm] = np.arange(n_rows)
+            indices = inv_perm[base_indices[perm]]
+        else:
+            indices = base_indices
+        out = np.full((n_rows, int(k)), -1, dtype=np.int64)
         same_group_share = 0.0
-        for row_idx in range(len(normed)):
+        for row_idx in range(n_rows):
             candidates = indices[row_idx][indices[row_idx] != row_idx]
             if k:
                 same_group_share += float(
@@ -99,7 +128,7 @@ class GradedAgreementAnalyzer:
                 )
             kept = candidates[group_arr[candidates] != group_arr[row_idx]][:k]
             out[row_idx, : len(kept)] = kept
-        return out, same_group_share / float(len(normed))
+        return out, same_group_share / float(n_rows)
 
     @staticmethod
     def neighbour_overlap(
@@ -245,31 +274,43 @@ class GradedAgreementAnalyzer:
         observed_rho: float,
     ) -> tuple[float, int]:
         """Permute correctness across patient clusters within each stratum."""
-        blocks: dict[str, tuple[np.ndarray, dict[Any, np.ndarray]]] = {}
+        blocks: list[tuple[np.ndarray, int, list[Any], dict[Any, np.ndarray], dict[Any, np.ndarray]]] = []
         for stratum in sorted(set(strata.tolist())):
             mask_idx = np.flatnonzero(strata == stratum)
             stratum_groups = groups[mask_idx]
-            blocks[stratum] = (
-                mask_idx,
-                {
-                    g: mask_idx[stratum_groups == g]
-                    for g in np.unique(stratum_groups)
-                },
+            by_group = {
+                g: mask_idx[stratum_groups == g]
+                for g in np.unique(stratum_groups)
+            }
+            donor_vals = {g: correctness[idx] for g, idx in by_group.items()}
+            blocks.append(
+                (mask_idx, len(mask_idx), list(by_group), by_group, donor_vals)
             )
         null_draws: list[float] = []
         for _ in range(permutations):
             perm_corr = correctness.copy()
-            for _, by_group in blocks.values():
-                patients = list(by_group)
+            for _, _, patients, by_group, donor_vals in blocks:
                 donors = rng.permutation(patients)
                 for pat, donor in zip(patients, donors):
-                    perm_corr[by_group[pat]] = rng.choice(
-                        correctness[by_group[donor]],
-                        size=len(by_group[pat]),
+                    target_idx = by_group[pat]
+                    perm_corr[target_idx] = rng.choice(
+                        donor_vals[donor],
+                        size=len(target_idx),
                         replace=True,
                     )
+            weighted_sum = 0.0
+            total_weight = 0
+            for mask_idx, count, _, _, _ in blocks:
+                if count < self.min_stratum_units:
+                    continue
+                rho = self.spearman_corr(scores[mask_idx], perm_corr[mask_idx])
+                if np.isfinite(rho):
+                    weighted_sum += rho * count
+                    total_weight += count
             null_draws.append(
-                self.stratified_spearman(scores, perm_corr, strata)[0]
+                weighted_sum / float(total_weight)
+                if total_weight
+                else float("nan")
             )
         valid = np.asarray(null_draws, dtype=float)
         valid = valid[np.isfinite(valid)]
@@ -648,6 +689,484 @@ class GradedAgreementAnalyzer:
             "per_stratum": per_stratum,
         }
 
+    def evaluate_task(
+        self,
+        task_name: str,
+        features_by_encoder: dict[str, np.ndarray],
+        correct_by_encoder: dict[str, np.ndarray],
+        correctness_count: np.ndarray,
+        secondary_target: np.ndarray,
+        groups: np.ndarray,
+        exclusion_ids: np.ndarray,
+        strata: np.ndarray,
+        stratum_names: dict[str, str],
+        *,
+        secondary_name: str = "mean probability of the true class",
+        content_audit_stats: np.ndarray | None = None,
+        iou_threshold: float = 0.80,
+        compute_k5_arm: bool = True,
+        seed: int = 0,
+    ) -> dict[str, Any]:
+        """Run the full graded correctness-versus-agreement evaluation on a task."""
+        t0 = time.time()
+        rng = np.random.default_rng(seed)
+        encs = list(self.encoders)
+        n_units = int(len(groups))
+        hood = measure_neighbourhood(n_units, "mutual_knn")
+        k_rule = int(hood["k"]) if hood.get("estimable") else 0
+
+        rec: dict[str, Any] = {
+            "task": task_name,
+            "n_units": n_units,
+            "n_patients": int(len(np.unique(groups))),
+            "encoders": encs,
+            "k_rule": k_rule,
+            "k_rule_value": float(CANONICAL_K_FRACTION * n_units),
+            "stratum_names": stratum_names,
+            "correctness_distribution": {
+                str(int(v)) if float(v).is_integer() else str(v): int(
+                    (correctness_count == v).sum()
+                )
+                for v in sorted(set(correctness_count.tolist()))
+            },
+            "strata_counts": {
+                h: int((strata == h).sum())
+                for h in sorted(set(strata.tolist()))
+            },
+            "descriptive_spread_by_stratum_and_correct_count": (
+                self.descriptive_spread_table(
+                    features_by_encoder, encs, correctness_count, strata
+                )
+            ),
+            "k_guard": [],
+            "arms": {},
+        }
+
+        arms_to_run: list[tuple[str, int]] = [("k_rule", k_rule)]
+        if compute_k5_arm:
+            arms_to_run.append(("k5", 5))
+
+        for arm_name, kk in arms_to_run:
+            if kk < 1:
+                rec["arms"][arm_name] = {
+                    "estimable": False,
+                    "category": "not_estimable_at_prespecified_k",
+                    "k": kk,
+                }
+                continue
+            rec["k_guard"].append(
+                check_neighbourhood_rule(
+                    n_units,
+                    "mutual_knn",
+                    kk,
+                    where=f"graded_agreement {arm_name} arm",
+                    override=(
+                        None
+                        if arm_name == "k_rule"
+                        else (
+                            "pre-specified secondary arm k = 5 (test plan 12 Nov), "
+                            "reported beside the rule's k, no verdict"
+                        )
+                    ),
+                )
+            )
+            nbrs_by_enc: dict[str, np.ndarray] = {}
+            same_share: dict[str, float] = {}
+            for enc in encs:
+                nbrs_by_enc[enc], same_share[enc] = self.knn_excluding_groups(
+                    features_by_encoder[enc], exclusion_ids, kk
+                )
+            panel_score, per_enc_scores = self.unit_agreement_scores(
+                nbrs_by_enc, encs, kk
+            )
+            chance_draws: list[float] = []
+            for _ in range(self.shuffles):
+                nbrs_shuf: dict[str, np.ndarray] = {}
+                for enc in encs:
+                    perm = rng.permutation(n_units)
+                    nbrs_shuf[enc], _ = self.knn_excluding_groups(
+                        features_by_encoder[enc],
+                        exclusion_ids,
+                        kk,
+                        perm=perm,
+                    )
+                chance_draws.append(
+                    float(
+                        self.unit_agreement_scores(nbrs_shuf, encs, kk)[0].mean()
+                    )
+                )
+
+            primary_block = self.analyse_correlation_block(
+                panel_score, correctness_count, strata, groups, rng
+            )
+            secondary_block = (
+                self.analyse_correlation_block(
+                    panel_score, secondary_target, strata, groups, rng
+                )
+                if np.isfinite(secondary_target).all()
+                else {"estimable": False, "reason": secondary_name}
+            )
+            curve_block = self.agreement_curve_by_correctness(
+                panel_score,
+                correctness_count,
+                groups,
+                rng,
+                self.bootstrap_draws,
+            )
+            per_enc_block: dict[str, dict[str, Any]] = {}
+            for enc in encs:
+                r_enc, p_enc = self.stratified_spearman(
+                    per_enc_scores[enc], correctness_count, strata
+                )
+                ci_enc = self.patient_cluster_bootstrap(
+                    per_enc_scores[enc],
+                    correctness_count,
+                    strata,
+                    groups,
+                    rng,
+                    min(self.bootstrap_draws, 500),
+                    lambda x, y, z: self.stratified_spearman(x, y, z)[0],
+                )
+                per_enc_block[enc] = {
+                    "stratified_spearman": r_enc,
+                    "per_stratum": p_enc,
+                    "ci95_patient_cluster_bootstrap": ci_enc,
+                    "bootstrap_draws": min(self.bootstrap_draws, 500),
+                }
+            n_pos_enc = sum(
+                1
+                for x in per_enc_block.values()
+                if x["stratified_spearman"] is not None
+                and x["stratified_spearman"] > 0
+            )
+            primary_block["n_encoders_positive"] = n_pos_enc
+            primary_block["verdict_H3"] = self.verdict_from_ci(
+                primary_block["ci95_patient_cluster_bootstrap"],
+                n_pos_enc >= 12,
+            )
+            primary_block["strata_positive"] = self.count_positive_strata(
+                primary_block["per_stratum"]
+            )
+
+            contrast_val = self.extreme_correctness_contrast(
+                panel_score, correctness_count, strata
+            )
+            contrast_ci = self.patient_cluster_bootstrap(
+                panel_score,
+                correctness_count,
+                strata,
+                groups,
+                rng,
+                self.bootstrap_draws,
+                self.extreme_correctness_contrast,
+            )
+            h3b_block = self.evaluate_own_error_difference(
+                per_enc_scores,
+                correct_by_encoder,
+                encs,
+                strata,
+                rng,
+                self.bootstrap_draws,
+            )
+            dist = self.relative_stratum_distance(
+                features_by_encoder, encs, strata
+            )
+            resid_d = self.residualise_within_stratum(
+                panel_score, strata, dist[:, None]
+            )
+            dc_block = self.analyse_correlation_block(
+                resid_d, correctness_count, strata, groups, rng
+            )
+            dc_block["strata_positive"] = self.count_positive_strata(
+                dc_block["per_stratum"]
+            )
+
+            arm_rec: dict[str, Any] = {
+                "k": kk,
+                "score_mean": float(panel_score.mean()),
+                "chance_per_pair_k_over_n_minus_1": float(kk)
+                / float(n_units - 1),
+                "chance_all_encoders_shuffled_mean": float(
+                    np.mean(chance_draws)
+                ),
+                "chance_shuffles": chance_draws,
+                "same_patient_neighbour_share_unrestricted": {
+                    e: float(v) for e, v in same_share.items()
+                },
+                "primary_correct_count": primary_block,
+                "secondary_mean_true_class_probability": secondary_block,
+                "secondary_name": secondary_name,
+                "curve_mean_s_by_correct_count": curve_block,
+                "per_encoder": per_enc_block,
+                "contrast_all16_minus_le13": {
+                    "difference": contrast_val,
+                    "ci95_patient_cluster_bootstrap": contrast_ci,
+                    "per_stratum": self.extreme_correctness_contrast_per_stratum(
+                        panel_score, correctness_count, strata
+                    ),
+                },
+                "H3b_own_errors": h3b_block,
+                "H3c_distance_controlled": dc_block,
+            }
+
+            if content_audit_stats is not None:
+                valid_ca = np.isfinite(content_audit_stats).all(axis=1)
+                z_std = (
+                    content_audit_stats[valid_ca]
+                    - content_audit_stats[valid_ca].mean(axis=0)
+                ) / (content_audit_stats[valid_ca].std(axis=0) + 1e-12)
+                resid_ca = self.residualise_within_stratum(
+                    panel_score[valid_ca], strata[valid_ca], z_std
+                )
+                ca_block = self.analyse_correlation_block(
+                    resid_ca,
+                    correctness_count[valid_ca],
+                    strata[valid_ca],
+                    groups[valid_ca],
+                    rng,
+                )
+                ca_block["n_units_finite_stats"] = int(valid_ca.sum())
+                ca_block["strata_positive"] = self.count_positive_strata(
+                    ca_block["per_stratum"]
+                )
+                arm_rec["secondary_content_audit_residualised"] = ca_block
+
+            rec["arms"][arm_name] = arm_rec
+
+        prim = rec["arms"].get("k_rule", {})
+        use = (
+            prim
+            if prim.get("estimable", True) and "primary_correct_count" in prim
+            else rec["arms"].get("k5", {})
+        )
+        rec["verdicts"] = {
+            "H3": (use.get("primary_correct_count") or {}).get(
+                "verdict_H3", "not estimable"
+            ),
+            "H3_strata_positive": (
+                use.get("primary_correct_count") or {}
+            ).get("strata_positive"),
+            "H3b": (use.get("H3b_own_errors") or {}).get(
+                "verdict", "not estimable"
+            ),
+            "arm_used": "k_rule" if use is prim else "k5",
+        }
+        if task_name in ("seg_fp_image", "seg_hc18_image"):
+            rec["correctness_iou_threshold"] = float(iou_threshold)
+        rec["omp_num_threads"] = thread_pool_value("OMP_NUM_THREADS")
+        rec["openblas_num_threads"] = thread_pool_value("OPENBLAS_NUM_THREADS")
+        rec["threads_realised_at_write"] = realised_threads()
+        rec["seconds"] = round(time.time() - t0, 1)
+        return rec
+
+
+class NeighbourhoodGridAnalyzer:
+    """Evaluates graded agreement sensitivity across a grid of neighbourhood sizes.
+
+    Computes the graded correctness-versus-agreement correlation across
+    multipliers ``{0.25, 0.5, 1.0, 2.0, 4.0}`` of the canonical rule ``k`` plus
+    fixed ``k in {5, 10}``, verifying reproduction at ``1.0x``.
+    """
+
+    MULTIPLIERS: tuple[tuple[str, float], ...] = (
+        ("0.25x", 0.25),
+        ("0.5x", 0.5),
+        ("1x", 1.0),
+        ("2x", 2.0),
+        ("4x", 4.0),
+    )
+    FIXED_KS: tuple[tuple[str, int], ...] = (("k=5", 5), ("k=10", 10))
+
+    def __init__(
+        self, graded_analyzer: GradedAgreementAnalyzer | None = None
+    ) -> None:
+        self.graded = graded_analyzer or GradedAgreementAnalyzer()
+
+    def evaluate_single_k(
+        self,
+        kk: int,
+        features_by_encoder: dict[str, np.ndarray],
+        correct_by_encoder: dict[str, np.ndarray] | None,
+        correctness_count: np.ndarray,
+        secondary_target: np.ndarray,
+        strata: np.ndarray,
+        groups: np.ndarray,
+        exclusion_ids: np.ndarray,
+        *,
+        seed: int = 0,
+    ) -> dict[str, Any]:
+        """Evaluate one neighbourhood size ``kk`` using the canonical k_rule RNG order."""
+        encs = list(self.graded.encoders)
+        n_units = int(len(groups))
+        rng = np.random.default_rng(seed)
+        nbrs_by_enc: dict[str, np.ndarray] = {}
+        for enc in encs:
+            nbrs_by_enc[enc], _ = self.graded.knn_excluding_groups(
+                features_by_encoder[enc], exclusion_ids, kk
+            )
+        panel_score, per_enc_scores = self.graded.unit_agreement_scores(
+            nbrs_by_enc, encs, kk
+        )
+        for _ in range(self.graded.shuffles):
+            for _ in encs:
+                rng.permutation(n_units)
+        prim = self.graded.analyse_correlation_block(
+            panel_score, correctness_count, strata, groups, rng
+        )
+        if np.isfinite(secondary_target).all():
+            _ = self.graded.analyse_correlation_block(
+                panel_score, secondary_target, strata, groups, rng
+            )
+        unique_groups = np.unique(groups)
+        for val in sorted(set(np.round(correctness_count, 6).tolist())):
+            if int((np.round(correctness_count, 6) == val).sum()) >= 5:
+                for _ in range(min(self.graded.bootstrap_draws, 500)):
+                    rng.choice(
+                        unique_groups, size=len(unique_groups), replace=True
+                    )
+        per_enc_rho: dict[str, float] = {}
+        for enc in encs:
+            r_enc, _ = self.graded.stratified_spearman(
+                per_enc_scores[enc], correctness_count, strata
+            )
+            for _ in range(min(self.graded.bootstrap_draws, 500)):
+                rng.choice(
+                    unique_groups, size=len(unique_groups), replace=True
+                )
+            per_enc_rho[enc] = r_enc
+        n_pos = sum(
+            1
+            for v in per_enc_rho.values()
+            if v is not None and np.isfinite(v) and v > 0
+        )
+        for _ in range(self.graded.bootstrap_draws):
+            rng.choice(unique_groups, size=len(unique_groups), replace=True)
+        if correct_by_encoder is not None:
+            hb = self.graded.evaluate_own_error_difference(
+                per_enc_scores,
+                correct_by_encoder,
+                encs,
+                strata,
+                rng,
+                self.graded.bootstrap_draws,
+            )
+            h3b_diff: dict[str, Any] = {
+                "mean_difference": hb["mean_difference"],
+                "ci95_encoder_bootstrap": hb["ci95_encoder_bootstrap"],
+                "n_positive": hb["n_positive"],
+                "n_encoders": hb["n_encoders"],
+                "sign_test_p_one_sided": hb["sign_test_p_one_sided"],
+            }
+        else:
+            h3b_diff = {
+                "estimable": False,
+                "reason": "continuous correctness: no per-encoder right/wrong split",
+            }
+        dist = self.graded.relative_stratum_distance(
+            features_by_encoder, encs, strata
+        )
+        resid_d = self.graded.residualise_within_stratum(
+            panel_score, strata, dist[:, None]
+        )
+        dc = self.graded.analyse_correlation_block(
+            resid_d, correctness_count, strata, groups, rng
+        )
+        ci = prim["ci95_patient_cluster_bootstrap"]
+        return {
+            "k": int(kk),
+            "chance_k_over_n_minus_1": float(kk) / float(n_units - 1),
+            "score_mean": float(panel_score.mean()),
+            "stratified_spearman": prim["stratified_spearman"],
+            "ci95_patient_cluster_bootstrap": ci,
+            "permutation_p": prim["permutation_p"],
+            "per_stratum": prim["per_stratum"],
+            "strata_positive": self.graded.count_positive_strata(
+                prim["per_stratum"]
+            ),
+            "interval_above_zero": bool(ci[0] is not None and ci[0] > 0),
+            "n_encoders_positive": int(n_pos),
+            "per_encoder_stratified_spearman": per_enc_rho,
+            "H3b_difference": h3b_diff,
+            "distance_controlled": {
+                "stratified_spearman": dc["stratified_spearman"],
+                "ci95_patient_cluster_bootstrap": dc[
+                    "ci95_patient_cluster_bootstrap"
+                ],
+                "permutation_p": dc["permutation_p"],
+                "strata_positive": self.graded.count_positive_strata(
+                    dc["per_stratum"]
+                ),
+            },
+            "label": "[robustness, no verdict]",
+        }
+
+    def evaluate_grid(
+        self,
+        features_by_encoder: dict[str, np.ndarray],
+        correct_by_encoder: dict[str, np.ndarray],
+        correctness_count: np.ndarray,
+        secondary_target: np.ndarray,
+        groups: np.ndarray,
+        exclusion_ids: np.ndarray,
+        strata: np.ndarray,
+        *,
+        rule_only: bool = False,
+        seed: int = 0,
+    ) -> dict[str, Any]:
+        """Run the neighbourhood-size grid on a cohort/task feature and correctness set."""
+        t0 = time.time()
+        encs = list(self.graded.encoders)
+        n_units = int(len(groups))
+        hood = measure_neighbourhood(n_units, "mutual_knn")
+        k_rule = int(hood["k"]) if hood.get("estimable") else 0
+
+        grid_labels: dict[str, int] = {}
+        for label, mult in self.MULTIPLIERS:
+            grid_labels[label] = max(1, int(round(mult * k_rule)))
+        for label, kk in self.FIXED_KS:
+            grid_labels[label] = int(kk)
+        ks = sorted(set(grid_labels.values()))
+        ks = [k for k in ks if k + 1 < n_units]
+        if rule_only:
+            ks = [k_rule]
+
+        rows: dict[str, dict[str, Any]] = {}
+        for kk in ks:
+            t1 = time.time()
+            row = self.evaluate_single_k(
+                kk,
+                features_by_encoder,
+                correct_by_encoder,
+                correctness_count,
+                secondary_target,
+                strata,
+                groups,
+                exclusion_ids,
+                seed=seed,
+            )
+            row["seconds"] = round(time.time() - t1, 1)
+            rows[str(kk)] = row
+
+        above = [k for k in ks if rows[str(k)]["interval_above_zero"]]
+        return {
+            "n_units": n_units,
+            "n_patients": int(len(np.unique(groups))),
+            "encoders": encs,
+            "k_rule": k_rule,
+            "grid_labels": grid_labels,
+            "k_values": ks,
+            "rows": rows,
+            "k_interval_above_zero": {
+                "smallest": min(above) if above else None,
+                "largest": max(above) if above else None,
+                "all": above,
+            },
+            "omp_num_threads": thread_pool_value("OMP_NUM_THREADS"),
+            "openblas_num_threads": thread_pool_value("OPENBLAS_NUM_THREADS"),
+            "threads_realised_at_write": realised_threads(),
+            "seconds": round(time.time() - t0, 1),
+        }
+
 
 class SegmentationThresholdSweepAnalyzer:
     """Sweeps whole-image segmentation IoU correctness thresholds and continuous IoU.
@@ -674,17 +1193,102 @@ class SegmentationThresholdSweepAnalyzer:
         thresholds: tuple[float, ...] = DEFAULT_THRESHOLDS,
     ) -> None:
         self.graded = graded_analyzer or GradedAgreementAnalyzer()
+        self.kgrid = NeighbourhoodGridAnalyzer(self.graded)
         self.thresholds = tuple(float(t) for t in thresholds)
+
+    def _subplane_stats(
+        self,
+        idx: np.ndarray,
+        panel_score: np.ndarray,
+        per_enc_scores: dict[str, np.ndarray],
+        correctness_vec: np.ndarray,
+        strata: np.ndarray,
+        groups: np.ndarray,
+        features_by_encoder: dict[str, np.ndarray],
+        correct_by_encoder: dict[str, np.ndarray] | None,
+        seed: int = 0,
+    ) -> dict[str, Any]:
+        encs = list(self.graded.encoders)
+        rng = np.random.default_rng(seed)
+        prim = self.graded.analyse_correlation_block(
+            panel_score[idx],
+            correctness_vec[idx],
+            strata[idx],
+            groups[idx],
+            rng,
+        )
+        per_e = {
+            e: self.graded.stratified_spearman(
+                per_enc_scores[e][idx], correctness_vec[idx], strata[idx]
+            )[0]
+            for e in encs
+        }
+        out: dict[str, Any] = {
+            "n_units": int(len(idx)),
+            "n_patients": int(len(np.unique(groups[idx]))),
+            "stratified_spearman": prim["stratified_spearman"],
+            "ci95_patient_cluster_bootstrap": prim[
+                "ci95_patient_cluster_bootstrap"
+            ],
+            "permutation_p": prim["permutation_p"],
+            "n_encoders_positive": int(
+                sum(1 for v in per_e.values() if v is not None and v > 0)
+            ),
+            "per_encoder_stratified_spearman": per_e,
+        }
+        if correct_by_encoder is not None:
+            hb = self.graded.evaluate_own_error_difference(
+                {e: per_enc_scores[e][idx] for e in encs},
+                {e: correct_by_encoder[e][idx] for e in encs},
+                encs,
+                strata[idx],
+                rng,
+                self.graded.bootstrap_draws,
+            )
+            out["H3b_difference"] = {
+                k: hb[k]
+                for k in (
+                    "mean_difference",
+                    "ci95_encoder_bootstrap",
+                    "n_positive",
+                    "n_encoders",
+                    "sign_test_p_one_sided",
+                )
+            }
+        else:
+            out["H3b_difference"] = {
+                "estimable": False,
+                "reason": "continuous correctness: no per-encoder right/wrong split",
+            }
+        dist = self.graded.relative_stratum_distance(
+            {e: features_by_encoder[e][idx] for e in encs}, encs, strata[idx]
+        )
+        resid_d = self.graded.residualise_within_stratum(
+            panel_score[idx], strata[idx], dist[:, None]
+        )
+        dc = self.graded.analyse_correlation_block(
+            resid_d, correctness_vec[idx], strata[idx], groups[idx], rng
+        )
+        out["distance_controlled"] = {
+            "stratified_spearman": dc["stratified_spearman"],
+            "ci95_patient_cluster_bootstrap": dc[
+                "ci95_patient_cluster_bootstrap"
+            ],
+            "permutation_p": dc["permutation_p"],
+        }
+        return out
 
     def evaluate_sweep(
         self,
         features_by_encoder: dict[str, np.ndarray],
         iou_by_encoder: dict[str, np.ndarray],
+        secondary_target: np.ndarray,
         groups: np.ndarray,
         exclusion_ids: np.ndarray,
         strata: np.ndarray,
         stratum_names: dict[str, str],
         *,
+        cohort: str = "FETAL_PLANES",
         seed: int = 0,
     ) -> dict[str, Any]:
         """Run the threshold and continuous IoU sweep on preloaded segmentation arrays."""
@@ -700,434 +1304,97 @@ class SegmentationThresholdSweepAnalyzer:
             where="SegmentationThresholdSweepAnalyzer.evaluate_sweep",
         )
 
-        neighbours_by_enc: dict[str, np.ndarray] = {}
-        for enc in encs:
-            neighbours_by_enc[enc], _ = self.graded.knn_excluding_groups(
-                features_by_encoder[enc], exclusion_ids, k_rule
-            )
-        panel_score, per_enc_scores = self.graded.unit_agreement_scores(
-            neighbours_by_enc, encs, k_rule
-        )
-
-        def _eval_point(
-            correctness_vec: np.ndarray,
-            correct_dict: dict[str, np.ndarray] | None,
-            is_continuous: bool = False,
-        ) -> dict[str, Any]:
-            rng = np.random.default_rng(seed)
-            rho, per_stratum = self.graded.stratified_spearman(
-                panel_score, correctness_vec, strata
-            )
-            ci = self.graded.patient_cluster_bootstrap(
-                panel_score,
-                correctness_vec,
-                strata,
-                groups,
-                rng,
-                self.graded.bootstrap_draws,
-                lambda x, y, z: self.graded.stratified_spearman(x, y, z)[0],
-            )
-            p_val, _ = self.graded.permutation_p_value(
-                panel_score,
-                correctness_vec,
-                strata,
-                groups,
-                rng,
-                self.graded.permutations,
-                rho,
-            )
-            if not is_continuous:
-                _ = self.graded.agreement_curve_by_correctness(
-                    panel_score,
-                    correctness_vec,
-                    groups,
-                    rng,
-                    self.graded.bootstrap_draws,
-                )
-            per_enc_summary: dict[str, dict[str, Any]] = {}
-            for enc in encs:
-                r_enc, p_enc = self.graded.stratified_spearman(
-                    per_enc_scores[enc], correctness_vec, strata
-                )
-                ci_enc = self.graded.patient_cluster_bootstrap(
-                    per_enc_scores[enc],
-                    correctness_vec,
-                    strata,
-                    groups,
-                    rng,
-                    min(self.graded.bootstrap_draws, 500),
-                    lambda x, y, z: self.graded.stratified_spearman(x, y, z)[0],
-                )
-                per_enc_summary[enc] = {
-                    "stratified_spearman": r_enc,
-                    "ci95_patient_cluster_bootstrap": ci_enc,
-                    "per_stratum": p_enc,
-                }
-            n_pos = sum(
-                1
-                for v in per_enc_summary.values()
-                if v["stratified_spearman"] is not None
-                and v["stratified_spearman"] > 0
-            )
-            contrast_ci = (
-                self.graded.patient_cluster_bootstrap(
-                    panel_score,
-                    correctness_vec,
-                    strata,
-                    groups,
-                    rng,
-                    self.graded.bootstrap_draws,
-                    self.graded.extreme_correctness_contrast,
-                )
-                if not is_continuous
-                else None
-            )
-            h3b_block = (
-                self.graded.evaluate_own_error_difference(
-                    per_enc_scores,
-                    correct_dict,
-                    encs,
-                    strata,
-                    rng,
-                    self.graded.bootstrap_draws,
-                )
-                if correct_dict is not None
-                else {"estimable": False}
-            )
-            dist = self.graded.relative_stratum_distance(
-                features_by_encoder, encs, strata
-            )
-            resid_d = self.graded.residualise_within_stratum(
-                panel_score, strata, dist[:, None]
-            )
-            dc_block = self.graded.analyse_correlation_block(
-                resid_d, correctness_vec, strata, groups, rng
-            )
-            return {
-                "stratified_spearman": rho,
-                "ci95_patient_cluster_bootstrap": ci,
-                "permutation_p": p_val,
-                "per_stratum": {
-                    stratum_names.get(h, h): v for h, v in per_stratum.items()
-                },
-                "strata_positive": self.graded.count_positive_strata(
-                    per_stratum
-                ),
-                "n_encoders_positive": n_pos,
-                "per_encoder": per_enc_summary,
-                "H3b_own_errors": {
-                    "mean_difference": h3b_block.get("mean_difference"),
-                    "ci95_encoder_bootstrap": h3b_block.get(
-                        "ci95_encoder_bootstrap"
-                    ),
-                    "n_positive": h3b_block.get("n_positive"),
-                    "sign_test_p_one_sided": h3b_block.get(
-                        "sign_test_p_one_sided"
-                    ),
-                    "per_stratum": {
-                        stratum_names.get(h, h): v
-                        for h, v in (h3b_block.get("per_stratum") or {}).items()
-                    },
-                },
-                "distance_controlled": {
-                    "stratified_spearman": dc_block["stratified_spearman"],
-                    "ci95_patient_cluster_bootstrap": dc_block[
-                        "ci95_patient_cluster_bootstrap"
-                    ],
-                    "permutation_p": dc_block["permutation_p"],
-                    "per_stratum": {
-                        stratum_names.get(h, h): v
-                        for h, v in dc_block["per_stratum"].items()
-                    },
-                    "strata_positive": self.graded.count_positive_strata(
-                        dc_block["per_stratum"]
-                    ),
-                },
-                "contrast_all16_minus_le13": (
-                    {
-                        "difference": self.graded.extreme_correctness_contrast(
-                            panel_score, correctness_vec, strata
-                        ),
-                        "ci95_patient_cluster_bootstrap": contrast_ci,
-                    }
-                    if not is_continuous
-                    else None
-                ),
-            }
-
-        thresholds_out: dict[str, Any] = {}
-        for thr in self.thresholds:
-            key = f"{thr:.2f}"
-            corr_dict = {e: iou_by_encoder[e] >= thr for e in encs}
-            count_vec = (
-                np.stack([corr_dict[e] for e in encs]).sum(axis=0).astype(float)
-            )
-            point = _eval_point(count_vec, corr_dict, is_continuous=False)
-            point["threshold"] = float(thr)
-            point["correctness_distribution"] = {
-                str(int(v)): int((count_vec == v).sum())
-                for v in sorted(set(count_vec.tolist()))
-            }
-            point["n_all_16_correct"] = int((count_vec == 16).sum())
-            point["n_at_least_one_wrong"] = int((count_vec < 16).sum())
-            point["per_encoder_pass_rate"] = {
-                e: float(corr_dict[e].mean()) for e in encs
-            }
-            thresholds_out[key] = point
-
         iou_mat = np.stack([iou_by_encoder[e] for e in encs], axis=0)
-        continuous_out = {
-            "mean_iou": _eval_point(
-                iou_mat.mean(axis=0), None, is_continuous=True
-            ),
-            "median_iou": _eval_point(
-                np.median(iou_mat, axis=0), None, is_continuous=True
-            ),
-        }
-        return {
-            "n_units": n_units,
-            "n_patients": int(len(np.unique(groups))),
-            "encoders": encs,
-            "k_rule": k_rule,
-            "k_guard": [k_guard_entry],
-            "score_mean": float(panel_score.mean()),
-            "thresholds": thresholds_out,
-            "continuous_iou": continuous_out,
-            "omp_num_threads": thread_pool_value("OMP_NUM_THREADS"),
-            "openblas_num_threads": thread_pool_value("OPENBLAS_NUM_THREADS"),
-            "threads_realised_at_write": realised_threads(),
-            "seconds": round(time.time() - t0, 1),
-        }
-
-
-class NeighbourhoodGridAnalyzer:
-    """Evaluates graded agreement sensitivity across a grid of neighbourhood sizes.
-
-    Computes the graded correctness-versus-agreement correlation across
-    multipliers ``{0.25, 0.5, 1.0, 2.0, 4.0}`` of the canonical rule ``k`` plus
-    fixed ``k in {5, 10}``, verifying reproduction at ``1.0x``.
-    """
-
-    MULTIPLIERS: tuple[tuple[str, float], ...] = (
-        ("0.25x", 0.25),
-        ("0.5x", 0.5),
-        ("1x", 1.0),
-        ("2x", 2.0),
-        ("4x", 4.0),
-    )
-    FIXED_KS: tuple[tuple[str, int], ...] = (("k5", 5), ("k10", 10))
-
-    def __init__(
-        self, graded_analyzer: GradedAgreementAnalyzer | None = None
-    ) -> None:
-        self.graded = graded_analyzer or GradedAgreementAnalyzer()
-
-    def evaluate_grid(
-        self,
-        features_by_encoder: dict[str, np.ndarray],
-        correct_by_encoder: dict[str, np.ndarray],
-        correctness_count: np.ndarray,
-        secondary_target: np.ndarray,
-        groups: np.ndarray,
-        exclusion_ids: np.ndarray,
-        strata: np.ndarray,
-        *,
-        rule_only: bool = False,
-        seed: int = 0,
-    ) -> dict[str, Any]:
-        """Run the neighbourhood-size grid on a cohort/task feature and correctness set."""
-        t0 = time.time()
-        encs = list(self.graded.encoders)
-        n_units = int(len(groups))
-        hood = measure_neighbourhood(n_units, "mutual_knn")
-        k_rule = int(hood["k"]) if hood.get("estimable") else 1
-
-        max_group = int(
-            np.bincount(
-                np.unique(exclusion_ids, return_inverse=True)[1]
-            ).max()
-        )
-        grid_points: list[tuple[str, float | None, int]] = []
-        mult_list = (
-            (("1x", 1.0),) if rule_only else self.MULTIPLIERS
-        )
-        for label, mult in mult_list:
-            kk = (
-                k_rule
-                if mult == 1.0
-                else max(
-                    1,
-                    int(round(mult * CANONICAL_K_FRACTION * n_units)),
-                )
+        defs: dict[str, tuple[dict[str, np.ndarray] | None, np.ndarray]] = {}
+        for thr in self.thresholds:
+            defs[f"iou>={thr:.2f}"] = (
+                {e: iou_by_encoder[e] >= thr for e in encs},
+                (iou_mat >= thr).sum(axis=0).astype(float),
             )
-            grid_points.append((label, mult, kk))
-        if not rule_only:
-            for label, kk in self.FIXED_KS:
-                grid_points.append((label, None, int(kk)))
+        defs["mean_iou"] = (None, iou_mat.mean(axis=0))
+        defs["median_iou"] = (None, np.median(iou_mat, axis=0))
 
-        k_max = max(pt[2] for pt in grid_points)
-        if k_max + max_group + 1 > n_units:
-            k_max = max(1, n_units - max_group - 1)
-
-        neighbours_max: dict[str, np.ndarray] = {}
-        for enc in encs:
-            neighbours_max[enc], _ = self.graded.knn_excluding_groups(
-                features_by_encoder[enc], exclusion_ids, k_max
-            )
-
-        dist = self.graded.relative_stratum_distance(
-            features_by_encoder, encs, strata
+        nbrs_all = {
+            e: self.graded.knn_excluding_groups(
+                features_by_encoder[e], exclusion_ids, k_rule
+            )[0]
+            for e in encs
+        }
+        panel_score, per_enc_scores = self.graded.unit_agreement_scores(
+            nbrs_all, encs, k_rule
         )
-        points_out: dict[str, Any] = {}
-        for label, mult, kk in grid_points:
-            if kk < 1 or kk > k_max:
-                points_out[label] = {
-                    "k": kk,
-                    "multiplier": mult,
+        default_corr = defs["iou>=0.80"][0]
+
+        rows: dict[str, dict[str, Any]] = {}
+        for def_name, (corr_dict, c_vec) in defs.items():
+            t1 = time.time()
+            row = self.kgrid.evaluate_single_k(
+                k_rule,
+                features_by_encoder,
+                corr_dict if corr_dict is not None else default_corr,
+                c_vec,
+                secondary_target,
+                strata,
+                groups,
+                exclusion_ids,
+                seed=seed,
+            )
+            if corr_dict is None:
+                row["H3b_difference"] = {
                     "estimable": False,
-                    "reason": "k outside [1, k_max]",
+                    "reason": "continuous correctness: no per-encoder right/wrong split",
                 }
-                continue
-            rng = np.random.default_rng(seed)
-            if label == "1x":
-                for enc in encs:
-                    for _ in range(self.graded.shuffles):
-                        rng.permutation(n_units)
-            nbrs_k = {enc: neighbours_max[enc][:, :kk] for enc in encs}
-            panel_score, per_enc_scores = self.graded.unit_agreement_scores(
-                nbrs_k, encs, kk
-            )
-            rho, per_stratum = self.graded.stratified_spearman(
-                panel_score, correctness_count, strata
-            )
-            ci = self.graded.patient_cluster_bootstrap(
-                panel_score,
-                correctness_count,
-                strata,
-                groups,
-                rng,
-                self.graded.bootstrap_draws,
-                lambda x, y, z: self.graded.stratified_spearman(x, y, z)[0],
-            )
-            p_val, n_perm = self.graded.permutation_p_value(
-                panel_score,
-                correctness_count,
-                strata,
-                groups,
-                rng,
-                self.graded.permutations,
-                rho,
-            )
-            if label == "1x":
-                if np.isfinite(secondary_target).all():
-                    _ = self.graded.analyse_correlation_block(
-                        panel_score, secondary_target, strata, groups, rng
-                    )
-                _ = self.graded.agreement_curve_by_correctness(
-                    panel_score,
-                    correctness_count,
-                    groups,
-                    rng,
-                    self.graded.bootstrap_draws,
-                )
-            per_enc_rho: dict[str, float] = {}
-            for enc in encs:
-                r_enc, _ = self.graded.stratified_spearman(
-                    per_enc_scores[enc], correctness_count, strata
-                )
-                per_enc_rho[enc] = r_enc
-                if label == "1x":
-                    _ = self.graded.patient_cluster_bootstrap(
-                        per_enc_scores[enc],
-                        correctness_count,
+            row["definition"] = def_name
+            if corr_dict is not None:
+                cnt = c_vec.astype(int)
+                row["correctness_count_distribution"] = {
+                    str(v): int((cnt == v).sum())
+                    for v in range(len(encs) + 1)
+                }
+                if cohort == "FETAL_PLANES":
+                    row["correctness_count_distribution_per_subplane"] = {
+                        stratum_names.get(h, h): {
+                            str(v): int(((cnt == v) & (strata == h)).sum())
+                            for v in range(len(encs) + 1)
+                        }
+                        for h in sorted(set(strata.tolist()))
+                    }
+            else:
+                row["correctness_summary"] = {
+                    "mean": float(c_vec.mean()),
+                    "quartiles": [
+                        float(x)
+                        for x in np.quantile(c_vec, [0.25, 0.5, 0.75])
+                    ],
+                    "min": float(c_vec.min()),
+                    "max": float(c_vec.max()),
+                }
+            if cohort == "FETAL_PLANES":
+                row["per_subplane"] = {
+                    stratum_names.get(h, h): self._subplane_stats(
+                        np.flatnonzero(strata == h),
+                        panel_score,
+                        per_enc_scores,
+                        c_vec,
                         strata,
                         groups,
-                        rng,
-                        min(self.graded.bootstrap_draws, 500),
-                        lambda x, y, z: self.graded.stratified_spearman(
-                            x, y, z
-                        )[0],
+                        features_by_encoder,
+                        corr_dict,
+                        seed=seed,
                     )
-            if label == "1x":
-                _ = self.graded.patient_cluster_bootstrap(
-                    panel_score,
-                    correctness_count,
-                    strata,
-                    groups,
-                    rng,
-                    self.graded.bootstrap_draws,
-                    self.graded.extreme_correctness_contrast,
-                )
-            n_pos = sum(
-                1
-                for v in per_enc_rho.values()
-                if v is not None and np.isfinite(v) and v > 0
-            )
-            h3b_block = self.graded.evaluate_own_error_difference(
-                per_enc_scores,
-                correct_by_encoder,
-                encs,
-                strata,
-                rng,
-                self.graded.bootstrap_draws,
-            )
-            resid_d = self.graded.residualise_within_stratum(
-                panel_score, strata, dist[:, None]
-            )
-            dc_rho, dc_per = self.graded.stratified_spearman(
-                resid_d, correctness_count, strata
-            )
-            dc_ci = self.graded.patient_cluster_bootstrap(
-                resid_d,
-                correctness_count,
-                strata,
-                groups,
-                rng,
-                self.graded.bootstrap_draws,
-                lambda x, y, z: self.graded.stratified_spearman(x, y, z)[0],
-            )
-            points_out[label] = {
-                "k": int(kk),
-                "multiplier": mult,
-                "k_over_n": float(kk) / float(n_units),
-                "chance_per_pair": float(kk) / float(n_units - 1),
-                "score_mean": float(panel_score.mean()),
-                "stratified_spearman": rho,
-                "ci95_patient_cluster_bootstrap": ci,
-                "permutation_p": p_val,
-                "n_permutations": n_perm,
-                "per_stratum": per_stratum,
-                "strata_positive": self.graded.count_positive_strata(
-                    per_stratum
-                ),
-                "n_encoders_positive": int(n_pos),
-                "per_encoder_stratified_spearman": per_enc_rho,
-                "H3b_own_errors": {
-                    "mean_difference": h3b_block["mean_difference"],
-                    "ci95_encoder_bootstrap": h3b_block[
-                        "ci95_encoder_bootstrap"
-                    ],
-                    "n_positive": h3b_block["n_positive"],
-                    "n_encoders": h3b_block["n_encoders"],
-                    "sign_test_p_one_sided": h3b_block[
-                        "sign_test_p_one_sided"
-                    ],
-                },
-                "distance_controlled": {
-                    "stratified_spearman": dc_rho,
-                    "ci95_patient_cluster_bootstrap": dc_ci,
-                    "per_stratum": dc_per,
-                    "strata_positive": self.graded.count_positive_strata(
-                        dc_per
-                    ),
-                },
-            }
+                    for h in sorted(set(strata.tolist()))
+                }
+            row["seconds"] = round(time.time() - t1, 1)
+            rows[def_name] = row
+
         return {
             "n_units": n_units,
             "n_patients": int(len(np.unique(groups))),
             "encoders": encs,
             "k_rule": k_rule,
-            "points": points_out,
+            "k_guard": k_guard_entry,
+            "stratum_names": stratum_names,
+            "rows": rows,
             "omp_num_threads": thread_pool_value("OMP_NUM_THREADS"),
             "openblas_num_threads": thread_pool_value("OPENBLAS_NUM_THREADS"),
             "threads_realised_at_write": realised_threads(),

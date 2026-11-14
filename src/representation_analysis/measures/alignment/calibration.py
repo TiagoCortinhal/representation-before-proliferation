@@ -201,6 +201,57 @@ def cknna_sparse(
     return float(scores.mean())
 
 
+def cknna_score(
+    features_a: np.ndarray,
+    features_b: np.ndarray,
+    k: int,
+    normalize: bool = True,
+) -> float:
+    """Compute exact CKNNA (Huh et al. / AlignmentMetrics.cknna, unbiased)."""
+    k_val = int(k)
+    if k_val < 2:
+        raise ValueError("CKNNA requires k >= 2")
+    fa = np.asarray(features_a, dtype=np.float64)
+    fb = np.asarray(features_b, dtype=np.float64)
+    if normalize:
+        fa = fa / (np.linalg.norm(fa, axis=1, keepdims=True) + 1e-12)
+        fb = fb / (np.linalg.norm(fb, axis=1, keepdims=True) + 1e-12)
+    n = len(fa)
+    with np.errstate(all="ignore"):
+        gram_a = fa @ fa.T
+        gram_b = fb @ fb.T
+    gram_a_hat = gram_a.copy()
+    gram_b_hat = gram_b.copy()
+    np.fill_diagonal(gram_a_hat, -np.inf)
+    np.fill_diagonal(gram_b_hat, -np.inf)
+    idx_a = np.argsort(-(np.round(gram_a_hat * 1e12) / 1e12), axis=1, kind="stable")[:, :k_val]
+    idx_b = np.argsort(-(np.round(gram_b_hat * 1e12) / 1e12), axis=1, kind="stable")[:, :k_val]
+    rows = np.arange(n)[:, None]
+    mask_a = np.zeros((n, n), dtype=np.float64)
+    mask_b = np.zeros((n, n), dtype=np.float64)
+    mask_a[rows, idx_a] = 1.0
+    mask_b[rows, idx_b] = 1.0
+    mask_ab = mask_a * mask_b
+    def _hsic_general(mat_k: np.ndarray, mat_l: np.ndarray) -> float:
+        if n < 4:
+            return 0.0
+        kt = mat_k.copy()
+        lt = mat_l.copy()
+        np.fill_diagonal(kt, 0.0)
+        np.fill_diagonal(lt, 0.0)
+        term1 = float(np.sum(kt * lt.T))
+        sum_k = kt.sum(axis=1)
+        sum_l = lt.sum(axis=0)
+        term2 = (float(sum_k.sum()) * float(sum_l.sum())) / ((n - 1.0) * (n - 2.0))
+        term3 = 2.0 * float(sum_k @ sum_l) / (n - 2.0)
+        return (term1 + term2 - term3) / (n * (n - 3.0))
+
+    sim_kl = _hsic_general(mask_ab * gram_a, mask_ab * gram_b)
+    sim_kk = _hsic_general(mask_a * gram_a, mask_a * gram_a)
+    sim_ll = _hsic_general(mask_b * gram_b, mask_b * gram_b)
+    return float(sim_kl / (np.sqrt(max(sim_kk * sim_ll, 0.0)) + 1e-6))
+
+
 def two_step_calibrate(
     s_trained: float,
     s_rand: float,

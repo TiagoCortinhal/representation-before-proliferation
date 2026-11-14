@@ -467,3 +467,169 @@ class SegmentationErrorConsistencyAnalyzer:
         else:
             block["verdict"] = "not supported"
         return block
+
+    def evaluate(
+        self,
+        cohort: str,
+        features_by_encoder: dict[str, np.ndarray],
+        correct_by_encoder: dict[str, np.ndarray],
+        strata: np.ndarray,
+        part5_record: dict[str, Any],
+        patch_agreement_by_measure: dict[str, dict[tuple[str, str], float]],
+        *,
+        seed: int = 0,
+    ) -> dict[str, Any]:
+        """Evaluate segmentation H1 boundary-band overlap and H2 image/patch links."""
+        t0 = time.time()
+        rng = np.random.default_rng(seed)
+        encs = list(self.encoders)
+        pairs = list(itertools.combinations(encs, 2))
+        n_images = int(len(strata))
+
+        raw_dice: dict[tuple[str, str], float] = {}
+        for k_str, val in (
+            part5_record.get("predicted_mask_dice_pairs") or {}
+        ).items():
+            ea, eb = k_str.split("|")
+            raw_dice[(ea, eb)] = float(val)
+            raw_dice[(eb, ea)] = float(val)
+        dice_by_pair = {p: raw_dice[p] for p in pairs if p in raw_dice}
+
+        band = part5_record.get("boundary_band")
+        ratio_by_pair: dict[tuple[str, str], float] = {}
+        if int(part5_record.get("revision", 1)) >= 2 and band:
+            for k_str, entry in band["overlap_in_band"].items():
+                ea, eb = k_str.split("|")
+                if ea in encs and eb in encs:
+                    ratio_by_pair[(ea, eb)] = float(entry["ratio"])
+        ci_h1 = self.encoder_bootstrap_median(
+            ratio_by_pair, encs, rng, self.bootstrap_draws
+        )
+        h1_block = {
+            "median_ratio_in_band": float(
+                np.nanmedian(list(ratio_by_pair.values()))
+            ),
+            "ci95_encoder_bootstrap_of_median": ci_h1,
+            "band_width_px": band["band_width_px"] if band else None,
+            "band_fraction_of_common_region": (
+                band["band_fraction_of_common_region"] if band else None
+            ),
+            "whole_region_median_ratio": (
+                part5_record.get("error_region_summary") or {}
+            ).get("ratio_median"),
+            "verdict": (
+                "supported"
+                if ci_h1[0] is not None and ci_h1[0] > 1.0
+                else (
+                    "contradicted"
+                    if ci_h1[1] is not None and ci_h1[1] < 1.0
+                    else "not supported"
+                )
+            ),
+        }
+
+        kappa_by_pair = {
+            p: self.cls_analyzer.within_stratum_error_kappa(
+                correct_by_encoder[p[0]], correct_by_encoder[p[1]], strata
+            )
+            for p in pairs
+        }
+        accuracies = {
+            enc: float(correct_by_encoder[enc].mean()) for enc in encs
+        }
+        covariates = {
+            p: (
+                0.5 * (accuracies[p[0]] + accuracies[p[1]]),
+                abs(accuracies[p[0]] - accuracies[p[1]]),
+            )
+            for p in pairs
+        }
+
+        hood = measure_neighbourhood(n_images, "mutual_knn")
+        hood_ck = measure_neighbourhood(n_images, "cknna")
+        k_img = int(hood["k"])
+        k_ck = int(hood_ck["k"])
+        rep_img = self.cls_analyzer.seg_analyzer.four_measures_on_subsets(
+            features_by_encoder, k_img
+        )
+        if k_ck != k_img:
+            rep_img["cknna"] = (
+                self.cls_analyzer.seg_analyzer.four_measures_on_subsets(
+                    features_by_encoder, k_ck, spectral=False
+                )["cknna"]
+            )
+        k_guards = [
+            check_neighbourhood_rule(
+                n_images,
+                "mutual_knn",
+                k_img,
+                where="SegmentationErrorConsistencyAnalyzer image mutual_knn",
+            ),
+            check_neighbourhood_rule(
+                n_images,
+                "cknna",
+                k_ck,
+                where="SegmentationErrorConsistencyAnalyzer image cknna",
+            ),
+        ]
+        reps_img_sym = {
+            m: {
+                **{(ea, eb): v for (ea, eb), v in d.items()},
+                **{(eb, ea): v for (ea, eb), v in d.items()},
+            }
+            for m, d in rep_img.items()
+        }
+
+        h2_block = {
+            "k_image": k_img,
+            "k_image_cknna": k_ck,
+            "image_level": {
+                "a_error_kappa": self.evaluate_h2_block(
+                    kappa_by_pair, reps_img_sym, covariates, rng
+                ),
+                "b_predicted_mask_dice": self.evaluate_h2_block(
+                    dice_by_pair, reps_img_sym, covariates, rng
+                ),
+            },
+            "patch_level": {
+                "a_error_kappa": self.evaluate_h2_block(
+                    kappa_by_pair, patch_agreement_by_measure, covariates, rng
+                ),
+                "b_predicted_mask_dice": self.evaluate_h2_block(
+                    dice_by_pair, patch_agreement_by_measure, covariates, rng
+                ),
+            },
+        }
+        return {
+            "cohort": cohort,
+            "n_images": n_images,
+            "encoders": encs,
+            "accuracy_iou080_per_encoder": accuracies,
+            "errors_per_encoder": {
+                e: int((~correct_by_encoder[e]).sum()) for e in encs
+            },
+            "strata_counts": {
+                h: int((strata == h).sum())
+                for h in sorted(set(strata.tolist()))
+            },
+            "k_guard": k_guards,
+            "H1": h1_block,
+            "H2": h2_block,
+            "verdicts": {
+                "H1": h1_block["verdict"],
+                "H2a": h2_block["image_level"]["a_error_kappa"]["verdict"],
+                "H2b": h2_block["image_level"]["b_predicted_mask_dice"][
+                    "verdict"
+                ],
+                "H2a_patch": h2_block["patch_level"][
+                    "a_error_kappa"
+                ]["verdict"],
+                "H2b_patch": h2_block["patch_level"][
+                    "b_predicted_mask_dice"
+                ]["verdict"],
+            },
+            "omp_num_threads": thread_pool_value("OMP_NUM_THREADS"),
+            "openblas_num_threads": thread_pool_value("OPENBLAS_NUM_THREADS"),
+            "threads_realised_at_write": realised_threads(),
+            "seconds": round(time.time() - t0, 1),
+        }
