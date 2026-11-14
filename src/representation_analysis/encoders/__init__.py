@@ -1,23 +1,16 @@
 # SPDX-License-Identifier: CC-BY-4.0
-# Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>, <tiago.cortinhal@icloud.com>
+# Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
+#                     <tiago.cortinhal@icloud.com>
 
-"""The audited encoders: what they are, how they load, and what their untrained floor is.
+"""The audited encoders: declarations, loaders, custom models, and zoo."""
 
-Three layers, deliberately not collapsed into one. :mod:`registry` is the declaration of what each
-encoder IS, as data: its family, its transform, its native spacing. :mod:`loading` is the five
-loader families that turn a declaration into weights, and is the most fragile code here. The
-:class:`EncoderZoo` on top is the only layer that is allowed to be convenient: it answers for an
-encoder and its architecture-matched untrained counterpart in one object, which is the pairing
-every claim in the paper is measured against.
+from __future__ import annotations
 
-The split matters because the counterpart is not a variant of the encoder, it is a second
-construction from the same identifier, and a module that could build one without the other is how
-ten of the sixteen floors came to be the pretrained model wearing a floor's name. The zoo reports
-buildability per encoder rather than per family for the same reason.
-"""
+import sys
 
-from .loading import LoadedEncoder, build_transform, load, seed_before_construction, untrained
-from .registry import (
+from . import custom, declarations, ensemble, loaders
+from .custom import dift, ultrasam
+from .declarations import (
     BY_NAME,
     CROP,
     ENCODERS,
@@ -28,11 +21,69 @@ from .registry import (
     Transform,
     get,
     names,
+    register,
 )
-from .zoo import BACKBONE, PAPER_ENCODERS, RANDOM_SUFFIX, ROUTES, Counterpart, EncoderZoo
+from .ensemble import (
+    BACKBONE,
+    PAPER_ENCODERS,
+    RANDOM_SUFFIX,
+    ROUTES,
+    Counterpart,
+    EncoderZoo,
+    zoo,
+)
+from .loaders import (
+    CHECKPOINT_KEYS,
+    CHECKPOINT_PREFIXES,
+    IMAGENET_MEAN,
+    IMAGENET_STD,
+    LOADERS,
+    LOCAL_LOADERS,
+    LoadedEncoder,
+    LoaderResult,
+    MAXIMUM_MISSING,
+    REQUIRED_PATHS,
+    SAM_CHECKPOINTS,
+    USFM_DERIVED,
+    USFM_OPTIONS,
+    USFM_RENAME,
+    USFM_SKELETON,
+    USFM_TOLERATED,
+    _rename,
+    _tensors_in,
+    build_transform,
+    load,
+    missing_requirements,
+    require_loadable,
+    seed_before_construction,
+    untrained,
+)
+
+# Subpackage and module aliases
+registry = declarations
+loading = loaders
+
+# Populate sys.modules for deep backward-compatibility paths
+sys.modules.setdefault("representation_analysis.encoders.registry", declarations)
+sys.modules.setdefault("representation_analysis.encoders.loading", loaders)
+sys.modules.setdefault("representation_analysis.encoders.zoo", ensemble.zoo)
+sys.modules.setdefault("representation_analysis.encoders.dift", custom.dift)
+sys.modules.setdefault(
+    "representation_analysis.encoders.ultrasam", custom.ultrasam
+)
 
 __all__ = [
-    # registry: the declarations
+    # Subpackages and modules
+    "custom",
+    "declarations",
+    "dift",
+    "ensemble",
+    "loaders",
+    "loading",
+    "registry",
+    "ultrasam",
+    "zoo",
+    # Declarations
     "Encoder",
     "Family",
     "Transform",
@@ -43,13 +94,16 @@ __all__ = [
     "UNRECORDED",
     "get",
     "names",
-    # loading: declaration -> weights
+    "register",
+    # Loaders
     "load",
     "LoadedEncoder",
     "build_transform",
     "untrained",
     "seed_before_construction",
-    # zoo: encoder paired with its untrained counterpart
+    "IMAGENET_MEAN",
+    "IMAGENET_STD",
+    # Zoo
     "EncoderZoo",
     "Counterpart",
     "PAPER_ENCODERS",
