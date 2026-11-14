@@ -6,16 +6,16 @@
    "condition": "unmasked",
    "directory_md5": "d3c790cd64480b882000c53a0156c46c",
    "note": "the UNMASKED African cache. Round 99 served this silently through a raw-cache default. Recorded so the refusal is by content, not by name.",
-   "source_directory_name": "afr_emb",
+   "source_directory_name": "afr_emb_unmasked",
    "status": "refused"
   },
   "caches/AFRICAN_PLANES/no-text": {
    "cohort": "AFRICAN_PLANES",
    "condition": "no-text",
-   "directory_md5": "c602dde8c2dbfd257fd44dc7cd781515",
+   "directory_md5": "0f58ee273eb41c2e5e06ced9aa953c72",
    "n_encoder_files": 16,
    "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Recorded rather than derived from the per-file digests: a second implementation of the same hash is a second thing to get wrong, and it did disagree on the first attempt.",
-   "source_directory_name": "afr_emb_notext",
+   "source_directory_name": "afr_emb",
    "status": "current"
   },
   "caches/FETAL_PLANES/no-text": {
@@ -24,25 +24,25 @@
    "directory_md5": "8bdff47b458efb0f88a1119947c97bcd",
    "n_encoder_files": 16,
    "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Recorded rather than derived from the per-file digests: a second implementation of the same hash is a second thing to get wrong, and it did disagree on the first attempt.",
-   "source_directory_name": "fp_emb_notext",
+   "source_directory_name": "fp_emb",
    "status": "current"
   },
   "caches/HC18/none": {
    "cohort": "HC18",
    "condition": "none",
-   "directory_md5": "be4142b7536559eaba9742e5c8dabd60",
-   "n_encoder_files": 26,
-   "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Condition is 'none' and not 'no-text' because HC18 carries no burnt-in annotation -- measured at 0.0% text contamination -- so there is no text-filled variant and no _notext directory. 26 encoder files, not 16: this cache also holds the L and H sizes used only in the scaling arm, which is why it is larger than the paper's sixteen. Row order of every file is sorted(image_name), recorded in hc18_frames.npz beside it; annotations/HC18/Head.csv is in a DIFFERENT order, so pairing rows by CSV order mis-aligns every frame while giving the right row count. Measured on media-server on 2026-10-31; the extraction source was /mnt/beegfs/.../Dataset/HC18 on the HPC, in the original challenge layout rather than this release's.",
+   "directory_md5": "75f7140644d7052ca98719f44f1f3e3e",
+   "n_encoder_files": 16,
+   "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Row order of every file is sorted(image_name), recorded in hc18_frames.npz beside it; annotations/HC18/Head.csv is in a DIFFERENT order, so pairing rows by CSV order mis-aligns every frame while giving the right row count.",
    "source_directory_name": "hc18_emb",
    "status": "current"
   },
   "caches/UCL/no-text": {
    "cohort": "UCL",
    "condition": "no-text",
-   "directory_md5": "bb1aa2d606b35739dcf913e911295e2e",
+   "directory_md5": "4a8377ba4611280a2fb5e34acbe2148d",
    "n_encoder_files": 16,
    "note": "md5 over the E_*.npy files, name and content in sorted order, by the same function check_cache calls. Recorded rather than derived from the per-file digests: a second implementation of the same hash is a second thing to get wrong, and it did disagree on the first attempt.",
-   "source_directory_name": "ucl_emb_notext_v2",
+   "source_directory_name": "ucl_emb_v2",
    "status": "current"
   },
   "caches/fetal_planes_brain/head_window": {

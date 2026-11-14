@@ -24,5 +24,8 @@ checkpoints/
 STRUCTURE_AND_FLOW.md
 HPC_FINETUNE_TASKS.md
 AGENTS.md
+AGENT_HANDOFF*.md
 checks/
 caches
+local_unauthorised_reimplementation_20261108/
+

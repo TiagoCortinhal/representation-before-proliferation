@@ -1,0 +1,338 @@
+{
+ "task": "v2 / phase-2 producer provenance (rebuilt from the v2 jobs, not the ISBI repro_manifest)",
+ "scratch_commit": "43fd0bbe05da0e56cb9f951618df99f1a9750732",
+ "analysis_tree_commit_pin": "10aed6bc32bf319d41803ee929693255ea43b018",
+ "no_push": true,
+ "job_5529590_note": "Its files correspond to scratch commit 43fd0bbe05da0e56cb9f951618df99f1a9750732. No file job 5529590 uses changed after it started (Start 2026-11-09T11:48:19; all wave-1 producer mtimes <= 11:48:18), so the committed versions equal the loaded versions.",
+ "v2_core_wave1": {
+  "job_id": "5529590",
+  "chain": {
+   "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/wave1_chain.py",
+   "present": true,
+   "sha256": "831e7295ee67e60b67f97c79779a1913eea9dba7755d5b41f22b4cf46c53d285",
+   "bytes": 10237
+  },
+  "sbatch": {
+   "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/core_v2_wave1.sbatch",
+   "present": true,
+   "sha256": "a5a2ac4399b858df3abd8c7ea7f1affae873640a08f1c9af4aef0a988e626586",
+   "bytes": 1048
+  },
+  "cache": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/fp_emb_notext_v2",
+  "dense": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_repr_before_prolif/dense_full_v2",
+  "records_dir": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/results_biometric_v2",
+  "producers": {
+   "primary_space (per frame set)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/primary_space_check.py",
+    "present": true,
+    "sha256": "6087ecfce7cac9628dfe75d6470750e70c54284663cb09b752c62b1cb5fd572b",
+    "bytes": 6818
+   },
+   "E1 (natural, pin, 14 balanced draws, externals)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/gcca_spectrum.py",
+    "present": true,
+    "sha256": "2967c7667f4a5060630adaae18f262b963bf40de29cdf83b7161dee5071df60c",
+    "bytes": 21802
+   },
+   "E2 (natural, externals)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e2_agreement.py",
+    "present": true,
+    "sha256": "3ae67fc904fa9d792c4791c1e2d8c63762cbbb2b17eac00be92b191762d09541",
+    "bytes": 32957
+   },
+   "E21 (natural, externals)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e21_pixel_reference.py",
+    "present": true,
+    "sha256": "7ec63a32d97e4c9b17b6d8a4aa447e9d284de3a7da6fabeb5feb4ea29eaca7c0",
+    "bytes": 14017
+   },
+   "E5 (117, 120)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/arch_contrast.py",
+    "present": true,
+    "sha256": "e51dcb205b36b214b6ec06f3e5c635b2fa0f9e71d33a3ffbc746a041eac6d894",
+    "bytes": 17496
+   },
+   "E3 (pin1062)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e3_calibration.py",
+    "present": true,
+    "sha256": "e367c6fb14179982f6fab196de4569ecff5030567cf0c8a4e93c27f1eb761bd5",
+    "bytes": 16301
+   },
+   "E6 (natural; dense_full_v2)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/granularity.py",
+    "present": true,
+    "sha256": "082ce47f7c43ffbd9b01a698ccbf90d67899bd73d47cc0d66019af5fca41d9f3",
+    "bytes": 39175
+   },
+   "P3 (biometric)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/probe_pass.py",
+    "present": true,
+    "sha256": "2829725bf48fba83de8f5d64d8c5ad6d48be1d262dfc86f866367eba6253f3f2",
+    "bytes": 17900
+   },
+   "reference_metrics (vendored kNN/CKNNA)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/reference_metrics.py",
+    "present": true,
+    "sha256": "ce67e51bb2984e0cc9e8e1c530b897865533b7d581508fb343d388a3d4c853c9",
+    "bytes": 12421
+   },
+   "frozen (gate/stamp)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/frozen.py",
+    "present": true,
+    "sha256": "5b59225ae1b03b14431cc8cf2cb7dcdebbd79dd242395858fd74eda1f6252934",
+    "bytes": 56620
+   },
+   "frame_lists": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/frame_lists.py",
+    "present": true,
+    "sha256": "566a7c73b30aaaaad4beb67664247711a739654d77d4c98853b65af3d5d146e6",
+    "bytes": 18387
+   },
+   "space_store": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/space_store.py",
+    "present": true,
+    "sha256": "a7a91ad236ee92f6439e66c50418d6b35861671b978e4a5acfc97535297ea912",
+    "bytes": 6125
+   }
+  }
+ },
+ "v2_wave2_pending": {
+  "job_id": "pending (post wave-1)",
+  "chains": {
+   "external_wave2_runs.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/external_wave2_runs.py",
+    "present": true,
+    "sha256": "0616b635be8481bfe445da6b10d8ecb18d096c3633f994354f4e34d0694e9902",
+    "bytes": 4546
+   },
+   "external_partners_chain.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/external_partners_chain.py",
+    "present": true,
+    "sha256": "3e00941cb342c53e95577f40657f4624a5f0659f48963868ec22a1b9d5c816a3",
+    "bytes": 5070
+   }
+  },
+  "producers": {
+   "E2 external k=5": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e2_agreement.py",
+    "present": true,
+    "sha256": "3ae67fc904fa9d792c4791c1e2d8c63762cbbb2b17eac00be92b191762d09541",
+    "bytes": 32957
+   },
+   "E3 external (--frame-list)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e3_calibration.py",
+    "present": true,
+    "sha256": "e367c6fb14179982f6fab196de4569ecff5030567cf0c8a4e93c27f1eb761bd5",
+    "bytes": 16301
+   },
+   "C7 (intervals + difference)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/c7_correctness_split.py",
+    "present": true,
+    "sha256": "41ec281974934938ab3c5e51e9c6c4154987e47451e08fc8f224f726d570e773",
+    "bytes": 9122
+   },
+   "E11 capability (LOEO all-16)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e11_capability.py",
+    "present": true,
+    "sha256": "e4551a4347bf86668bc9c89fcfafbe499b4004f845b9203525a2047d2c14e2cf",
+    "bytes": 4149
+   },
+   "E11 few-shot arm": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e11_fewshot_arm.py",
+    "present": true,
+    "sha256": "73c07e72984cbf77967ebd656813a373223f5f9244f55bf6b8f11679cc32b50b",
+    "bytes": 6073
+   },
+   "E17 errors (LOEO all-16)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e17_errors.py",
+    "present": true,
+    "sha256": "4a66126e224b00c3e80bd31589fe0fbfdc18a0d11b6d6b88d970b6872f181def",
+    "bytes": 6442
+   },
+   "E18 model map": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e18_model_map.py",
+    "present": true,
+    "sha256": "a606b88b1a4ea1faeb990dc368e8839df03e4db6d987c6e96d4853fe30ef67ea",
+    "bytes": 18071
+   },
+   "E13 inside-share": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e13_inside_share.py",
+    "present": true,
+    "sha256": "d3f1f626f41d18e36404c261017a2d8669b7373ab161c35ff98231157443eea5",
+    "bytes": 7649
+   },
+   "E26 shared content (both arms + complement)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e26_shared_content.py",
+    "present": true,
+    "sha256": "661f1a37cb9de6b4dc2ebfdc8125a1792adc2e371d5c046371769b3cfacdc7ec",
+    "bytes": 8005
+   },
+   "E26 v2": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e26_v2.py",
+    "present": true,
+    "sha256": "7f15a50e2f1001ebecf4f4fcdc9bda09984a9b5f07232ab07fdbc68998b27025",
+    "bytes": 10391
+   },
+   "E27 pooled (per-plane + corrected random)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e27_pooled.py",
+    "present": true,
+    "sha256": "0826ef04811027f37173fcc12b2eb44ce5d1c69b453c3165dabc3f894d8fd030",
+    "bytes": 11782
+   },
+   "Table 2 (three rows)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/table2_published.py",
+    "present": true,
+    "sha256": "c040c2286496346aa117226699e8205cd3d25abd221aaf176d3c0ed1661faeb3",
+    "bytes": 10113
+   },
+   "matched partners (same-patient bar)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/matched_partners.py",
+    "present": true,
+    "sha256": "3770b35f4f29031c1d1161f75f7748f71a9a5052a915eefdcdce536e1c5344f2",
+    "bytes": 7684
+   }
+  }
+ },
+ "phase2_pending": {
+  "job_id": "pending (post core)",
+  "producers": {
+   "e21_paired.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e21_paired.py",
+    "present": true,
+    "sha256": "c489b5b13cb239eb158f4272f195d27ff9da7a51242406ca2c86438c1ed0dd3d",
+    "bytes": 17968
+   },
+   "e21_decomposition.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e21_decomposition.py",
+    "present": true,
+    "sha256": "e8aab8e315562428083e1c4ec969967f22c69ca73ed2cff2d12fcab983e4e565",
+    "bytes": 20240
+   },
+   "c8_local_linear.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/c8_local_linear.py",
+    "present": true,
+    "sha256": "c32a168c90fad3c1179ca0385d7132c8db6b6df06e13370ebc6f0e5796cf92da",
+    "bytes": 42378
+   },
+   "space_study.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/space_study.py",
+    "present": true,
+    "sha256": "a5e00c1276ad2674aaaa04998e0faa02880a4a6faae0a3935a76497bdf24130c",
+    "bytes": 21507
+   },
+   "e26_content_audit.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e26_content_audit.py",
+    "present": true,
+    "sha256": "4a73b0d1804a414a8df721f3cfa38d0960e16f5575c1719660f2c8fecc2e0c82",
+    "bytes": 34724
+   },
+   "e26_curves.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/e26_curves.py",
+    "present": true,
+    "sha256": "b17f54b11a0f418300b4acf7940c8820f5114a67d174a23fc35ac8e025d4f1d5",
+    "bytes": 30353
+   },
+   "subplane_level.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/subplane_level.py",
+    "present": true,
+    "sha256": "caa38afaec6a556d06cd21700d7341bfc1b88d9571abb68504181cad7e872c88",
+    "bytes": 29384
+   },
+   "c7_fewshot_correctness.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/c7_fewshot_correctness.py",
+    "present": true,
+    "sha256": "d5901940160f30df6310030e91dfef166cbcdf8c58355b7bbc7d8576e88ec7ee",
+    "bytes": 22494
+   },
+   "rtd_pairs.py": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/rtd_pairs.py",
+    "present": true,
+    "sha256": "7d44e3c449420100bd5c6e6fab68bd1e466aaa91809ee36fb39ddc95326a892c",
+    "bytes": 23211
+   }
+  },
+  "rtd_backend": {
+   "RTD_pkg/rtd/barcodes.py (CPU ripser patch)": {
+    "path": "/mnt/beegfs/home/tiago.fernandes/jobs_refactor/scratch/RTD_pkg/rtd/barcodes.py",
+    "present": true,
+    "sha256": "1c4b43fe9f4e235709037ca7d971ec9a1ac52006cf77211c07b9857d02ea4a39"
+   }
+  }
+ },
+ "isbi_legacy_manifest_not_v2": {
+  "note": "ISBI legacy manifest, NOT v2. These are the old ISBI-paper repro producers (abl_analyze.py, isbi_corpus_harvest.py, verify_refs.py, make_bib.py, deckfig16.py, and one provenance entry with no script). They do NOT produce v2 results and were mislisted as 'v2 producers' in the zip's PROVENANCE.md.",
+  "source": "/mnt/beegfs/home/tiago.fernandes/PyCharmProjects/data_paper_ISBI/repro_manifest.json",
+  "entries": [
+   "abl_analyze.json",
+   "afr_analyze.json",
+   "afr_extra.json",
+   "ci_and_leak.json",
+   "cka_bandwidth.json",
+   "coarse_geometry.json",
+   "coarse_geometry2.json",
+   "complementarity.json",
+   "complementarity_checks.json",
+   "datasets.json",
+   "decodability_vs_drop.json",
+   "diag_r3.json",
+   "final_two.json",
+   "fp_analyze.json",
+   "fp_biometry.json",
+   "fp_biometry_control.json",
+   "fp_extra1.json",
+   "fp_extra2.json",
+   "fp_knn_deep.json",
+   "fp_layers_probe.json",
+   "gcca_sweep.json",
+   "gcca_sweep2.json",
+   "granularity.json",
+   "hc18_analyze.json",
+   "hc18_multi.json",
+   "isbi_candidates.json",
+   "isbi_corpus_raw.json",
+   "isbi_figcounts.json",
+   "isbi_style_report.json",
+   "knn_character.json",
+   "knn_scale.json",
+   "loso_scanner.json",
+   "matched_gcca.json",
+   "mech_cached.json",
+   "nesting_matrix.json",
+   "pca_sweep.json",
+   "probe_fixes.json",
+   "r1b_convert.json",
+   "refs_final.json",
+   "refs_master.json",
+   "refs_pass3.json",
+   "refs_verified.json",
+   "resid_knn.json",
+   "resid_nonlin.json",
+   "residual_stats.json",
+   "rsa_ladder.json",
+   "rung_ladder.json",
+   "rung_residual.json",
+   "stitch_matrix.json",
+   "stitch_nl2.json",
+   "stitch_nl3_calib.json",
+   "stitch_nonlinear.json",
+   "three_runs.json",
+   "var_partition.json"
+  ],
+  "counts": {
+   "entries": 54,
+   "json_on_disk": 53,
+   "scripts_present": 53,
+   "by_stage": {
+    "provenance": 1,
+    "main battery": 11,
+    "geometry": 8,
+    "complementarity": 3,
+    "stitching": 4,
+    "mechanism": 9,
+    "scale": 8,
+    "biometry": 2,
+    "writing": 8
+   }
+  }
+ }
+}
