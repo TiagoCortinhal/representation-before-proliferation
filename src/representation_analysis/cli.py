@@ -9,7 +9,7 @@ Usage::
     ra run cka --cohort FETAL_PLANES --width 150 --k 10 --out results/cka.json
     ra run rsa --cohort FETAL_PLANES --width 150 --min-cell 30 --out results/rsa.json
     ra run stitch_matrix --cohort FETAL_PLANES --width 150 --out results/stitch.json
-    ra run external --target UCL --fp-cache fp_emb_notext --out results/external_ucl.json
+    ra run external --target UCL --fp-cache fp_emb --out results/external_ucl.json
     ra run random_networks --pixels pixels32.npy --random-encoders rand --out results/rn.json
 
 Every registered analysis is a subcommand. Each analysis declares its own arguments through

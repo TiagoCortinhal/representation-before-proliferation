@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: CC-BY-4.0
-# Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>, <tiago.cortinhal@icloud.com>
+# Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
+#                     <tiago.cortinhal@icloud.com>
 
 """Figures package — reads result JSON only, style in one place.
 
-No computation. Every figure reads result JSONs produced by analyses and renders them
-with the shared style. Adding a figure is one file here; no analysis code changes.
+No computation. Every figure reads result JSONs produced by analyses and
+renders them with the shared style. Adding a figure is one file here;
+no analysis code changes.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-# ---- Style (single source of truth) -----------------------------------------------------------
+# ---- Style (single source of truth) -----------------------------------------
 
 # CVD-safe palette (validated: protan dE 24.7, tritan dE 32.7, normal 33.6)
 PALETTE = {
@@ -46,7 +48,9 @@ def apply_style(ax: plt.Axes) -> None:
 
 def chance_line(ax: plt.Axes, value: float, label: str = "chance") -> None:
     """Draw a horizontal chance line with label."""
-    ax.axhline(value, color=PALETTE["chance"], linestyle="--", linewidth=1, label=label)
+    ax.axhline(
+        value, color=PALETTE["chance"], linestyle="--", linewidth=1, label=label
+    )
 
 def save_figure(fig: plt.Figure, path: Path, dpi: int = 300) -> None:
     """Save figure with tight layout."""
@@ -56,7 +60,7 @@ def save_figure(fig: plt.Figure, path: Path, dpi: int = 300) -> None:
     plt.close(fig)
 
 
-# ---- JSON loading ------------------------------------------------------------------------------
+# ---- JSON loading -----------------------------------------------------------
 
 def load_result(path: Path) -> dict[str, Any]:
     """Load a result JSON, unwrapping the standard envelope when present."""
@@ -65,12 +69,14 @@ def load_result(path: Path) -> dict[str, Any]:
         return raw["result"]
     return raw
 
-def load_results(pattern: str, root: Path = Path("results")) -> dict[str, dict]:
+def load_results(
+    pattern: str, root: Path = Path("results")
+) -> dict[str, dict]:
     """Load all result JSONs matching a glob pattern."""
     return {p.stem: load_result(p) for p in root.glob(pattern)}
 
 
-# ---- Figure functions (one per figure in the paper) -------------------------------------------
+# ---- Figure functions (one per figure in the paper) -------------------------
 
 def figure_gcca_spectrum(results: dict, out: Path) -> None:
     """Figure 1: GCCA sharedness spectrum.
@@ -88,11 +94,30 @@ def figure_gcca_spectrum(results: dict, out: Path) -> None:
     direction1 = data.get("direction1")
     crossings = data.get("crossings", {})
 
-    ax.plot(widths, sharedness, color=PALETTE["image_fusion"], linewidth=LINE_WIDTH, marker="o", markersize=MARKER_SIZE)
+    ax.plot(
+        widths,
+        sharedness,
+        color=PALETTE["image_fusion"],
+        linewidth=LINE_WIDTH,
+        marker="o",
+        markersize=MARKER_SIZE,
+    )
     if direction1 is not None:
-        ax.axhline(direction1, color=PALETTE["chance"], linestyle="--", linewidth=1, label=f"direction-1 = {direction1:.4f}")
+        ax.axhline(
+            direction1,
+            color=PALETTE["chance"],
+            linestyle="--",
+            linewidth=1,
+            label=f"direction-1 = {direction1:.4f}",
+        )
     for label, val in crossings.items():
-        ax.axvline(val, color=PALETTE["tabular"], linestyle=":", linewidth=1, label=f"{label}: {val}")
+        ax.axvline(
+            val,
+            color=PALETTE["tabular"],
+            linestyle=":",
+            linewidth=1,
+            label=f"{label}: {val}",
+        )
 
     ax.set_xlabel("Shared subspace width", fontsize=FONT_SIZE)
     ax.set_ylabel("Sharedness", fontsize=FONT_SIZE)
@@ -117,10 +142,19 @@ def figure_lattice_enrichment(results: dict, out: Path) -> None:
     enrichment = data.get("enrichment", [])
     excluded = data.get("excluded_cells", 26)
 
-    ax.plot(fractions, enrichment, color=PALETTE["image_fusion"], linewidth=LINE_WIDTH, marker="o", markersize=MARKER_SIZE)
+    ax.plot(
+        fractions,
+        enrichment,
+        color=PALETTE["image_fusion"],
+        linewidth=LINE_WIDTH,
+        marker="o",
+        markersize=MARKER_SIZE,
+    )
     ax.set_xlabel("Fraction of pool (f)", fontsize=FONT_SIZE)
     ax.set_ylabel("Enrichment (×)", fontsize=FONT_SIZE)
-    ax.set_title(f"Lattice Enrichment (excluded {excluded} cells)", fontsize=FONT_SIZE)
+    ax.set_title(
+        f"Lattice Enrichment (excluded {excluded} cells)", fontsize=FONT_SIZE
+    )
     apply_style(ax)
     save_figure(fig, out)
 
@@ -140,8 +174,21 @@ def figure_knn_curves(results: dict, out: Path) -> None:
     chance = data.get("chance", [])
 
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
-    ax.plot(ks, mutual_knn, color=PALETTE["image_fusion"], linewidth=LINE_WIDTH, label="mutual k-NN")
-    ax.plot(ks, chance, color=PALETTE["chance"], linestyle="--", linewidth=1, label="chance k/(n-1)")
+    ax.plot(
+        ks,
+        mutual_knn,
+        color=PALETTE["image_fusion"],
+        linewidth=LINE_WIDTH,
+        label="mutual k-NN",
+    )
+    ax.plot(
+        ks,
+        chance,
+        color=PALETTE["chance"],
+        linestyle="--",
+        linewidth=1,
+        label="chance k/(n-1)",
+    )
     ax.set_xlabel("k", fontsize=FONT_SIZE)
     ax.set_ylabel("Mutual k-NN overlap", fontsize=FONT_SIZE)
     ax.set_title("Mutual k-NN vs k", fontsize=FONT_SIZE)
@@ -167,8 +214,23 @@ def figure_autoencoder_ladder(results: dict, out: Path) -> None:
     null_lo = data.get("null_lo", [])
     null_hi = data.get("null_hi", [])
 
-    ax.plot(dims, agreement, color=PALETTE["image_fusion"], linewidth=LINE_WIDTH, marker="o", markersize=MARKER_SIZE, label="pairwise agreement")
-    ax.fill_between(dims, null_lo, null_hi, color=PALETTE["chance"], alpha=0.2, label="rank-matched null")
+    ax.plot(
+        dims,
+        agreement,
+        color=PALETTE["image_fusion"],
+        linewidth=LINE_WIDTH,
+        marker="o",
+        markersize=MARKER_SIZE,
+        label="pairwise agreement",
+    )
+    ax.fill_between(
+        dims,
+        null_lo,
+        null_hi,
+        color=PALETTE["chance"],
+        alpha=0.2,
+        label="rank-matched null",
+    )
     ax.set_xlabel("Latent dimension", fontsize=FONT_SIZE)
     ax.set_ylabel("Agreement", fontsize=FONT_SIZE)
     ax.set_title("Autoencoder Latent-Dimension Ladder", fontsize=FONT_SIZE)
@@ -194,8 +256,20 @@ def figure_probe_capability(results: dict, out: Path) -> None:
 
     x = np.arange(len(encoders))
     width = 0.35
-    ax.bar(x - width/2, window, width, color=PALETTE["image_fusion"], label="Window Spearman")
-    ax.bar(x + width/2, cka, width, color=PALETTE["tabular"], label="CKA Spearman")
+    ax.bar(
+        x - width / 2,
+        window,
+        width,
+        color=PALETTE["image_fusion"],
+        label="Window Spearman",
+    )
+    ax.bar(
+        x + width / 2,
+        cka,
+        width,
+        color=PALETTE["tabular"],
+        label="CKA Spearman",
+    )
     ax.set_xticks(x)
     ax.set_xticklabels(encoders, rotation=45, ha="right", fontsize=TICK_SIZE)
     ax.set_ylabel("Spearman ρ", fontsize=FONT_SIZE)
@@ -219,7 +293,10 @@ def figure_parameter_tiers(results: dict, out: Path) -> None:
     tiers = data.get("tiers", [])
     counts = data.get("counts", [])
 
-    colors = [PALETTE["image_fusion"] if "image" in t.lower() else PALETTE["tabular"] for t in tiers]
+    colors = [
+        PALETTE["image_fusion"] if "image" in t.lower() else PALETTE["tabular"]
+        for t in tiers
+    ]
     ax.bar(tiers, counts, color=colors)
     ax.set_xlabel("Capacity tier", fontsize=FONT_SIZE)
     ax.set_ylabel("Number of encoders", fontsize=FONT_SIZE)
@@ -242,7 +319,14 @@ def figure_shared_subspace_ranking(results: dict, out: Path) -> None:
     widths = data.get("widths", [])
     margins = data.get("margins", [])
 
-    ax.plot(widths, margins, color=PALETTE["image_fusion"], linewidth=LINE_WIDTH, marker="o", markersize=MARKER_SIZE)
+    ax.plot(
+        widths,
+        margins,
+        color=PALETTE["image_fusion"],
+        linewidth=LINE_WIDTH,
+        marker="o",
+        markersize=MARKER_SIZE,
+    )
     ax.set_xlabel("Shared subspace width", fontsize=FONT_SIZE)
     ax.set_ylabel("Margin (content ranking)", fontsize=FONT_SIZE)
     ax.set_title("Shared-Subspace Content Ranking", fontsize=FONT_SIZE)
@@ -267,12 +351,28 @@ def figure_dtype_audit(results: dict, out: Path) -> None:
 
     x = np.arange(len(measures))
     width = 0.35
-    ax.bar(x - width/2, median_shifts, width, color=PALETTE["image_fusion"], label="median shift")
-    ax.bar(x + width/2, max_shifts, width, color=PALETTE["tabular"], label="max shift")
+    ax.bar(
+        x - width / 2,
+        median_shifts,
+        width,
+        color=PALETTE["image_fusion"],
+        label="median shift",
+    )
+    ax.bar(
+        x + width / 2,
+        max_shifts,
+        width,
+        color=PALETTE["tabular"],
+        label="max shift",
+    )
     ax.set_xticks(x)
     ax.set_xticklabels(measures, rotation=45, ha="right", fontsize=TICK_SIZE)
     ax.set_ylabel("Shift", fontsize=FONT_SIZE)
-    ax.set_title(f"float16/float32 Dtype Audit (median shift {data.get('median_shift', 0):.6f})", fontsize=FONT_SIZE)
+    median_val = data.get("median_shift", 0)
+    ax.set_title(
+        f"float16/float32 Dtype Audit (median shift {median_val:.6f})",
+        fontsize=FONT_SIZE,
+    )
     apply_style(ax)
     ax.legend(fontsize=TICK_SIZE)
     save_figure(fig, out)
@@ -314,10 +414,16 @@ def figure_external_comparator(results: dict, out: Path) -> None:
     arms = data.get("arms", [])
     values = data.get("values", [])
 
-    colors = [PALETTE["image_fusion"] if "trained" in a else PALETTE["tabular"] for a in arms]
+    colors = [
+        PALETTE["image_fusion"] if "trained" in a else PALETTE["tabular"]
+        for a in arms
+    ]
     ax.barh(arms, values, color=colors)
     ax.set_xlabel("Mutual k-NN at k=0.4% n", fontsize=FONT_SIZE)
-    ax.set_title("External Comparator at Matched Neighbourhood Fraction", fontsize=FONT_SIZE)
+    ax.set_title(
+        "External Comparator at Matched Neighbourhood Fraction",
+        fontsize=FONT_SIZE,
+    )
     apply_style(ax)
     save_figure(fig, out)
 
@@ -421,7 +527,7 @@ def figure_slot_churn(results: dict, out: Path) -> None:
     save_figure(fig, out)
 
 
-# ---- Batch rendering ---------------------------------------------------------------------------
+# ---- Batch rendering --------------------------------------------------------
 
 FIGURE_FUNCTIONS = {
     "gcca_spectrum": figure_gcca_spectrum,
@@ -440,7 +546,9 @@ FIGURE_FUNCTIONS = {
     "slot_churn": figure_slot_churn,
 }
 
-def render_all(results_root: Path = Path("results"), out_dir: Path = Path("figures")) -> None:
+def render_all(
+    results_root: Path = Path("results"), out_dir: Path = Path("figures")
+) -> None:
     """Render all figures from result JSONs."""
     results = load_results("*.json", results_root)
     for name, func in FIGURE_FUNCTIONS.items():
@@ -450,11 +558,54 @@ def render_all(results_root: Path = Path("results"), out_dir: Path = Path("figur
         except Exception as e:
             print(f"  SKIP {name}: {e}")
 
+from representation_analysis.figures.agreement_calibration import (
+    AgreementCalibrationVisualizer,
+)
+from representation_analysis.figures.diagnostic_suite import BiometricPlotSuite
+from representation_analysis.figures.model_geometry import (
+    ModelGeometryVisualizer,
+)
+from representation_analysis.figures.shared_representations import (
+    SharedRepresentationVisualizer,
+)
+
+__all__ = [
+    "PALETTE",
+    "FONT_SIZE",
+    "TICK_SIZE",
+    "LINE_WIDTH",
+    "MARKER_SIZE",
+    "apply_style",
+    "chance_line",
+    "save_figure",
+    "load_result",
+    "load_results",
+    "render_all",
+    "FIGURE_FUNCTIONS",
+    "ModelGeometryVisualizer",
+    "SharedRepresentationVisualizer",
+    "AgreementCalibrationVisualizer",
+    "BiometricPlotSuite",
+]
+
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description="Render all paper figures from result JSONs.")
-    parser.add_argument("--results", type=Path, default=Path("results"), help="Results directory")
-    parser.add_argument("--out", type=Path, default=Path("figures"), help="Output directory")
+    parser = argparse.ArgumentParser(
+        description="Render all paper figures from result JSONs."
+    )
+    parser.add_argument(
+        "--results",
+        type=Path,
+        default=Path("results"),
+        help="Results directory",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("figures"),
+        help="Output directory",
+    )
     args = parser.parse_args()
     render_all(args.results, args.out)
+

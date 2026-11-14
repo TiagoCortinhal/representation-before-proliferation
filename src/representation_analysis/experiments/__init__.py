@@ -33,3 +33,7 @@ from . import agreement
 from . import maps
 from . import transfer
 from . import concepts
+from . import capacity
+from . import clinical
+from . import patches
+from . import segmentation
