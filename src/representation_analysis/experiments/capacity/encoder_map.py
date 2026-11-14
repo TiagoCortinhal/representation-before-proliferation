@@ -21,11 +21,10 @@ from ...measures import ReleaseSpace
 from ...measures.alignment import (
     centred_gram,
     cka_from_grams,
-    cknna_sparse,
+    cknna_score,
     hsic_unbiased_fast,
     mutual_knn_score,
     procrustes_similarity,
-    top_k_indices,
 )
 from .resnet_series import MEASURES, PANEL_ENCODERS
 
@@ -157,9 +156,7 @@ class ExpandedEncoderMapBuilder:
                         normalize=False,
                     )
                 )
-            idx_a, sim_a = top_k_indices(l2_views[model_a], k_val)
-            idx_b, sim_b = top_k_indices(l2_views[model_b], k_val)
-            return float(cknna_sparse(idx_a, sim_a, idx_b, sim_b))
+            return float(cknna_score(l2_views[model_a], l2_views[model_b], k=k_val))
 
         m_count = len(models)
         matrices: dict[str, dict[str, list[list[float]]]] = {}

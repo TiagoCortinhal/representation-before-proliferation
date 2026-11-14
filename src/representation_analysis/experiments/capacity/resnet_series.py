@@ -22,11 +22,10 @@ from ...measures import ReleaseSpace
 from ...measures.alignment import (
     centred_gram,
     cka_from_grams,
-    cknna_sparse,
+    cknna_score,
     hsic_unbiased_fast,
     mutual_knn_score,
     procrustes_similarity,
-    top_k_indices,
 )
 from ...measures.probes import balanced_accuracy, fit_linear
 
@@ -274,9 +273,7 @@ class ResNetDepthSeriesAnalyzer:
                     l2_views[name_a], l2_views[name_b], k=k, normalize=False
                 )
             )
-        idx_a, sim_a = top_k_indices(l2_views[name_a], k)
-        idx_b, sim_b = top_k_indices(l2_views[name_b], k)
-        return float(cknna_sparse(idx_a, sim_a, idx_b, sim_b))
+        return float(cknna_score(l2_views[name_a], l2_views[name_b], k=k))
 
     def evaluate_series(
         self,

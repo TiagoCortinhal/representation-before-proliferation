@@ -25,11 +25,10 @@ from ...config.frozen import (
 )
 from ...config.runtime import realised_threads, thread_pool_value
 from ...measures.alignment import (
-    cknna_sparse,
+    cknna_score,
     debiased_cka_features,
     mutual_knn_score,
     procrustes_similarity,
-    top_k_indices,
 )
 from ..capacity.resnet_series import MEASURES, PANEL_ENCODERS
 from .alignment import (
@@ -318,10 +317,8 @@ class PatchAgreementAnalyzer:
             if k < 2:
                 pp["cknna"][(enc_a, enc_b)] = float("nan")
             else:
-                idx_a, sim_a = top_k_indices(la, k)
-                idx_b, sim_b = top_k_indices(lb, k)
                 pp["cknna"][(enc_a, enc_b)] = float(
-                    cknna_sparse(idx_a, sim_a, idx_b, sim_b)
+                    cknna_score(la, lb, k=k)
                 )
 
         centred: dict[str, Any] = {}
@@ -507,10 +504,8 @@ class PatchAgreementAnalyzer:
             if k_primary < 2:
                 per_pair["cknna"][(enc_a, enc_b)] = float("nan")
             else:
-                idx_a, sim_a = top_k_indices(la, k_primary)
-                idx_b, sim_b = top_k_indices(lb, k_primary)
                 per_pair["cknna"][(enc_a, enc_b)] = float(
-                    cknna_sparse(idx_a, sim_a, idx_b, sim_b)
+                    cknna_score(la, lb, k=k_primary)
                 )
 
         def _boot_ci(vals: list[float]) -> list[float | None]:
@@ -586,7 +581,7 @@ class PatchAgreementAnalyzer:
             "position_arms": pos_arms_res,
             "k_guard": k_guards,
             "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
-            "omp_num_threads": thread_pool_value(),
+            "omp_num_threads": thread_pool_value("OMP_NUM_THREADS"),
             "threads_realised_at_write": realised_threads(),
             "seconds": round(time.time() - t0, 1),
         }
