@@ -637,21 +637,32 @@ def _place_labels_repelled(
                     if _segments_intersect((mx, my), (cx, cy), e0, e1):
                         soft_static_ov += 10.0
 
-                valid.append((r, hard_static_ov, soft_static_ov, cx, cy, ha, va, box))
+                # Static crowding: proximity of label box center to other markers
+                bx_mid = 0.5 * (box[0] + box[2])
+                by_mid = 0.5 * (box[1] + box[3])
+                static_crowd = 0.0
+                for j in range(len(pts_pt)):
+                    if j == idx:
+                        continue
+                    d_mj = float(np.hypot(bx_mid - pts_pt[j, 0], by_mid - pts_pt[j, 1]))
+                    if d_mj < 30.0:
+                        static_crowd += ((30.0 - d_mj) / 30.0) ** 2
 
-        valid.sort(key=lambda item: (item[0], item[1] > 0.0, item[2], item[1]))
+                valid.append((r, hard_static_ov, soft_static_ov, cx, cy, ha, va, box, static_crowd))
+
+        valid.sort(key=lambda item: (item[0], item[1] > 0.0, item[2], item[8], item[1]))
         if not valid:
             fb_cx = float(np.clip(mx + 9.0, 2.0, ax_w_pt - w - 2.0))
             fb_cy = float(np.clip(my, 2.0 + 0.5 * h_pt, ax_h_pt - 2.0 - 0.5 * h_pt))
-            valid.append((9.0, 0.0, 0.0, fb_cx, fb_cy, "left", "center", _box_for(fb_cx, fb_cy, w, "left", "center")))
+            valid.append((9.0, 0.0, 0.0, fb_cx, fb_cy, "left", "center", _box_for(fb_cx, fb_cy, w, "left", "center"), 0.0))
         candidates.append(valid)
 
     # Initialize every label at its minimum-distance candidate
     cand_idx = [0] * len(encoders)
 
     def _pair_overlap(i: int, ci: int, j: int, cj: int) -> float:
-        _, _, _, cxi, cyi, _, _, box_i = candidates[i][ci]
-        _, _, _, cxj, cyj, _, _, box_j = candidates[j][cj]
+        _, _, _, cxi, cyi, _, _, box_i, _ = candidates[i][ci]
+        _, _, _, cxj, cyj, _, _, box_j, _ = candidates[j][cj]
         ov = 1000.0 * _rect_overlap(box_i, box_j)
         seg_i = ((float(pts_pt[i, 0]), float(pts_pt[i, 1])), (cxi, cyi))
         seg_j = ((float(pts_pt[j, 0]), float(pts_pt[j, 1])), (cxj, cyj))
@@ -667,6 +678,20 @@ def _place_labels_repelled(
         hard_ov = candidates[i][ci][1]
         dyn_ov = sum(_pair_overlap(i, ci, j, cand_idx[j]) for j in range(len(encoders)) if j != i)
         return hard_ov + dyn_ov
+
+    def _crowd_for(i: int, ci: int) -> float:
+        box_i = candidates[i][ci][7]
+        crowd = candidates[i][ci][8]
+        for j in range(len(encoders)):
+            if j == i:
+                continue
+            box_j = candidates[j][cand_idx[j]][7]
+            dx = max(0.0, max(box_i[0] - box_j[2], box_j[0] - box_i[2]))
+            dy = max(0.0, max(box_i[1] - box_j[3], box_j[1] - box_i[3]))
+            gap = float(np.hypot(dx, dy))
+            if gap < 14.0:
+                crowd += ((14.0 - gap) / 14.0) ** 2
+        return crowd
 
     # Step 2: Resolve all hard overlaps (label/leader/marker) first, then soft MST grazes
     for _ in range(400):
@@ -695,10 +720,11 @@ def _place_labels_repelled(
                             continue
                         r_k = candidates[u][k][0]
                         soft_k = candidates[u][k][2]
-                        key = (round(new_hard, 4), r_k, soft_k)
+                        crowd_k = _crowd_for(u, k)
+                        key = (round(new_hard, 4), round(r_k + 2.5 * crowd_k, 3), soft_k)
                         if best_move is None or key < (best_move[2], best_move[3], best_move[4]):
                             best_move = (u, k, key[0], key[1], key[2])
-                            if new_hard == 0.0 and soft_k == 0.0:
+                            if new_hard == 0.0 and soft_k == 0.0 and crowd_k < 0.15:
                                 break
                 if best_move is not None:
                     cand_idx[best_move[0]] = best_move[1]
@@ -780,8 +806,37 @@ def _place_labels_repelled(
         if not pulled:
             break
 
+    # Step 4: De-crowding pass — move out of overcrowded pockets when a less crowded spot exists at similar distance
+    for _ in range(3):
+        decrowded = False
+        for i in sorted(range(len(encoders)), key=lambda idx: _crowd_for(idx, cand_idx[idx]), reverse=True):
+            cur_k = cand_idx[i]
+            cur_r = candidates[i][cur_k][0]
+            cur_soft = candidates[i][cur_k][2]
+            cur_score = cur_r + 5.0 * _crowd_for(i, cur_k) + 0.1 * cur_soft
+            best_k = cur_k
+            best_score = cur_score
+            for k in range(len(candidates[i])):
+                r_k = candidates[i][k][0]
+                if r_k > cur_r + 3.5:
+                    break
+                soft_k = candidates[i][k][2]
+                if soft_k > max(cur_soft, 15.0):
+                    continue
+                if _hard_overlap_for(i, k) > 0.0:
+                    continue
+                score = r_k + 5.0 * _crowd_for(i, k) + 0.1 * soft_k
+                if score < best_score - 0.15:
+                    best_score = score
+                    best_k = k
+            if best_k != cur_k:
+                cand_idx[i] = best_k
+                decrowded = True
+        if not decrowded:
+            break
+
     for i, enc in enumerate(encoders):
-        _, _, _, cx, cy, ha, va, _ = candidates[i][cand_idx[i]]
+        _, _, _, cx, cy, ha, va, _, _ = candidates[i][cand_idx[i]]
         tx = x0 + cx / pt_per_dx
         ty = y0 + cy / pt_per_dy
         ax.annotate(
