@@ -71,10 +71,10 @@ def main() -> int:
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
-        "--show-title",
+        "--no-title",
         action="store_true",
         default=False,
-        help="Include a minimal title above each plot (omitted by default for paper captions).",
+        help="Omit plot titles.",
     )
     args = parser.parse_args()
 
@@ -89,7 +89,7 @@ def main() -> int:
         encoders=encoders,
         formats=formats,
         seed=args.seed,
-        show_title=args.show_title,
+        show_title=not args.no_title,
     )
     for row in summary["cohorts"]:
         print(

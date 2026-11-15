@@ -559,11 +559,12 @@ def _set_padded_bounds(ax: plt.Axes, coords: np.ndarray) -> None:
 def plot_cohort_manifold(
     result: CohortManifoldResult,
     encoders: Sequence[str],
+    measure_label: str,
     out_dir: Path,
     measure_slug: str,
     formats: Sequence[str] = ("png", "pdf"),
     encoder_meta: dict[str, tuple[str, str]] = DEFAULT_ENCODER_META,
-    show_title: bool = False,
+    show_title: bool = True,
 ) -> list[Path]:
     """Plot Rank-Monotonic 2D Model Map & MST for one cohort as a standalone figure."""
     coords = result.coords_2d
@@ -593,7 +594,7 @@ def plot_cohort_manifold(
     ax_map.set_xlabel("MDS Dimension 1")
     ax_map.set_ylabel("MDS Dimension 2")
     if show_title:
-        ax_map.set_title(result.spec.title, fontweight="bold", pad=10)
+        ax_map.set_title(f"{measure_label} (MDS) — {result.spec.title}", fontweight="bold", pad=10)
 
     leg = ax_map.legend(
         handles=build_unified_legend_handles(),
@@ -643,66 +644,81 @@ def plot_cohort_shepard(
     out_dir: Path,
     measure_slug: str,
     formats: Sequence[str] = ("png", "pdf"),
-    show_title: bool = False,
+    show_title: bool = True,
 ) -> list[Path]:
     """Plot Shepard diagram for one cohort as a standalone figure."""
     coords = result.coords_2d
     d_mat = result.dissim_matrix
     d2_mat = squareform(pdist(coords, metric="euclidean"))
-    fig, ax_shep = plt.subplots(figsize=(7.6, 6.2))
+    fig, ax_shep = plt.subplots(figsize=(8.4, 6.2))
 
     triu = np.triu_indices(len(encoders), k=1)
     d_obs = d_mat[triu]
     d_emb = d2_mat[triu]
     d_hat = IsotonicRegression(increasing=True).fit(d_obs, d_emb).predict(d_obs)
     order = np.argsort(d_obs)
-    rho, _ = spearmanr(d_obs, d_emb)
-    denom = float(np.sum((d_emb - d_emb.mean()) ** 2))
-    nonmetric_r2 = 1.0 - float(np.sum((d_emb - d_hat) ** 2)) / denom if denom > 0 else 1.0
+
+    slope, intercept = np.polyfit(d_obs, d_emb, 1)
+    d_lin = slope * d_obs + intercept
+    denom_stress = float(np.sum(d_emb ** 2))
+    stress_lin = float(np.sqrt(np.sum((d_emb - d_lin) ** 2) / denom_stress)) if denom_stress > 0 else 0.0
 
     ax_shep.scatter(
         d_obs,
         d_emb,
-        c="#2563eb",
-        alpha=0.55,
-        s=28,
-        edgecolors="#1e3a8a",
-        linewidths=0.3,
-        label=f"Encoder Pairs ($N={len(d_obs)}$)",
+        c="#5b8def",
+        alpha=0.85,
+        s=40,
+        edgecolors="#1e293b",
+        linewidths=0.45,
+        label=r"Raw 2D Pairs $(D_{ij}, d_{ij})$",
         zorder=3,
     )
-    ax_shep.step(
+    ax_shep.plot(
         d_obs[order],
-        d_hat[order],
-        where="post",
-        color="#dc2626",
-        linewidth=2.1,
-        label=r"Isotonic Fit $\hat{d}_{ij}$",
+        d_lin[order],
+        color="#d97706",
+        linestyle="-.",
+        linewidth=2.0,
+        label=rf"Linear Fit ($\hat{{d}}_{{ij}} = \alpha D_{{ij}} + \beta$, Stress-1$={stress_lin:.3f}$)",
         zorder=4,
     )
-    ax_shep.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
-    ax_shep.set_xlabel(f"Observed {measure_label} Dissimilarity $D_{{ij}}$")
-    ax_shep.set_ylabel(r"2D Embedded Distance $d_{ij}$")
-    if show_title:
-        ax_shep.set_title(result.spec.title, fontweight="bold", pad=10)
-    ax_shep.text(
-        0.04,
-        0.95,
-        f"Kruskal Stress-1 = {result.stress_1:.3f}\n"
-        f"Non-metric $R^2$ = {nonmetric_r2 * 100:.1f}%\n"
-        f"Rank $\\rho$ = {rho:.3f}",
-        transform=ax_shep.transAxes,
-        fontsize=8.2,
-        verticalalignment="top",
-        bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor="#cbd5e1", alpha=0.94),
-        zorder=6,
+    ax_shep.plot(
+        d_obs[order],
+        d_hat[order],
+        color="#dc2626",
+        linewidth=2.2,
+        label=rf"Monotonic Step ($\hat{{d}}_{{ij}} = \hat{{f}}(D_{{ij}})$, Stress-1$={result.stress_1:.3f}$)",
+        zorder=5,
     )
+    ax_shep.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
+    ax_shep.set_xlabel(r"High-Dimensional Dissimilarity $D_{ij} = \sqrt{2(1 - s_{ij})}$")
+    ax_shep.set_ylabel(r"2D MDS Euclidean Distance $d_{ij} = \|\mathbf{x}_i - \mathbf{x}_j\|_2$")
+    if show_title:
+        ax_shep.set_title(f"{measure_label} (MDS) — {result.spec.title}", fontweight="bold", pad=10)
     ax_shep.legend(
-        loc="lower right",
+        loc="upper left",
+        fontsize=8.2,
         frameon=True,
         facecolor="white",
         edgecolor="#cbd5e1",
         framealpha=0.94,
+    )
+    formula_txt = (
+        r"$\mathrm{Stress\text{-}1} = \sqrt{\frac{\sum_{i<j}(d_{ij} - \hat{d}_{ij})^2}{\sum_{i<j} d_{ij}^2}}$"
+        "\n"
+        f"Monotonic Stress-1 $= {result.stress_1:.3f}$"
+    )
+    ax_shep.text(
+        0.97,
+        0.04,
+        formula_txt,
+        transform=ax_shep.transAxes,
+        fontsize=8.2,
+        horizontalalignment="right",
+        verticalalignment="bottom",
+        bbox=dict(boxstyle="round,pad=0.45", facecolor="white", edgecolor="#cbd5e1", alpha=0.94),
+        zorder=6,
     )
 
     fig.tight_layout()
@@ -727,7 +743,7 @@ def plot_consensus_manifold(
     formats: Sequence[str] = ("png", "pdf"),
     encoder_meta: dict[str, tuple[str, str]] = DEFAULT_ENCODER_META,
     consensus_clusters: dict[str, int] | None = None,
-    show_title: bool = False,
+    show_title: bool = True,
 ) -> list[Path]:
     """Plot DISTATIS consensus map with per-encoder cohort dots, ellipses, and unified legend."""
     fig, ax = plt.subplots(figsize=(10.5, 7.2))
@@ -772,7 +788,7 @@ def plot_consensus_manifold(
     ax.set_xlabel("Consensus Dimension 1")
     ax.set_ylabel("Consensus Dimension 2")
     if show_title:
-        ax.set_title("DISTATIS Consensus", fontweight="bold", pad=10)
+        ax.set_title(f"{measure_label} (DISTATIS) — Consensus", fontweight="bold", pad=10)
 
     leg = ax.legend(
         handles=build_unified_legend_handles(),
@@ -825,7 +841,7 @@ def generate_manifold_suite(
     formats: Sequence[str] = ("png", "pdf"),
     seed: int = 0,
     consensus_cluster_threshold: float = 0.85,
-    show_title: bool = False,
+    show_title: bool = True,
 ) -> dict[str, Any]:
     """Generate per-cohort Map+MST and Shepard figures (1 plot per file) and DISTATIS consensus map."""
     apply_serif_publication_style()
@@ -851,6 +867,7 @@ def generate_manifold_suite(
         map_paths = plot_cohort_manifold(
             res,
             enc_list,
+            measure_label,
             out_dir,
             measure,
             formats=formats,
