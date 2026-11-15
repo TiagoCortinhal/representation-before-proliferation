@@ -778,6 +778,45 @@ def _style_plain_map_frame(
         spine.set_color("#334155")
 
 
+def _save_figure_pdf_and_png(
+    fig: plt.Figure,
+    out_dir: Path,
+    stem: str,
+    formats: Sequence[str] = ("png", "pdf"),
+    png_dpi: int = 600,
+) -> list[Path]:
+    """Save vector PDF first, then render PNG from the PDF for crisp typography."""
+    fmt_set = [f.lower() for f in formats]
+    pdf_path = out_dir / f"{stem}.pdf"
+    need_pdf = "pdf" in fmt_set or "png" in fmt_set
+    if need_pdf:
+        fig.savefig(pdf_path, facecolor="white")
+
+    saved: list[Path] = []
+    for ext in fmt_set:
+        out_path = out_dir / f"{stem}.{ext}"
+        if ext == "pdf":
+            saved.append(out_path)
+        elif ext == "png":
+            try:
+                import pymupdf  # type: ignore[import-not-found]
+
+                with pymupdf.open(pdf_path) as doc:
+                    pix = doc[0].get_pixmap(dpi=png_dpi, alpha=False)
+                    pix.save(out_path)
+            except ImportError:
+                fig.savefig(out_path, dpi=png_dpi, facecolor="white")
+            saved.append(out_path)
+        else:
+            fig.savefig(out_path, dpi=png_dpi, facecolor="white")
+            saved.append(out_path)
+
+    if "pdf" not in fmt_set and pdf_path.exists():
+        pdf_path.unlink()
+    plt.close(fig)
+    return saved
+
+
 def plot_consensus_manifold(
     consensus: np.ndarray,
     partial: list[np.ndarray],
@@ -859,13 +898,9 @@ def plot_consensus_manifold(
         fontsize=7.0,
         color="#334155",
     )
-    saved: list[Path] = []
-    for ext in formats:
-        p = out_dir / f"consensus_distatis_{measure_slug}.{ext}"
-        fig.savefig(p, dpi=600, facecolor="white")
-        saved.append(p)
-    plt.close(fig)
-    return saved
+    return _save_figure_pdf_and_png(
+        fig, out_dir, f"consensus_distatis_{measure_slug}", formats=formats
+    )
 
 
 def plot_cohort_maps_4panel(
@@ -971,13 +1006,9 @@ def plot_cohort_maps_4panel(
 
     _add_compact_shared_legend(fig, y_bottom=0.04 / fig_h)
 
-    saved: list[Path] = []
-    for ext in formats:
-        p = out_dir / f"cohort_maps_4panel_{measure_slug}.{ext}"
-        fig.savefig(p, dpi=600, facecolor="white")
-        saved.append(p)
-    plt.close(fig)
-    return saved
+    return _save_figure_pdf_and_png(
+        fig, out_dir, f"cohort_maps_4panel_{measure_slug}", formats=formats
+    )
 
 
 def plot_cohort_shepard_4panel(
@@ -1067,13 +1098,9 @@ def plot_cohort_shepard_4panel(
         hspace=0.28,
     )
 
-    saved: list[Path] = []
-    for ext in formats:
-        p = out_dir / f"cohort_shepard_4panel_{measure_slug}.{ext}"
-        fig.savefig(p, dpi=600, facecolor="white")
-        saved.append(p)
-    plt.close(fig)
-    return saved
+    return _save_figure_pdf_and_png(
+        fig, out_dir, f"cohort_shepard_4panel_{measure_slug}", formats=formats
+    )
 
 
 def generate_manifold_suite(
