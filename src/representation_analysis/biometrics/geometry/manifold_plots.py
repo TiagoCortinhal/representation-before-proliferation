@@ -482,41 +482,140 @@ def _set_equal_bounds(
     return x_span + 2.0 * pad, y_span + 2.0 * pad
 
 
-def _segments_intersect(
-    a0: tuple[float, float],
-    a1: tuple[float, float],
-    b0: tuple[float, float],
-    b1: tuple[float, float],
-) -> bool:
-    """Return True if closed line segments a0-a1 and b0-b1 intersect."""
-    def _ccw(p1: tuple[float, float], p2: tuple[float, float], p3: tuple[float, float]) -> float:
-        return (p3[1] - p1[1]) * (p2[0] - p1[0]) - (p2[1] - p1[1]) * (p3[0] - p1[0])
+# Manual static label offsets in points: (dx_pt, dy_pt) from each marker center.
+# Positive dx = right, negative dx = left, positive dy = up, negative dy = down.
+# Alignment (ha, va) is inferred from the sign of (dx_pt, dy_pt), or you can
+# override it with a 4-tuple (dx_pt, dy_pt, ha, va).
+STATIC_LABEL_OFFSETS: dict[str, dict[str, tuple[float, float] | tuple[float, float, str, str]]] = {
+    "consensus": {
+        "ResNet50": (8.0, 0.0),
+        "ConvNeXt-B": (8.0, 4.0),
+        "DINOv2": (-8.0, -3.0),
+        "DINOv2-B": (10.0, -3.0),
+        "Sup-ViT-B": (0.0, -9.0),
+        "CLIP-LAION-B": (0.0, -9.0),
+        "FetalCLIP": (0.0, 8.0),
+        "RAD-DINO": (0.0, -9.0),
+        "BiomedCLIP": (8.0, 0.0),
+        "MOFO": (8.0, 0.0),
+        "SD-DIFT": (-8.0, 0.0),
+        "MAE-B": (8.0, 0.0),
+        "USFM": (8.0, 0.0),
+        "SAM": (8.0, 0.0),
+        "MedSAM": (8.0, 0.0),
+        "UltraSAM": (8.0, 0.0),
+    },
+    "fp": {
+        "ResNet50": (8.0, 0.0),
+        "ConvNeXt-B": (8.0, 5.0),
+        "DINOv2": (-8.0, 4.0),
+        "DINOv2-B": (8.0, -2.0),
+        "Sup-ViT-B": (0.0, -8.0),
+        "SD-DIFT": (-8.0, 4.0),
+        "MAE-B": (8.0, 6.0),
+        "USFM": (8.0, 0.0),
+        "SAM": (-8.0, 0.0),
+        "MedSAM": (-8.0, -2.0),
+        "UltraSAM": (8.0, 0.0),
+        "CLIP-LAION-B": (8.0, 4.0),
+        "FetalCLIP": (8.0, -4.0),
+        "BiomedCLIP": (8.0, 4.0),
+        "RAD-DINO": (8.0, -2.0),
+        "MOFO": (8.0, 0.0),
+    },
+    "ucl": {
+        "ResNet50": (-8.0, 2.0),
+        "DINOv2": (-8.0, 10.0),
+        "DINOv2-B": (6.0, 12.0),
+        "ConvNeXt-B": (8.0, -6.0),
+        "Sup-ViT-B": (-8.0, -6.0),
+        "MAE-B": (-8.0, 0.0),
+        "SD-DIFT": (-8.0, -6.0),
+        "USFM": (8.0, 0.0),
+        "SAM": (-8.0, 0.0),
+        "MedSAM": (0.0, 8.0),
+        "UltraSAM": (0.0, 8.0),
+        "CLIP-LAION-B": (0.0, 8.0),
+        "BiomedCLIP": (8.0, 0.0),
+        "FetalCLIP": (8.0, -4.0),
+        "RAD-DINO": (8.0, -4.0),
+        "MOFO": (0.0, -8.0),
+    },
+    "hc18": {
+        "ResNet50": (8.0, 0.0),
+        "ConvNeXt-B": (0.0, 8.0),
+        "DINOv2": (-8.0, 4.0),
+        "DINOv2-B": (-8.0, -6.0),
+        "Sup-ViT-B": (0.0, -8.0),
+        "SD-DIFT": (-10.0, 4.0),
+        "MAE-B": (-4.0, -10.0),
+        "USFM": (8.0, 0.0),
+        "SAM": (8.0, -4.0),
+        "MedSAM": (8.0, 0.0),
+        "UltraSAM": (8.0, 0.0),
+        "CLIP-LAION-B": (8.0, 4.0),
+        "RAD-DINO": (8.0, 0.0),
+        "BiomedCLIP": (8.0, 4.0),
+        "FetalCLIP": (8.0, -4.0),
+        "MOFO": (0.0, -8.0),
+    },
+    "afr": {
+        "ResNet50": (8.0, 4.0),
+        "DINOv2": (-8.0, 4.0),
+        "DINOv2-B": (-2.0, 14.0),
+        "ConvNeXt-B": (10.0, 4.0),
+        "Sup-ViT-B": (-8.0, 4.0),
+        "CLIP-LAION-B": (12.0, 1.0),
+        "MAE-B": (10.0, -4.0),
+        "SD-DIFT": (-8.0, -8.0),
+        "USFM": (8.0, -4.0),
+        "SAM": (-8.0, 0.0),
+        "MedSAM": (8.0, 0.0),
+        "UltraSAM": (8.0, -2.0),
+        "RAD-DINO": (8.0, 0.0),
+        "BiomedCLIP": (8.0, 4.0),
+        "FetalCLIP": (8.0, -6.0),
+        "MOFO": (0.0, -8.0),
+    },
+}
 
-    d1 = _ccw(b0, b1, a0)
-    d2 = _ccw(b0, b1, a1)
-    d3 = _ccw(a0, a1, b0)
-    d4 = _ccw(a0, a1, b1)
-    if ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and ((d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0)):
-        return True
-    return False
+
+def _resolve_label_offset(
+    spec: tuple[float, float] | tuple[float, float, str, str],
+) -> tuple[float, float, str, str]:
+    """Convert a 2-tuple (dx, dy) or 4-tuple (dx, dy, ha, va) into explicit offset + alignment."""
+    dx_pt = float(spec[0])
+    dy_pt = float(spec[1])
+    if len(spec) == 4:
+        return dx_pt, dy_pt, str(spec[2]), str(spec[3])
+    ha = "left" if dx_pt > 2.0 else ("right" if dx_pt < -2.0 else "center")
+    va = "bottom" if dy_pt > 2.0 else ("top" if dy_pt < -2.0 else "center")
+    return dx_pt, dy_pt, ha, va
 
 
-def _segment_hits_box(
-    p0: tuple[float, float],
-    p1: tuple[float, float],
-    box: tuple[float, float, float, float],
-) -> bool:
-    """Return True if segment p0-p1 intersects axis-aligned box (x0, y0, x1, y1)."""
-    bx0, by0, bx1, by1 = box
-    if (bx0 <= p0[0] <= bx1 and by0 <= p0[1] <= by1) or (bx0 <= p1[0] <= bx1 and by0 <= p1[1] <= by1):
-        return True
-    edges = (
-        ((bx0, by0), (bx1, by0)),
-        ((bx1, by0), (bx1, by1)),
-        ((bx1, by1), (bx0, by1)),
-        ((bx0, by1), (bx0, by0)),
+def _draw_static_label(
+    ax: plt.Axes,
+    x: float,
+    y: float,
+    label: str,
+    spec: tuple[float, float] | tuple[float, float, str, str],
+    fontsize: float,
+) -> None:
+    """Draw a single model label at a static point offset from (x, y)."""
+    dx_pt, dy_pt, ha, va = _resolve_label_offset(spec)
+    ax.annotate(
+        label,
+        xy=(x, y),
+        xytext=(dx_pt, dy_pt),
+        textcoords="offset points",
+        fontsize=fontsize,
+        color="#0f172a",
+        ha=ha,
+        va=va,
+        bbox={"boxstyle": "round,pad=0.05", "facecolor": "white", "edgecolor": "none", "alpha": 0.86},
+        arrowprops={"arrowstyle": "-", "color": "#475569", "lw": 0.55, "shrinkA": 0, "shrinkB": 2.5},
+        zorder=8,
     )
-    return any(_segments_intersect(p0, p1, e0, e1) for e0, e1 in edges)
 
 
 def _place_labels_repelled(
@@ -527,373 +626,14 @@ def _place_labels_repelled(
     marker_size: float = 42.0,
     init_frac: float = 0.085,
     edge_pairs: Sequence[tuple[int, int]] = (),
+    panel_key: str = "consensus",
 ) -> None:
-    """Place labels at minimum distance first, then resolve one overlap at a time."""
-    del init_frac
-    fig = ax.get_figure()
-    x0, x1 = ax.get_xlim()
-    y0, y1 = ax.get_ylim()
-    x_span = x1 - x0
-    y_span = y1 - y0
-
-    pos_fig = ax.get_position()
-    ax_w_pt = fig.get_figwidth() * pos_fig.width * 72.0
-    ax_h_pt = fig.get_figheight() * pos_fig.height * 72.0
-    pt_per_dx = max(ax_w_pt / x_span, 1e-6)
-    pt_per_dy = max(ax_h_pt / y_span, 1e-6)
-
-    pts_pt = np.column_stack([(coords[:, 0] - x0) * pt_per_dx, (coords[:, 1] - y0) * pt_per_dy])
-    w_pt = np.array([len(e) * 0.78 * fontsize + 6.0 for e in encoders])
-    h_pt = 1.55 * fontsize + 4.5
-    mr_pt = 0.50 * float(np.sqrt(marker_size)) + 2.0
-
-    mst_segs_pt = [
-        ((float(pts_pt[u, 0]), float(pts_pt[u, 1])), (float(pts_pt[v, 0]), float(pts_pt[v, 1])))
-        for u, v in edge_pairs
-    ]
-
-    def _box_for(cx: float, cy: float, w: float, ha: str, va: str) -> tuple[float, float, float, float]:
-        if ha == "left":
-            bx0, bx1 = cx, cx + w
-        elif ha == "right":
-            bx0, bx1 = cx - w, cx
-        else:
-            bx0, bx1 = cx - 0.5 * w, cx + 0.5 * w
-        if va == "bottom":
-            by0, by1 = cy, cy + h_pt
-        elif va == "top":
-            by0, by1 = cy - h_pt, cy
-        else:
-            by0, by1 = cy - 0.5 * h_pt, cy + 0.5 * h_pt
-        return (bx0, by0, bx1, by1)
-
-    def _rect_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
-        ox = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
-        oy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
-        return ox * oy
-
-    radii_pt = (7.5, 10.0, 13.0, 16.5, 20.5, 25.0, 30.0, 36.0)
-    angles = np.linspace(0.0, 2.0 * np.pi, 24, endpoint=False)
-
-    # Step 1: Build distance-sorted, marker-clear candidates for every model
-    candidates: list[list[tuple[float, float, float, float, float, str, str, tuple[float, float, float, float]]]] = []
-    for idx in range(len(encoders)):
-        mx, my = float(pts_pt[idx, 0]), float(pts_pt[idx, 1])
-        w = float(w_pt[idx])
-        valid: list[tuple[float, float, float, float, float, str, str, tuple[float, float, float, float]]] = []
-        for r in radii_pt:
-            for ang in angles:
-                ca, sa = float(np.cos(ang)), float(np.sin(ang))
-                cx = mx + r * ca
-                cy = my + r * sa
-                if ca > 0.2:
-                    ha = "left"
-                elif ca < -0.2:
-                    ha = "right"
-                else:
-                    ha = "left" if cx < 0.5 * w + 3.0 else ("right" if cx > ax_w_pt - 0.5 * w - 3.0 else "center")
-                if sa > 0.45:
-                    va = "bottom"
-                elif sa < -0.45:
-                    va = "top"
-                else:
-                    va = "center"
-
-                box = _box_for(cx, cy, w, ha, va)
-                if box[0] < 2.0 or box[2] > ax_w_pt - 2.0 or box[1] < 2.0 or box[3] > ax_h_pt - 2.0:
-                    continue
-
-                marker_ov = 0.0
-                for j in range(len(pts_pt)):
-                    mbox = (
-                        pts_pt[j, 0] - mr_pt,
-                        pts_pt[j, 1] - mr_pt,
-                        pts_pt[j, 0] + mr_pt,
-                        pts_pt[j, 1] + mr_pt,
-                    )
-                    marker_ov += _rect_overlap(box, mbox)
-                if marker_ov > 0.0:
-                    continue
-
-                # Hard static overlap: leader line passing through another marker
-                hard_static_ov = 0.0
-                seg = np.array([cx - mx, cy - my])
-                seg_len2 = float(np.dot(seg, seg))
-                if seg_len2 > 1e-6:
-                    for j in range(len(pts_pt)):
-                        if j == idx:
-                            continue
-                        t = float(np.clip(np.dot(pts_pt[j] - pts_pt[idx], seg) / seg_len2, 0.0, 1.0))
-                        proj = pts_pt[idx] + t * seg
-                        d_line = float(np.linalg.norm(pts_pt[j] - proj))
-                        if d_line < mr_pt:
-                            hard_static_ov += 50.0 * (mr_pt - d_line)
-
-                # Wrong-marker proximity: penalize placing a label closer to another marker than its own
-                for j in range(len(pts_pt)):
-                    if j == idx:
-                        continue
-                    dx_b = max(0.0, max(box[0] - float(pts_pt[j, 0]), float(pts_pt[j, 0]) - box[2]))
-                    dy_b = max(0.0, max(box[1] - float(pts_pt[j, 1]), float(pts_pt[j, 1]) - box[3]))
-                    d_box_j = float(np.hypot(dx_b, dy_b))
-                    thresh = min(r, 14.0)
-                    if d_box_j < thresh:
-                        hard_static_ov += 200.0 * (thresh - d_box_j)
-
-                # Soft static overlap: label box or leader line touching an MST edge
-                soft_static_ov = 0.0
-                for e0, e1 in mst_segs_pt:
-                    if _segment_hits_box(e0, e1, box):
-                        soft_static_ov += 15.0
-                    if _segments_intersect((mx, my), (cx, cy), e0, e1):
-                        soft_static_ov += 10.0
-
-                # Static crowding: proximity of label box center to other markers
-                bx_mid = 0.5 * (box[0] + box[2])
-                by_mid = 0.5 * (box[1] + box[3])
-                static_crowd = 0.0
-                for j in range(len(pts_pt)):
-                    if j == idx:
-                        continue
-                    d_mj = float(np.hypot(bx_mid - pts_pt[j, 0], by_mid - pts_pt[j, 1]))
-                    if d_mj < 30.0:
-                        static_crowd += ((30.0 - d_mj) / 30.0) ** 2
-
-                valid.append((r, hard_static_ov, soft_static_ov, cx, cy, ha, va, box, static_crowd))
-
-        valid.sort(key=lambda item: (item[0], item[1] > 0.0, item[2], item[8], item[1]))
-        if not valid:
-            fb_cx = float(np.clip(mx + 9.0, 2.0, ax_w_pt - w - 2.0))
-            fb_cy = float(np.clip(my, 2.0 + 0.5 * h_pt, ax_h_pt - 2.0 - 0.5 * h_pt))
-            valid.append((9.0, 0.0, 0.0, fb_cx, fb_cy, "left", "center", _box_for(fb_cx, fb_cy, w, "left", "center"), 0.0))
-        candidates.append(valid)
-
-    # Initialize every label at its minimum-distance candidate
-    cand_idx = [0] * len(encoders)
-
-    def _pair_overlap(i: int, ci: int, j: int, cj: int) -> float:
-        _, _, _, cxi, cyi, _, _, box_i, _ = candidates[i][ci]
-        _, _, _, cxj, cyj, _, _, box_j, _ = candidates[j][cj]
-        ov = 1000.0 * _rect_overlap(box_i, box_j)
-        seg_i = ((float(pts_pt[i, 0]), float(pts_pt[i, 1])), (cxi, cyi))
-        seg_j = ((float(pts_pt[j, 0]), float(pts_pt[j, 1])), (cxj, cyj))
-        if _segment_hits_box(seg_i[0], seg_i[1], box_j):
-            ov += 800.0
-        if _segment_hits_box(seg_j[0], seg_j[1], box_i):
-            ov += 800.0
-        if _segments_intersect(seg_i[0], seg_i[1], seg_j[0], seg_j[1]):
-            ov += 500.0
-        return ov
-
-    def _hard_overlap_for(i: int, ci: int) -> float:
-        hard_ov = candidates[i][ci][1]
-        dyn_ov = sum(_pair_overlap(i, ci, j, cand_idx[j]) for j in range(len(encoders)) if j != i)
-        return hard_ov + dyn_ov
-
-    def _crowd_for(i: int, ci: int) -> float:
-        box_i = candidates[i][ci][7]
-        crowd = candidates[i][ci][8]
-        for j in range(len(encoders)):
-            if j == i:
-                continue
-            box_j = candidates[j][cand_idx[j]][7]
-            dx = max(0.0, max(box_i[0] - box_j[2], box_j[0] - box_i[2]))
-            dy = max(0.0, max(box_i[1] - box_j[3], box_j[1] - box_i[3]))
-            gap = float(np.hypot(dx, dy))
-            if gap < 14.0:
-                crowd += ((14.0 - gap) / 14.0) ** 2
-        return crowd
-
-    # Step 2: Resolve all hard overlaps (label/leader/marker) first, then soft MST grazes
-    for _ in range(400):
-        hard_items: list[tuple[float, tuple[int, ...]]] = []
-        for i in range(len(encoders)):
-            h_ov = candidates[i][cand_idx[i]][1]
-            if h_ov > 0.0:
-                hard_items.append((h_ov, (i,)))
-            for j in range(i + 1, len(encoders)):
-                p_ov = _pair_overlap(i, cand_idx[i], j, cand_idx[j])
-                if p_ov > 0.0:
-                    hard_items.append((p_ov, (i, j)))
-
-        if hard_items:
-            hard_items.sort(key=lambda x: x[0], reverse=True)
-            moved = False
-            for _, pair_or_single in hard_items:
-                best_move: tuple[int, int, float, float, float] | None = None
-                for u in pair_or_single:
-                    cur_hard = _hard_overlap_for(u, cand_idx[u])
-                    for k in range(len(candidates[u])):
-                        if k == cand_idx[u]:
-                            continue
-                        new_hard = _hard_overlap_for(u, k)
-                        if new_hard >= cur_hard - 1e-6:
-                            continue
-                        r_k = candidates[u][k][0]
-                        soft_k = candidates[u][k][2]
-                        crowd_k = _crowd_for(u, k)
-                        key = (round(new_hard, 4), round(r_k + 2.5 * crowd_k, 3), soft_k)
-                        if best_move is None or key < (best_move[2], best_move[3], best_move[4]):
-                            best_move = (u, k, key[0], key[1], key[2])
-                            if new_hard == 0.0 and soft_k == 0.0 and crowd_k < 0.15:
-                                break
-                if best_move is not None:
-                    cand_idx[best_move[0]] = best_move[1]
-                    moved = True
-                    break
-
-                # Joint 2-label move if single-label moves hit a deadlock on a colliding pair
-                if len(pair_or_single) == 2:
-                    u, v = pair_or_single
-                    cur_joint = _hard_overlap_for(u, cand_idx[u]) + _hard_overlap_for(v, cand_idx[v]) - _pair_overlap(u, cand_idx[u], v, cand_idx[v])
-                    best_pair: tuple[int, int, float, float] | None = None
-                    other_u = [j for j in range(len(encoders)) if j not in (u, v)]
-                    idxs_u = list(range(0, min(72, len(candidates[u])), 2))
-                    idxs_v = list(range(0, min(72, len(candidates[v])), 2))
-                    for ku in idxs_u:
-                        hu = candidates[u][ku][1] + sum(_pair_overlap(u, ku, j, cand_idx[j]) for j in other_u)
-                        if hu >= cur_joint:
-                            continue
-                        for kv in idxs_v:
-                            hv = candidates[v][kv][1] + sum(_pair_overlap(v, kv, j, cand_idx[j]) for j in other_u)
-                            puv = _pair_overlap(u, ku, v, kv)
-                            tot_h = hu + hv + puv
-                            if tot_h >= cur_joint - 1e-6:
-                                continue
-                            tot_r = candidates[u][ku][0] + candidates[v][kv][0]
-                            key_p = (round(tot_h, 4), tot_r)
-                            if best_pair is None or key_p < (best_pair[2], best_pair[3]):
-                                best_pair = (ku, kv, key_p[0], key_p[1])
-                                if tot_h == 0.0:
-                                    break
-                        if best_pair is not None and best_pair[2] == 0.0:
-                            break
-                    if best_pair is not None:
-                        cand_idx[u] = best_pair[0]
-                        cand_idx[v] = best_pair[1]
-                        moved = True
-                        break
-            if not moved:
-                break
-            continue
-
-        # All hard overlaps resolved; now gently fix MST grazes only at similar distance
-        soft_moved = False
-        for i in sorted(range(len(encoders)), key=lambda idx: candidates[idx][cand_idx[idx]][2], reverse=True):
-            cur_r = candidates[i][cand_idx[i]][0]
-            cur_soft = candidates[i][cand_idx[i]][2]
-            if cur_soft <= 0.0:
-                break
-            for k in range(len(candidates[i])):
-                r_k = candidates[i][k][0]
-                soft_k = candidates[i][k][2]
-                if r_k > cur_r + 3.5 or soft_k >= cur_soft:
-                    continue
-                if _hard_overlap_for(i, k) == 0.0:
-                    cand_idx[i] = k
-                    soft_moved = True
-                    break
-            if soft_moved:
-                break
-        if not soft_moved:
-            break
-
-    # Step 3: Minimum-distance tightening pass (pull closer whenever zero hard overlap)
-    for _ in range(4):
-        pulled = False
-        for i in sorted(range(len(encoders)), key=lambda idx: candidates[idx][cand_idx[idx]][0], reverse=True):
-            cur_r = candidates[i][cand_idx[i]][0]
-            cur_soft = candidates[i][cand_idx[i]][2]
-            for k in range(len(candidates[i])):
-                r_k = candidates[i][k][0]
-                if r_k >= cur_r:
-                    break
-                if _hard_overlap_for(i, k) == 0.0:
-                    soft_k = candidates[i][k][2]
-                    if soft_k <= cur_soft or (cur_r - r_k >= 6.0 and soft_k <= 15.0):
-                        cand_idx[i] = k
-                        pulled = True
-                        break
-        # Rescue any label still pushed far away (>= 16.5 pt) by nudging one blocking neighbor
-        for i in sorted(range(len(encoders)), key=lambda idx: candidates[idx][cand_idx[idx]][0], reverse=True):
-            cur_r = candidates[i][cand_idx[i]][0]
-            if cur_r < 16.5:
-                break
-            rescued = False
-            for k in range(len(candidates[i])):
-                r_k = candidates[i][k][0]
-                if r_k > 13.0 or r_k >= cur_r:
-                    break
-                if candidates[i][k][1] > 0.0:
-                    continue
-                blocking = [j for j in range(len(encoders)) if j != i and _pair_overlap(i, k, j, cand_idx[j]) > 0.0]
-                if len(blocking) != 1:
-                    continue
-                j = blocking[0]
-                cur_rj = candidates[j][cand_idx[j]][0]
-                for kj in range(len(candidates[j])):
-                    r_kj = candidates[j][kj][0]
-                    if r_kj > cur_rj + 6.0 or r_k + r_kj >= cur_r + cur_rj - 2.0:
-                        continue
-                    if candidates[j][kj][1] > 0.0 or _pair_overlap(i, k, j, kj) > 0.0:
-                        continue
-                    if any(_pair_overlap(j, kj, m, cand_idx[m]) > 0.0 for m in range(len(encoders)) if m not in (i, j)):
-                        continue
-                    cand_idx[i] = k
-                    cand_idx[j] = kj
-                    pulled = True
-                    rescued = True
-                    break
-                if rescued:
-                    break
-        if not pulled:
-            break
-
-    # Step 4: De-crowding pass — move out of overcrowded pockets when a less crowded spot exists at similar distance
-    for _ in range(3):
-        decrowded = False
-        for i in sorted(range(len(encoders)), key=lambda idx: _crowd_for(idx, cand_idx[idx]), reverse=True):
-            cur_k = cand_idx[i]
-            cur_r = candidates[i][cur_k][0]
-            cur_soft = candidates[i][cur_k][2]
-            cur_score = cur_r + 5.0 * _crowd_for(i, cur_k) + 0.1 * cur_soft
-            best_k = cur_k
-            best_score = cur_score
-            for k in range(len(candidates[i])):
-                r_k = candidates[i][k][0]
-                if r_k > cur_r + 3.5:
-                    break
-                soft_k = candidates[i][k][2]
-                if soft_k > max(cur_soft, 15.0):
-                    continue
-                if _hard_overlap_for(i, k) > 0.0:
-                    continue
-                score = r_k + 5.0 * _crowd_for(i, k) + 0.1 * soft_k
-                if score < best_score - 0.15:
-                    best_score = score
-                    best_k = k
-            if best_k != cur_k:
-                cand_idx[i] = best_k
-                decrowded = True
-        if not decrowded:
-            break
-
+    """Place all model labels using static per-panel point offsets."""
+    del marker_size, init_frac, edge_pairs
+    offsets = STATIC_LABEL_OFFSETS.get(panel_key, {})
     for i, enc in enumerate(encoders):
-        _, _, _, cx, cy, ha, va, _, _ = candidates[i][cand_idx[i]]
-        tx = x0 + cx / pt_per_dx
-        ty = y0 + cy / pt_per_dy
-        ax.annotate(
-            enc,
-            xy=(coords[i, 0], coords[i, 1]),
-            xytext=(tx, ty),
-            fontsize=fontsize,
-            color="#0f172a",
-            ha=ha,
-            va=va,
-            bbox={"boxstyle": "round,pad=0.05", "facecolor": "white", "edgecolor": "none", "alpha": 0.86},
-            arrowprops={"arrowstyle": "-", "color": "#475569", "lw": 0.55, "shrinkA": 0, "shrinkB": 2.5},
-            zorder=8,
-        )
+        spec = offsets.get(enc, (8.0, 0.0))
+        _draw_static_label(ax, float(coords[i, 0]), float(coords[i, 1]), enc, spec, fontsize)
 
 
 def _draw_clade_convex_hulls(
@@ -1078,7 +818,14 @@ def plot_consensus_manifold(
     )
 
     _draw_model_points(ax, consensus, encoders, model_meta, size=44.0)
-    _place_labels_repelled(ax, consensus, encoders, fontsize=7.2, marker_size=44.0)
+    _place_labels_repelled(
+        ax,
+        consensus,
+        encoders,
+        fontsize=7.2,
+        marker_size=44.0,
+        panel_key="consensus",
+    )
     _style_plain_map_frame(
         ax,
         xlabel="DISTATIS Dimension 1",
@@ -1173,6 +920,7 @@ def plot_cohort_maps_4panel(
             fontsize=7.0,
             marker_size=26.0,
             edge_pairs=list(zip(rows_e.tolist(), cols_e.tolist())),
+            panel_key=res.spec.slug,
         )
         is_left = idx % 2 == 0
         is_bottom = idx >= 2
