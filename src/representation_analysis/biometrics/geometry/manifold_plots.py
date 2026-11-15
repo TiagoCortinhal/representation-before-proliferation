@@ -23,6 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Ellipse, Polygon
+from matplotlib.ticker import MaxNLocator
 from scipy.cluster.hierarchy import linkage, to_tree
 from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial import ConvexHull
@@ -671,10 +672,29 @@ def _draw_model_points(
         )
 
 
-def _style_plain_map_frame(ax: plt.Axes) -> None:
-    ax.set_xticks([])
-    ax.set_yticks([])
+def _style_plain_map_frame(
+    ax: plt.Axes,
+    xlabel: str = "",
+    ylabel: str = "",
+    nbins: int = 5,
+) -> None:
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=nbins))
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=nbins))
+    ax.tick_params(
+        axis="both",
+        which="major",
+        labelsize=7.0,
+        length=2.5,
+        width=0.55,
+        color="#334155",
+        labelcolor="#334155",
+        pad=2.0,
+    )
     ax.grid(False)
+    if xlabel:
+        ax.set_xlabel(xlabel, fontsize=7.5, labelpad=3.0, color="#0f172a")
+    if ylabel:
+        ax.set_ylabel(ylabel, fontsize=7.5, labelpad=3.0, color="#0f172a")
     for spine in ax.spines.values():
         spine.set_linewidth(0.6)
         spine.set_color("#334155")
@@ -727,22 +747,28 @@ def plot_consensus_manifold(
     all_pts = np.vstack([consensus, *partial]) if partial else consensus
     x_span, y_span = _set_equal_bounds(ax, all_pts, pad_frac=0.07)
     fig_w = 6.6
-    ax_w = fig_w * 0.96
+    left_frac, right_frac = 0.095, 0.985
+    ax_w = fig_w * (right_frac - left_frac)
     ax_h = ax_w * (y_span / max(x_span, 1e-6))
-    legend_h = 1.05
+    legend_h = 1.32
     top_margin = 0.08
     fig_h = ax_h + legend_h + top_margin
     fig.set_size_inches(fig_w, fig_h)
     fig.subplots_adjust(
-        left=0.02,
-        right=0.98,
+        left=left_frac,
+        right=right_frac,
         top=1.0 - top_margin / fig_h,
         bottom=legend_h / fig_h,
     )
 
     _draw_model_points(ax, consensus, encoders, model_meta, size=44.0)
     _place_labels_repelled(ax, consensus, encoders, fontsize=7.2, marker_size=44.0)
-    _style_plain_map_frame(ax)
+    _style_plain_map_frame(
+        ax,
+        xlabel="DISTATIS Dimension 1",
+        ylabel="DISTATIS Dimension 2",
+        nbins=5,
+    )
 
     weights_str = ", ".join(f"{c.title} {w:.2f}" for c, w in zip(cohorts, alpha))
     _add_compact_shared_legend(fig, y_bottom=0.22 / fig_h)
@@ -786,25 +812,27 @@ def plot_cohort_maps_4panel(
     y_span = ylim[1] - ylim[0]
 
     fig_w = 6.6
-    panel_w = fig_w * 0.96 / 2.04
+    left_frac, right_frac = 0.09, 0.985
+    wspace = 0.14
+    panel_w = fig_w * (right_frac - left_frac) / (2.0 + wspace)
     panel_h = panel_w * (y_span / max(x_span, 1e-6))
-    legend_h = 0.92
+    legend_h = 1.44
     top_margin = 0.28
-    mid_gap = 0.34
+    mid_gap = 0.70
     fig_h = 2.0 * panel_h + mid_gap + legend_h + top_margin
 
     fig, axes = plt.subplots(2, 2, figsize=(fig_w, fig_h))
     fig.subplots_adjust(
-        left=0.02,
-        right=0.98,
+        left=left_frac,
+        right=right_frac,
         top=1.0 - top_margin / fig_h,
         bottom=legend_h / fig_h,
-        wspace=0.04,
+        wspace=wspace,
         hspace=mid_gap / max(panel_h, 1e-6),
     )
     panel_letters = ["(a)", "(b)", "(c)", "(d)"]
 
-    for ax, res, letter in zip(axes.flat, cohort_results, panel_letters):
+    for idx, (ax, res, letter) in enumerate(zip(axes.flat, cohort_results, panel_letters)):
         coords = res.coords_2d
         if common_clades:
             _draw_clade_convex_hulls(ax, coords, encoders, common_clades)
@@ -826,11 +854,18 @@ def plot_cohort_maps_4panel(
         ax.set_aspect("equal", adjustable="box")
         _draw_model_points(ax, coords, encoders, model_meta, size=26.0)
         _place_labels_repelled(ax, coords, encoders, fontsize=7.0, marker_size=26.0)
-        _style_plain_map_frame(ax)
+        is_left = idx % 2 == 0
+        is_bottom = idx >= 2
+        _style_plain_map_frame(
+            ax,
+            xlabel="MDS Dimension 1" if is_bottom else "",
+            ylabel="MDS Dimension 2" if is_left else "",
+            nbins=4,
+        )
 
         ax.text(
             0.0,
-            1.02,
+            1.025,
             f"{letter} {res.spec.title}",
             transform=ax.transAxes,
             fontsize=7.6,
@@ -840,7 +875,7 @@ def plot_cohort_maps_4panel(
         )
         ax.text(
             0.5,
-            -0.028,
+            -0.235 if is_bottom else -0.135,
             f"Stress-1 = {res.stress_1:.3f},  k=5 Trust. = {res.trustworthiness_k5:.2f},  Cont. = {res.continuity_k5:.2f}",
             transform=ax.transAxes,
             fontsize=7.0,
