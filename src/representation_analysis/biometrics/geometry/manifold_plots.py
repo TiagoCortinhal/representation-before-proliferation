@@ -131,7 +131,7 @@ def apply_paper_style() -> None:
             "axes.linewidth": 0.6,
             "axes.edgecolor": "#334155",
             "figure.dpi": 150,
-            "savefig.dpi": 300,
+            "savefig.dpi": 600,
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
         }
@@ -790,7 +790,7 @@ def plot_consensus_manifold(
     saved: list[Path] = []
     for ext in formats:
         p = out_dir / f"consensus_distatis_{measure_slug}.{ext}"
-        fig.savefig(p, dpi=300)
+        fig.savefig(p, dpi=600, facecolor="white")
         saved.append(p)
     plt.close(fig)
     return saved
@@ -895,7 +895,7 @@ def plot_cohort_maps_4panel(
     saved: list[Path] = []
     for ext in formats:
         p = out_dir / f"cohort_maps_4panel_{measure_slug}.{ext}"
-        fig.savefig(p, dpi=300)
+        fig.savefig(p, dpi=600, facecolor="white")
         saved.append(p)
     plt.close(fig)
     return saved
@@ -991,7 +991,7 @@ def plot_cohort_shepard_4panel(
     saved: list[Path] = []
     for ext in formats:
         p = out_dir / f"cohort_shepard_4panel_{measure_slug}.{ext}"
-        fig.savefig(p, dpi=300)
+        fig.savefig(p, dpi=600, facecolor="white")
         saved.append(p)
     plt.close(fig)
     return saved
