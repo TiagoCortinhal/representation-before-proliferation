@@ -179,6 +179,69 @@ def build_unified_legend_handles() -> list[Line2D]:
     return handles
 
 
+def _add_compact_shared_legend(
+    fig: plt.Figure,
+    y_bottom: float = 0.02,
+) -> None:
+    """Place a compact 3-row two-block legend (task left, architecture/data right)."""
+    task_handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="none",
+            markerfacecolor=TASK_COLORS[key],
+            markeredgecolor="#0f172a",
+            markeredgewidth=0.55,
+            markersize=5.4,
+            label=label,
+        )
+        for key, label in TASK_LEGEND_ITEMS
+    ]
+    shape_handles = [
+        Line2D(
+            [0],
+            [0],
+            marker=marker,
+            color="none",
+            markerfacecolor="#94a3b8",
+            markeredgecolor="#0f172a",
+            markeredgewidth=0.55,
+            markersize=5.4,
+            label=label,
+        )
+        for marker, label in SHAPE_LEGEND_ITEMS
+    ]
+    fig.legend(
+        handles=task_handles,
+        title="Pretraining task (colour)",
+        title_fontsize=7.2,
+        loc="lower right",
+        bbox_to_anchor=(0.485, y_bottom),
+        ncol=2,
+        frameon=False,
+        fontsize=7.0,
+        labelspacing=0.22,
+        columnspacing=0.85,
+        handletextpad=0.32,
+        borderpad=0.15,
+    )
+    fig.legend(
+        handles=shape_handles,
+        title="Architecture & data (shape)",
+        title_fontsize=7.2,
+        loc="lower left",
+        bbox_to_anchor=(0.515, y_bottom),
+        ncol=2,
+        frameon=False,
+        fontsize=7.0,
+        labelspacing=0.22,
+        columnspacing=0.85,
+        handletextpad=0.32,
+        borderpad=0.15,
+    )
+
+
 def load_pairwise_record(
     path: Path,
     measure: str,
@@ -357,11 +420,38 @@ def _orient_canonical(
     partial: list[np.ndarray],
     encoders: Sequence[str],
 ) -> tuple[np.ndarray, list[np.ndarray]]:
-    """Orient consensus so ResNet50/ConvNeXt sit left and MOFO sits upper-right."""
-    c = consensus - consensus.mean(axis=0, keepdims=True)
-    p_list = [p - consensus.mean(axis=0, keepdims=True) for p in partial]
+    """Rotate consensus to its widest landscape orientation (ResNet50 left, MOFO upper-right)."""
+    mean = consensus.mean(axis=0, keepdims=True)
+    c0 = consensus - mean
+    p0_list = [p - mean for p in partial]
 
-    if "MOFO" in encoders:
+    best_rot = np.eye(2)
+    best_score = np.inf
+    for theta in np.linspace(0.0, np.pi, 180, endpoint=False):
+        r = np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])
+        cand = c0 @ r
+        x_span = float(np.ptp(cand[:, 0]))
+        y_span = float(np.ptp(cand[:, 1]))
+        score = y_span / max(x_span, 1e-9)
+        if score < best_score:
+            best_score = score
+            best_rot = r
+
+    c = c0 @ best_rot
+    p_list = [p @ best_rot for p in p0_list]
+
+    if "ResNet50" in encoders and "MOFO" in encoders:
+        r_idx = encoders.index("ResNet50")
+        m_idx = encoders.index("MOFO")
+        if c[r_idx, 0] > c[m_idx, 0]:
+            c[:, 0] *= -1
+            for p in p_list:
+                p[:, 0] *= -1
+        if c[m_idx, 1] < 0:
+            c[:, 1] *= -1
+            for p in p_list:
+                p[:, 1] *= -1
+    elif "MOFO" in encoders:
         m_idx = encoders.index("MOFO")
         if c[m_idx, 0] < 0:
             c[:, 0] *= -1
@@ -377,19 +467,18 @@ def _orient_canonical(
 def _set_equal_bounds(
     ax: plt.Axes,
     coords: np.ndarray,
-    pad_frac: float = 0.16,
+    pad_frac: float = 0.08,
 ) -> tuple[float, float]:
-    """Set equal-aspect bounds around ``coords`` and return (x_span, y_span)."""
+    """Set tight equal-aspect bounds around ``coords`` and return (x_span, y_span)."""
     xmin, ymin = coords.min(axis=0)
     xmax, ymax = coords.max(axis=0)
-    span = float(max(xmax - xmin, ymax - ymin, 1e-3))
-    cx = 0.5 * (xmin + xmax)
-    cy = 0.5 * (ymin + ymax)
-    half = 0.5 * span * (1.0 + 2.0 * pad_frac)
-    ax.set_xlim(cx - half, cx + half)
-    ax.set_ylim(cy - half, cy + half)
+    x_span = float(max(xmax - xmin, 1e-3))
+    y_span = float(max(ymax - ymin, 1e-3))
+    pad = pad_frac * max(x_span, y_span)
+    ax.set_xlim(float(xmin) - pad, float(xmax) + pad)
+    ax.set_ylim(float(ymin) - pad, float(ymax) + pad)
     ax.set_aspect("equal", adjustable="box")
-    return 2.0 * half, 2.0 * half
+    return x_span + 2.0 * pad, y_span + 2.0 * pad
 
 
 def _place_labels_repelled(
@@ -603,8 +692,8 @@ def plot_consensus_manifold(
     formats: Sequence[str] = ("png", "pdf"),
     model_meta: dict[str, tuple[str, str]] = MODEL_TASK_AND_DOMAIN,
 ) -> list[Path]:
-    """Plot 6.6-in stand-alone DISTATIS consensus map with legend outside below."""
-    fig, ax = plt.subplots(figsize=(6.6, 5.6))
+    """Plot 6.6-in stand-alone DISTATIS consensus map with compact legend outside below."""
+    fig, ax = plt.subplots(figsize=(6.6, 4.4))
 
     _draw_clade_convex_hulls(ax, consensus, encoders, common_clades)
 
@@ -635,25 +724,31 @@ def plot_consensus_manifold(
                 )
             )
 
-    _set_equal_bounds(ax, consensus, pad_frac=0.18)
-    _draw_model_points(ax, consensus, encoders, model_meta, size=46.0)
-    fig.subplots_adjust(left=0.04, right=0.96, top=0.98, bottom=0.28)
-    _place_labels_repelled(ax, consensus, encoders, fontsize=7.2, marker_size=46.0)
+    all_pts = np.vstack([consensus, *partial]) if partial else consensus
+    x_span, y_span = _set_equal_bounds(ax, all_pts, pad_frac=0.07)
+    fig_w = 6.6
+    ax_w = fig_w * 0.96
+    ax_h = ax_w * (y_span / max(x_span, 1e-6))
+    legend_h = 1.05
+    top_margin = 0.08
+    fig_h = ax_h + legend_h + top_margin
+    fig.set_size_inches(fig_w, fig_h)
+    fig.subplots_adjust(
+        left=0.02,
+        right=0.98,
+        top=1.0 - top_margin / fig_h,
+        bottom=legend_h / fig_h,
+    )
+
+    _draw_model_points(ax, consensus, encoders, model_meta, size=44.0)
+    _place_labels_repelled(ax, consensus, encoders, fontsize=7.2, marker_size=44.0)
     _style_plain_map_frame(ax)
 
     weights_str = ", ".join(f"{c.title} {w:.2f}" for c, w in zip(cohorts, alpha))
-    fig.legend(
-        handles=build_unified_legend_handles(),
-        loc="lower center",
-        bbox_to_anchor=(0.5, 0.055),
-        ncol=2,
-        frameon=False,
-        columnspacing=1.6,
-        handletextpad=0.4,
-    )
+    _add_compact_shared_legend(fig, y_bottom=0.22 / fig_h)
     fig.text(
         0.5,
-        0.012,
+        0.04 / fig_h,
         f"DISTATIS weights: {weights_str}",
         ha="center",
         va="bottom",
@@ -678,14 +773,33 @@ def plot_cohort_maps_4panel(
     model_meta: dict[str, tuple[str, str]] = MODEL_TASK_AND_DOMAIN,
 ) -> list[Path]:
     """Plot 4-panel (a-d) appendix figure of per-cohort maps & MSTs with shared legend."""
-    fig, axes = plt.subplots(2, 2, figsize=(6.6, 7.8))
+    all_pts = np.vstack([r.coords_2d for r in cohort_results])
+    xmin, ymin = all_pts.min(axis=0)
+    xmax, ymax = all_pts.max(axis=0)
+    raw_x = float(max(xmax - xmin, 1e-3))
+    raw_y = float(max(ymax - ymin, 1e-3))
+    pad = 0.09 * max(raw_x, raw_y)
+    xlim = (float(xmin) - pad, float(xmax) + pad)
+    ylim = (float(ymin) - pad, float(ymax) + pad)
+    x_span = xlim[1] - xlim[0]
+    y_span = ylim[1] - ylim[0]
+
+    fig_w = 6.6
+    panel_w = fig_w * 0.96 / 2.04
+    panel_h = panel_w * (y_span / max(x_span, 1e-6))
+    legend_h = 0.92
+    top_margin = 0.28
+    mid_gap = 0.34
+    fig_h = 2.0 * panel_h + mid_gap + legend_h + top_margin
+
+    fig, axes = plt.subplots(2, 2, figsize=(fig_w, fig_h))
     fig.subplots_adjust(
-        left=0.03,
-        right=0.97,
-        top=0.95,
-        bottom=0.20,
-        wspace=0.08,
-        hspace=0.18,
+        left=0.02,
+        right=0.98,
+        top=1.0 - top_margin / fig_h,
+        bottom=legend_h / fig_h,
+        wspace=0.04,
+        hspace=mid_gap / max(panel_h, 1e-6),
     )
     panel_letters = ["(a)", "(b)", "(c)", "(d)"]
 
@@ -704,7 +818,9 @@ def plot_cohort_maps_4panel(
                 zorder=2,
             )
 
-        _set_equal_bounds(ax, coords, pad_frac=0.24)
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
+        ax.set_aspect("equal", adjustable="box")
         _draw_model_points(ax, coords, encoders, model_meta, size=26.0)
         _place_labels_repelled(ax, coords, encoders, fontsize=7.0, marker_size=26.0)
         _style_plain_map_frame(ax)
@@ -721,7 +837,7 @@ def plot_cohort_maps_4panel(
         )
         ax.text(
             0.5,
-            -0.025,
+            -0.028,
             f"Stress-1 = {res.stress_1:.3f},  k=5 Trust. = {res.trustworthiness_k5:.2f},  Cont. = {res.continuity_k5:.2f}",
             transform=ax.transAxes,
             fontsize=7.0,
@@ -730,15 +846,7 @@ def plot_cohort_maps_4panel(
             color="#334155",
         )
 
-    fig.legend(
-        handles=build_unified_legend_handles(),
-        loc="lower center",
-        bbox_to_anchor=(0.5, 0.01),
-        ncol=2,
-        frameon=False,
-        columnspacing=1.6,
-        handletextpad=0.4,
-    )
+    _add_compact_shared_legend(fig, y_bottom=0.04 / fig_h)
 
     saved: list[Path] = []
     for ext in formats:
