@@ -137,6 +137,9 @@ def apply_paper_style() -> None:
     )
 
 
+apply_serif_publication_style = apply_paper_style
+
+
 def build_unified_legend_handles() -> list[Line2D]:
     """Build two-column legend handles (one line per category, no model lists)."""
     handles: list[Line2D] = [
