@@ -771,6 +771,7 @@ def plot_cohort_maps_4panel(
     measure_slug: str,
     formats: Sequence[str] = ("png", "pdf"),
     model_meta: dict[str, tuple[str, str]] = MODEL_TASK_AND_DOMAIN,
+    common_clades: Sequence[Sequence[str]] = (),
 ) -> list[Path]:
     """Plot 4-panel (a-d) appendix figure of per-cohort maps & MSTs with shared legend."""
     all_pts = np.vstack([r.coords_2d for r in cohort_results])
@@ -805,6 +806,8 @@ def plot_cohort_maps_4panel(
 
     for ax, res, letter in zip(axes.flat, cohort_results, panel_letters):
         coords = res.coords_2d
+        if common_clades:
+            _draw_clade_convex_hulls(ax, coords, encoders, common_clades)
         d2_mat = squareform(pdist(coords, metric="euclidean"))
         mst = minimum_spanning_tree(d2_mat).toarray()
         rows_e, cols_e = np.where(mst > 0)
@@ -999,6 +1002,7 @@ def generate_manifold_suite(
             out_dir,
             measure,
             formats=formats,
+            common_clades=common_clades,
         )
     )
     outputs.extend(
