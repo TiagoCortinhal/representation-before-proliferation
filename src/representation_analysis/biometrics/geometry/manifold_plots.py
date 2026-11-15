@@ -18,9 +18,10 @@ from typing import Any, Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
-from matplotlib.patches import Ellipse
+from matplotlib.patches import Ellipse, Polygon
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.sparse.csgraph import minimum_spanning_tree
+from scipy.spatial import ConvexHull
 from scipy.spatial.distance import pdist, squareform
 from scipy.stats import rankdata, spearmanr
 from sklearn.isotonic import IsotonicRegression
@@ -85,6 +86,7 @@ class CohortManifoldResult:
     variance_share_2d: float
     trustworthiness_k5: float
     continuity_k5: float
+    clusters: dict[str, int]
 
 
 def apply_serif_publication_style() -> None:
@@ -301,6 +303,10 @@ def analyze_cohort_manifold(
         dtype=np.float64,
     )
     sd = res["shepard_diagnostics"]["rank_monotonic_uncrowded_mds"]
+    clusters = {
+        str(k): int(v)
+        for k, v in res["group_average_clusters"]["cluster_id_per_encoder"].items()
+    }
     return CohortManifoldResult(
         spec=spec,
         coords_2d=coords,
@@ -309,6 +315,7 @@ def analyze_cohort_manifold(
         variance_share_2d=float(sd["classical_mds_2d_variance_share"]),
         trustworthiness_k5=float(sd["k5"]["trustworthiness"]),
         continuity_k5=float(sd["k5"]["continuity"]),
+        clusters=clusters,
     )
 
 
@@ -437,25 +444,47 @@ def _place_labels_repelled(
         )
 
 
-def _draw_cluster_ellipses(ax: plt.Axes, coords: np.ndarray, k_clusters: int = 3) -> None:
-    if len(coords) < 4:
-        return
-    z_link = linkage(coords, method="ward")
-    cids = fcluster(z_link, t=min(k_clusters, len(coords)), criterion="maxclust")
-    for cid in np.unique(cids):
-        pts = coords[cids == cid]
-        if len(pts) < 3:
-            continue
-        cov = np.cov(pts, rowvar=False)
-        vals, vecs = np.linalg.eigh(cov)
-        order = np.argsort(vals)[::-1]
-        vals = np.maximum(vals[order], 1e-6)
-        vecs = vecs[:, order]
-        angle = float(np.degrees(np.arctan2(vecs[1, 0], vecs[0, 0])))
-        w, h = 2.0 * 1.9 * np.sqrt(vals)
+def _group_cluster_points(
+    coords: np.ndarray,
+    encoders: Sequence[str],
+    clusters: dict[str, int],
+) -> list[np.ndarray]:
+    by_cid: dict[int, list[np.ndarray]] = {}
+    for i, enc in enumerate(encoders):
+        cid = clusters.get(enc)
+        if cid is not None:
+            by_cid.setdefault(int(cid), []).append(coords[i])
+    return [np.array(pts) for pts in by_cid.values() if len(pts) >= 2]
+
+
+def _draw_cluster_ellipses(
+    ax: plt.Axes,
+    coords: np.ndarray,
+    encoders: Sequence[str],
+    clusters: dict[str, int],
+) -> None:
+    groups = _group_cluster_points(coords, encoders, clusters)
+    span = float(max(np.ptp(coords[:, 0]), np.ptp(coords[:, 1]), 1.0))
+    for pts in groups:
+        if len(pts) == 2:
+            diff = pts[1] - pts[0]
+            dist = float(np.linalg.norm(diff))
+            angle = float(np.degrees(np.arctan2(diff[1], diff[0])))
+            w = dist + 0.14 * span
+            h = 0.11 * span
+            center = pts.mean(axis=0)
+        else:
+            cov = np.cov(pts, rowvar=False)
+            vals, vecs = np.linalg.eigh(cov)
+            order = np.argsort(vals)[::-1]
+            vals = np.maximum(vals[order], 1e-6)
+            vecs = vecs[:, order]
+            angle = float(np.degrees(np.arctan2(vecs[1, 0], vecs[0, 0])))
+            w, h = 2.0 * 1.9 * np.sqrt(vals)
+            center = pts.mean(axis=0)
         ax.add_patch(
             Ellipse(
-                xy=pts.mean(axis=0),
+                xy=center,
                 width=w,
                 height=h,
                 angle=angle,
@@ -464,6 +493,35 @@ def _draw_cluster_ellipses(ax: plt.Axes, coords: np.ndarray, k_clusters: int = 3
                 linestyle="--",
                 linewidth=1.0,
                 alpha=0.42,
+                zorder=1,
+            )
+        )
+
+
+def _draw_cluster_convex_hulls(
+    ax: plt.Axes,
+    coords: np.ndarray,
+    encoders: Sequence[str],
+    clusters: dict[str, int],
+    pad_frac: float = 0.042,
+) -> None:
+    groups = _group_cluster_points(coords, encoders, clusters)
+    span = float(max(np.ptp(coords[:, 0]), np.ptp(coords[:, 1]), 1.0))
+    pad = pad_frac * span
+    angles = np.linspace(0.0, 2.0 * np.pi, 16, endpoint=False)
+    ring = np.column_stack([np.cos(angles) * pad, np.sin(angles) * pad])
+    for pts in groups:
+        buffered = (pts[:, None, :] + ring[None, :, :]).reshape(-1, 2)
+        hull = ConvexHull(buffered)
+        ax.add_patch(
+            Polygon(
+                buffered[hull.vertices],
+                closed=True,
+                facecolor="#e2e8f0",
+                edgecolor="#94a3b8",
+                linestyle="--",
+                linewidth=1.0,
+                alpha=0.35,
                 zorder=1,
             )
         )
@@ -513,7 +571,7 @@ def plot_cohort_manifold_and_shepard(
         1, 2, figsize=(14.8, 6.2), gridspec_kw={"width_ratios": [1.35, 1.0]}
     )
 
-    _draw_cluster_ellipses(ax_map, coords, k_clusters=3)
+    _draw_cluster_ellipses(ax_map, coords, encoders, result.clusters)
     d2_mat = squareform(pdist(coords, metric="euclidean"))
     mst = minimum_spanning_tree(d2_mat).toarray()
     rows_e, cols_e = np.where(mst > 0)
@@ -647,9 +705,13 @@ def plot_consensus_manifold(
     measure_slug: str,
     formats: Sequence[str] = ("png", "pdf"),
     encoder_meta: dict[str, tuple[str, str]] = DEFAULT_ENCODER_META,
+    consensus_clusters: dict[str, int] | None = None,
 ) -> list[Path]:
     """Plot DISTATIS consensus map with per-encoder cohort dots, ellipses, and unified legend."""
     fig, ax = plt.subplots(figsize=(10.5, 7.2))
+
+    if consensus_clusters:
+        _draw_cluster_convex_hulls(ax, consensus, encoders, consensus_clusters)
 
     for i, enc in enumerate(encoders):
         task, _ = encoder_meta.get(enc, ("ssl", "o"))
@@ -709,10 +771,16 @@ def plot_consensus_manifold(
     leg.set_zorder(8)
 
     weights_str = ", ".join(f"{c.slug.upper()}={w:.2f}" for c, w in zip(cohorts, alpha))
+    note_lines = [
+        f"DISTATIS Cohort Weights:\n{weights_str}",
+        f"Ellipses: {len(cohorts)}-cohort spread per encoder",
+    ]
+    if consensus_clusters:
+        note_lines.append("Dashed hulls: consensus clusters")
     ax.text(
         0.015,
         0.69,
-        f"DISTATIS Cohort Weights:\n{weights_str}\nEllipses: {len(cohorts)}-cohort spread per encoder",
+        "\n".join(note_lines),
         transform=ax.transAxes,
         fontsize=8.0,
         verticalalignment="top",
@@ -738,6 +806,7 @@ def generate_manifold_suite(
     encoders: Sequence[str] = PAPER_ENCODERS,
     formats: Sequence[str] = ("png", "pdf"),
     seed: int = 0,
+    consensus_cluster_threshold: float = 0.85,
 ) -> dict[str, Any]:
     """Generate per-cohort Map+MST+Shepard figures and DISTATIS consensus map."""
     apply_serif_publication_style()
@@ -751,6 +820,11 @@ def generate_manifold_suite(
     ]
     consensus, partial, alpha = compute_distatis([r.dissim_matrix for r in cohort_results])
     consensus, partial = _orient_canonical(consensus, partial, enc_list)
+
+    d_comp = sum(alpha[i] * cohort_results[i].dissim_matrix for i in range(len(cohort_results)))
+    z_comp = linkage(squareform(d_comp, checks=False), method="average")
+    comp_cids = fcluster(z_comp, t=consensus_cluster_threshold, criterion="distance")
+    consensus_clusters = {enc: int(cid) for enc, cid in zip(enc_list, comp_cids)}
 
     outputs: list[str] = []
     for res in cohort_results:
@@ -775,6 +849,7 @@ def generate_manifold_suite(
         out_dir,
         measure,
         formats=formats,
+        consensus_clusters=consensus_clusters,
     )
     outputs.extend(str(p) for p in consensus_paths)
 
