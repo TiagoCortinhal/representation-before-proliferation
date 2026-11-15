@@ -629,6 +629,17 @@ def _place_labels_repelled(
                         if d_line < mr_pt:
                             hard_static_ov += 50.0 * (mr_pt - d_line)
 
+                # Wrong-marker proximity: penalize placing a label closer to another marker than its own
+                for j in range(len(pts_pt)):
+                    if j == idx:
+                        continue
+                    dx_b = max(0.0, max(box[0] - float(pts_pt[j, 0]), float(pts_pt[j, 0]) - box[2]))
+                    dy_b = max(0.0, max(box[1] - float(pts_pt[j, 1]), float(pts_pt[j, 1]) - box[3]))
+                    d_box_j = float(np.hypot(dx_b, dy_b))
+                    thresh = min(r, 14.0)
+                    if d_box_j < thresh:
+                        hard_static_ov += 200.0 * (thresh - d_box_j)
+
                 # Soft static overlap: label box or leader line touching an MST edge
                 soft_static_ov = 0.0
                 for e0, e1 in mst_segs_pt:
@@ -803,6 +814,38 @@ def _place_labels_repelled(
                         cand_idx[i] = k
                         pulled = True
                         break
+        # Rescue any label still pushed far away (>= 16.5 pt) by nudging one blocking neighbor
+        for i in sorted(range(len(encoders)), key=lambda idx: candidates[idx][cand_idx[idx]][0], reverse=True):
+            cur_r = candidates[i][cand_idx[i]][0]
+            if cur_r < 16.5:
+                break
+            rescued = False
+            for k in range(len(candidates[i])):
+                r_k = candidates[i][k][0]
+                if r_k > 13.0 or r_k >= cur_r:
+                    break
+                if candidates[i][k][1] > 0.0:
+                    continue
+                blocking = [j for j in range(len(encoders)) if j != i and _pair_overlap(i, k, j, cand_idx[j]) > 0.0]
+                if len(blocking) != 1:
+                    continue
+                j = blocking[0]
+                cur_rj = candidates[j][cand_idx[j]][0]
+                for kj in range(len(candidates[j])):
+                    r_kj = candidates[j][kj][0]
+                    if r_kj > cur_rj + 6.0 or r_k + r_kj >= cur_r + cur_rj - 2.0:
+                        continue
+                    if candidates[j][kj][1] > 0.0 or _pair_overlap(i, k, j, kj) > 0.0:
+                        continue
+                    if any(_pair_overlap(j, kj, m, cand_idx[m]) > 0.0 for m in range(len(encoders)) if m not in (i, j)):
+                        continue
+                    cand_idx[i] = k
+                    cand_idx[j] = kj
+                    pulled = True
+                    rescued = True
+                    break
+                if rescued:
+                    break
         if not pulled:
             break
 
