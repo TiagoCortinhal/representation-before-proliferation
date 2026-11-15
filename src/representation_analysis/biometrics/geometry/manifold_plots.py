@@ -490,7 +490,8 @@ def _place_labels_repelled(
     marker_size: float = 42.0,
     init_frac: float = 0.085,
 ) -> None:
-    """Place model labels clear of all markers and other labels, using leader lines."""
+    """Place model labels close to their markers without overlapping markers or labels."""
+    del init_frac
     fig = ax.get_figure()
     x0, x1 = ax.get_xlim()
     y0, y1 = ax.get_ylim()
@@ -503,119 +504,124 @@ def _place_labels_repelled(
     pt_per_dx = max(ax_w_pt / x_span, 1e-6)
     pt_per_dy = max(ax_h_pt / y_span, 1e-6)
 
-    est_w = np.array([(len(e) * 0.66 * fontsize + 5.0) / pt_per_dx for e in encoders])
-    est_h = (1.45 * fontsize + 3.5) / pt_per_dy
-    marker_rx = (0.60 * np.sqrt(marker_size) + 6.0) / pt_per_dx
-    marker_ry = (0.60 * np.sqrt(marker_size) + 6.0) / pt_per_dy
+    pts_pt = np.column_stack([(coords[:, 0] - x0) * pt_per_dx, (coords[:, 1] - y0) * pt_per_dy])
+    w_pt = np.array([len(e) * 0.56 * fontsize + 3.5 for e in encoders])
+    h_pt = 1.25 * fontsize + 2.0
+    mr_pt = 0.55 * float(np.sqrt(marker_size)) + 3.0
 
-    center = coords.mean(axis=0)
-    pos = np.zeros_like(coords)
-    for i, (x, y) in enumerate(coords):
-        vec = np.array([x - center[0], y - center[1]])
-        norm = float(np.linalg.norm(vec))
-        if norm > 1e-6:
-            direction = vec / norm
+    dists_pt = squareform(pdist(pts_pt))
+    np.fill_diagonal(dists_pt, np.inf)
+    order = np.argsort(np.sort(dists_pt, axis=1)[:, :3].sum(axis=1))
+
+    placed_boxes: list[tuple[float, float, float, float]] = []
+    chosen: dict[int, tuple[float, float, str, str]] = {}
+
+    def _box_for(cx: float, cy: float, w: float, ha: str, va: str) -> tuple[float, float, float, float]:
+        if ha == "left":
+            bx0, bx1 = cx, cx + w
+        elif ha == "right":
+            bx0, bx1 = cx - w, cx
         else:
-            ang = (2.0 * np.pi * i) / max(len(coords), 1)
-            direction = np.array([np.cos(ang), np.sin(ang)])
-        pos[i, 0] = x + direction[0] * (0.5 * est_w[i] + marker_rx) * 0.9
-        pos[i, 1] = y + direction[1] * (0.5 * est_h + marker_ry) * 1.1
+            bx0, bx1 = cx - 0.5 * w, cx + 0.5 * w
+        if va == "bottom":
+            by0, by1 = cy, cy + h_pt
+        elif va == "top":
+            by0, by1 = cy - h_pt, cy
+        else:
+            by0, by1 = cy - 0.5 * h_pt, cy + 0.5 * h_pt
+        return (bx0, by0, bx1, by1)
 
-    for _ in range(450):
-        forces = np.zeros_like(pos)
-        for i in range(len(pos)):
-            forces[i] += 0.025 * (coords[i] - pos[i])
+    def _rect_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+        ox = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+        oy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+        return ox * oy
 
-            # Strong repulsion from ALL markers (including own) so no label sits on a marker
-            for j in range(len(coords)):
-                dx = pos[i, 0] - coords[j, 0]
-                dy = pos[i, 1] - coords[j, 1]
-                rx = 0.5 * est_w[i] + marker_rx
-                ry = 0.5 * est_h + marker_ry
-                if abs(dx) < rx and abs(dy) < ry:
-                    ox = rx - abs(dx)
-                    oy = ry - abs(dy)
-                    sx = 1.0 if dx >= 0 else -1.0
-                    sy = 1.0 if dy >= 0 else -1.0
-                    if ox < oy:
-                        forces[i, 0] += 0.55 * sx * ox
-                    else:
-                        forces[i, 1] += 0.55 * sy * oy
+    radii_pt = (8.5, 12.0, 16.0, 21.0, 27.0, 34.0, 42.0)
+    angles = np.linspace(0.0, 2.0 * np.pi, 24, endpoint=False)
 
-            # Label-label repulsion
-            for j in range(i + 1, len(pos)):
-                dx = pos[i, 0] - pos[j, 0]
-                dy = pos[i, 1] - pos[j, 1]
-                ox = 0.5 * (est_w[i] + est_w[j]) + (3.0 / pt_per_dx) - abs(dx)
-                oy = est_h + (2.5 / pt_per_dy) - abs(dy)
-                if ox > 0 and oy > 0:
-                    sx = 1.0 if dx >= 0 else -1.0
-                    sy = 1.0 if dy >= 0 else -1.0
-                    if ox < oy:
-                        forces[i, 0] += 0.45 * sx * ox
-                        forces[j, 0] -= 0.45 * sx * ox
-                    else:
-                        forces[i, 1] += 0.45 * sy * oy
-                        forces[j, 1] -= 0.45 * sy * oy
+    for idx in order:
+        mx, my = pts_pt[idx]
+        w = float(w_pt[idx])
+        best_cost = np.inf
+        best_choice = (mx + 9.0, my, "left", "center")
+        best_box = _box_for(mx + 9.0, my, w, "left", "center")
 
-        pos += forces
-        for i in range(len(pos)):
-            mx = 0.5 * est_w[i] + (3.0 / pt_per_dx)
-            my = 0.5 * est_h + (3.0 / pt_per_dy)
-            pos[i, 0] = np.clip(pos[i, 0], x0 + mx, x1 - mx)
-            pos[i, 1] = np.clip(pos[i, 1], y0 + my, y1 - my)
+        for r in radii_pt:
+            for ang in angles:
+                ca, sa = float(np.cos(ang)), float(np.sin(ang))
+                cx = mx + r * ca
+                cy = my + r * sa
+                if ca > 0.35:
+                    ha = "left"
+                elif ca < -0.35:
+                    ha = "right"
+                else:
+                    ha = "center"
+                if sa > 0.55:
+                    va = "bottom"
+                elif sa < -0.55:
+                    va = "top"
+                else:
+                    va = "center"
 
-    # Final collision-free snap pass for any label still touching a marker or another label
-    def _is_clear(idx: int, cand: np.ndarray) -> bool:
-        mx = 0.5 * est_w[idx] + (2.0 / pt_per_dx)
-        my = 0.5 * est_h + (2.0 / pt_per_dy)
-        if not (x0 + mx <= cand[0] <= x1 - mx and y0 + my <= cand[1] <= y1 - my):
-            return False
-        for j in range(len(coords)):
-            if abs(cand[0] - coords[j, 0]) < 0.5 * est_w[idx] + marker_rx and abs(cand[1] - coords[j, 1]) < 0.5 * est_h + marker_ry:
-                return False
-        for j in range(len(pos)):
-            if j == idx:
-                continue
-            if abs(cand[0] - pos[j, 0]) < 0.5 * (est_w[idx] + est_w[j]) + (2.0 / pt_per_dx) and abs(cand[1] - pos[j, 1]) < est_h + (2.0 / pt_per_dy):
-                return False
-        return True
+                box = _box_for(cx, cy, w, ha, va)
+                oob = (
+                    max(0.0, 2.0 - box[0])
+                    + max(0.0, box[2] - (ax_w_pt - 2.0))
+                    + max(0.0, 2.0 - box[1])
+                    + max(0.0, box[3] - (ax_h_pt - 2.0))
+                )
+                if oob > 0.0:
+                    continue
 
-    for i in range(len(pos)):
-        if _is_clear(i, pos[i]):
-            continue
-        best = pos[i]
-        found = False
-        for mult in (1.0, 1.35, 1.75, 2.2, 2.8, 3.5, 4.5, 5.5):
-            rx_try = (0.5 * est_w[i] + marker_rx) * mult
-            ry_try = (0.5 * est_h + marker_ry) * mult
-            for a_idx in range(24):
-                ang = 2.0 * np.pi * a_idx / 24.0
-                cand = np.array([coords[i, 0] + rx_try * np.cos(ang), coords[i, 1] + ry_try * np.sin(ang)])
-                if _is_clear(i, cand):
-                    best = cand
-                    found = True
-                    break
-            if found:
-                break
-        if not found:
-            mx = 0.5 * est_w[i] + (2.0 / pt_per_dx)
-            my = 0.5 * est_h + (2.0 / pt_per_dy)
-            best[0] = np.clip(coords[i, 0] - (0.5 * est_w[i] + marker_rx) * 1.4, x0 + mx, x1 - mx)
-            best[1] = np.clip(coords[i, 1], y0 + my, y1 - my)
-        pos[i] = best
+                marker_ov = 0.0
+                for j in range(len(pts_pt)):
+                    mbox = (
+                        pts_pt[j, 0] - mr_pt,
+                        pts_pt[j, 1] - mr_pt,
+                        pts_pt[j, 0] + mr_pt,
+                        pts_pt[j, 1] + mr_pt,
+                    )
+                    marker_ov += _rect_overlap(box, mbox)
+
+                label_ov = sum(_rect_overlap(box, pbox) for pbox in placed_boxes)
+                line_pen = 0.0
+                seg = np.array([cx - mx, cy - my])
+                seg_len2 = float(np.dot(seg, seg))
+                if seg_len2 > 1e-6:
+                    for j in range(len(pts_pt)):
+                        if j == idx:
+                            continue
+                        t = float(np.clip(np.dot(pts_pt[j] - pts_pt[idx], seg) / seg_len2, 0.0, 1.0))
+                        proj = pts_pt[idx] + t * seg
+                        d_line = float(np.linalg.norm(pts_pt[j] - proj))
+                        if d_line < mr_pt:
+                            line_pen += (mr_pt - d_line)
+
+                cost = 1000.0 * (marker_ov + label_ov) + 15.0 * line_pen + r
+                if cost < best_cost:
+                    best_cost = cost
+                    best_choice = (cx, cy, ha, va)
+                    best_box = box
+
+        placed_boxes.append(best_box)
+        chosen[int(idx)] = best_choice
 
     for i, enc in enumerate(encoders):
+        cx, cy, ha, va = chosen[i]
+        tx = x0 + cx / pt_per_dx
+        ty = y0 + cy / pt_per_dy
         ax.annotate(
             enc,
             xy=(coords[i, 0], coords[i, 1]),
-            xytext=(pos[i, 0], pos[i, 1]),
+            xytext=(tx, ty),
             fontsize=fontsize,
             color="#0f172a",
-            ha="center",
-            va="center",
-            arrowprops=dict(arrowstyle="-", color="#64748b", lw=0.5, shrinkA=0, shrinkB=3.0),
-            zorder=7,
+            ha=ha,
+            va=va,
+            bbox={"boxstyle": "round,pad=0.06", "facecolor": "white", "edgecolor": "none", "alpha": 0.72},
+            arrowprops={"arrowstyle": "-", "color": "#475569", "lw": 0.55, "shrinkA": 0, "shrinkB": 2.5},
+            zorder=8,
         )
 
 
