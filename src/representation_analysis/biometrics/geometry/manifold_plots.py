@@ -528,7 +528,7 @@ def _place_labels_repelled(
     init_frac: float = 0.085,
     edge_pairs: Sequence[tuple[int, int]] = (),
 ) -> None:
-    """Place model labels close to markers with no label/marker/leader-line overlaps."""
+    """Place labels at minimum distance first, then resolve one overlap at a time."""
     del init_frac
     fig = ax.get_figure()
     x0, x1 = ax.get_xlim()
@@ -543,13 +543,9 @@ def _place_labels_repelled(
     pt_per_dy = max(ax_h_pt / y_span, 1e-6)
 
     pts_pt = np.column_stack([(coords[:, 0] - x0) * pt_per_dx, (coords[:, 1] - y0) * pt_per_dy])
-    w_pt = np.array([len(e) * 0.56 * fontsize + 3.5 for e in encoders])
-    h_pt = 1.25 * fontsize + 2.0
-    mr_pt = 0.55 * float(np.sqrt(marker_size)) + 4.5
-
-    dists_pt = squareform(pdist(pts_pt))
-    np.fill_diagonal(dists_pt, np.inf)
-    order = np.argsort(np.sort(dists_pt, axis=1)[:, :3].sum(axis=1))
+    w_pt = np.array([len(e) * 0.68 * fontsize + 4.0 for e in encoders])
+    h_pt = 1.35 * fontsize + 2.5
+    mr_pt = 0.55 * float(np.sqrt(marker_size)) + 4.0
 
     mst_segs_pt = [
         ((float(pts_pt[u, 0]), float(pts_pt[u, 1])), (float(pts_pt[v, 0]), float(pts_pt[v, 1])))
@@ -576,102 +572,135 @@ def _place_labels_repelled(
         oy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
         return ox * oy
 
-    radii_pt = (7.5, 10.5, 14.0, 18.0, 23.0, 29.0, 36.0)
+    radii_pt = (7.0, 9.5, 12.5, 16.0, 20.0, 25.0, 31.0, 38.0)
     angles = np.linspace(0.0, 2.0 * np.pi, 24, endpoint=False)
 
-    chosen: dict[int, tuple[float, float, str, str]] = {}
-    boxes: dict[int, tuple[float, float, float, float]] = {}
-    leaders: dict[int, tuple[tuple[float, float], tuple[float, float]]] = {}
+    # Step 1: Build distance-sorted, marker-clear candidates for every model
+    candidates: list[list[tuple[float, float, float, str, str, tuple[float, float, float, float]]]] = []
+    for idx in range(len(encoders)):
+        mx, my = float(pts_pt[idx, 0]), float(pts_pt[idx, 1])
+        w = float(w_pt[idx])
+        valid: list[tuple[float, float, float, float, str, str, tuple[float, float, float, float]]] = []
+        for r in radii_pt:
+            for ang in angles:
+                ca, sa = float(np.cos(ang)), float(np.sin(ang))
+                cx = mx + r * ca
+                cy = my + r * sa
+                if ca > 0.2:
+                    ha = "left"
+                elif ca < -0.2:
+                    ha = "right"
+                else:
+                    ha = "left" if cx < w + 6.0 else ("right" if cx > ax_w_pt - w - 6.0 else "center")
+                if sa > 0.45:
+                    va = "bottom"
+                elif sa < -0.45:
+                    va = "top"
+                else:
+                    va = "center"
 
-    for _pass in range(3):
-        for idx in order:
-            idx_i = int(idx)
-            mx, my = float(pts_pt[idx_i, 0]), float(pts_pt[idx_i, 1])
-            w = float(w_pt[idx_i])
-            best_cost = np.inf
-            best_choice = (mx + 9.0, my, "left", "center")
-            best_box = _box_for(mx + 9.0, my, w, "left", "center")
+                box = _box_for(cx, cy, w, ha, va)
+                if box[0] < 2.0 or box[2] > ax_w_pt - 2.0 or box[1] < 2.0 or box[3] > ax_h_pt - 2.0:
+                    continue
 
-            other_boxes = [b for k, b in boxes.items() if k != idx_i]
-            other_leaders = [seg for k, seg in leaders.items() if k != idx_i]
+                marker_ov = 0.0
+                for j in range(len(pts_pt)):
+                    mbox = (
+                        pts_pt[j, 0] - mr_pt,
+                        pts_pt[j, 1] - mr_pt,
+                        pts_pt[j, 0] + mr_pt,
+                        pts_pt[j, 1] + mr_pt,
+                    )
+                    marker_ov += _rect_overlap(box, mbox)
+                if marker_ov > 0.0:
+                    continue
 
-            for r in radii_pt:
-                for ang in angles:
-                    ca, sa = float(np.cos(ang)), float(np.sin(ang))
-                    cx = mx + r * ca
-                    cy = my + r * sa
-                    if ca > 0.2:
-                        ha = "left"
-                    elif ca < -0.2:
-                        ha = "right"
-                    else:
-                        ha = "left" if cx < w + 6.0 else ("right" if cx > ax_w_pt - w - 6.0 else "center")
-                    if sa > 0.45:
-                        va = "bottom"
-                    elif sa < -0.45:
-                        va = "top"
-                    else:
-                        va = "center"
-
-                    box = _box_for(cx, cy, w, ha, va)
-                    if box[0] < 2.0 or box[2] > ax_w_pt - 2.0 or box[1] < 2.0 or box[3] > ax_h_pt - 2.0:
-                        continue
-
-                    marker_ov = 0.0
+                # Tie-break within same radius: avoid grazing other markers or MST edges
+                tie_pen = 0.0
+                seg = np.array([cx - mx, cy - my])
+                seg_len2 = float(np.dot(seg, seg))
+                if seg_len2 > 1e-6:
                     for j in range(len(pts_pt)):
-                        mbox = (
-                            pts_pt[j, 0] - mr_pt,
-                            pts_pt[j, 1] - mr_pt,
-                            pts_pt[j, 0] + mr_pt,
-                            pts_pt[j, 1] + mr_pt,
-                        )
-                        marker_ov += _rect_overlap(box, mbox)
+                        if j == idx:
+                            continue
+                        t = float(np.clip(np.dot(pts_pt[j] - pts_pt[idx], seg) / seg_len2, 0.0, 1.0))
+                        proj = pts_pt[idx] + t * seg
+                        d_line = float(np.linalg.norm(pts_pt[j] - proj))
+                        if d_line < mr_pt:
+                            tie_pen += 20.0 * (mr_pt - d_line)
+                for e0, e1 in mst_segs_pt:
+                    if _segment_hits_box(e0, e1, box):
+                        tie_pen += 5.0
+                    if _segments_intersect((mx, my), (cx, cy), e0, e1):
+                        tie_pen += 3.0
 
-                    label_ov = sum(_rect_overlap(box, pbox) for pbox in other_boxes)
-                    cand_seg = ((mx, my), (cx, cy))
+                valid.append((r, tie_pen, cx, cy, ha, va, box))
 
-                    cross_pen = 0.0
-                    for pbox in other_boxes:
-                        if _segment_hits_box(cand_seg[0], cand_seg[1], pbox):
-                            cross_pen += 5000.0
-                    for oseg in other_leaders:
-                        if _segments_intersect(cand_seg[0], cand_seg[1], oseg[0], oseg[1]):
-                            cross_pen += 4000.0
-                        if _segment_hits_box(oseg[0], oseg[1], box):
-                            cross_pen += 5000.0
+        valid.sort(key=lambda item: (item[0], item[1]))
+        if not valid:
+            fb_cx = float(np.clip(mx + 9.0, 2.0, ax_w_pt - w - 2.0))
+            fb_cy = float(np.clip(my, 2.0 + 0.5 * h_pt, ax_h_pt - 2.0 - 0.5 * h_pt))
+            valid.append((9.0, 0.0, fb_cx, fb_cy, "left", "center", _box_for(fb_cx, fb_cy, w, "left", "center")))
+        candidates.append([(r, cx, cy, ha, va, box) for r, _, cx, cy, ha, va, box in valid])
 
-                    line_pen = 0.0
-                    seg = np.array([cx - mx, cy - my])
-                    seg_len2 = float(np.dot(seg, seg))
-                    if seg_len2 > 1e-6:
-                        for j in range(len(pts_pt)):
-                            if j == idx_i:
-                                continue
-                            t = float(np.clip(np.dot(pts_pt[j] - pts_pt[idx_i], seg) / seg_len2, 0.0, 1.0))
-                            proj = pts_pt[idx_i] + t * seg
-                            d_line = float(np.linalg.norm(pts_pt[j] - proj))
-                            if d_line < mr_pt:
-                                line_pen += (mr_pt - d_line)
+    # Initialize every label at its minimum-distance candidate
+    cand_idx = [0] * len(encoders)
 
-                    mst_pen = 0.0
-                    for e0, e1 in mst_segs_pt:
-                        if _segment_hits_box(e0, e1, box):
-                            mst_pen += 45.0
-                        if _segments_intersect(cand_seg[0], cand_seg[1], e0, e1):
-                            mst_pen += 25.0
+    def _pair_overlap(i: int, ci: int, j: int, cj: int) -> float:
+        _, cxi, cyi, _, _, box_i = candidates[i][ci]
+        _, cxj, cyj, _, _, box_j = candidates[j][cj]
+        ov = _rect_overlap(box_i, box_j)
+        seg_i = ((float(pts_pt[i, 0]), float(pts_pt[i, 1])), (cxi, cyi))
+        seg_j = ((float(pts_pt[j, 0]), float(pts_pt[j, 1])), (cxj, cyj))
+        if _segment_hits_box(seg_i[0], seg_i[1], box_j):
+            ov += 100.0
+        if _segment_hits_box(seg_j[0], seg_j[1], box_i):
+            ov += 100.0
+        if _segments_intersect(seg_i[0], seg_i[1], seg_j[0], seg_j[1]):
+            ov += 80.0
+        return ov
 
-                    cost = 10000.0 * (marker_ov + label_ov) + cross_pen + 60.0 * line_pen + mst_pen + 2.5 * r
-                    if cost < best_cost:
-                        best_cost = cost
-                        best_choice = (cx, cy, ha, va)
-                        best_box = box
+    def _total_overlap_for(i: int, ci: int) -> float:
+        return sum(_pair_overlap(i, ci, j, cand_idx[j]) for j in range(len(encoders)) if j != i)
 
-            chosen[idx_i] = best_choice
-            boxes[idx_i] = best_box
-            leaders[idx_i] = ((mx, my), (best_choice[0], best_choice[1]))
+    # Step 2: Find an overlap, fix one label with minimum distance, repeat until none remain
+    for _ in range(250):
+        overlaps: list[tuple[float, int, int]] = []
+        for i in range(len(encoders)):
+            for j in range(i + 1, len(encoders)):
+                ov = _pair_overlap(i, cand_idx[i], j, cand_idx[j])
+                if ov > 0.0:
+                    overlaps.append((ov, i, j))
+        if not overlaps:
+            break
+        overlaps.sort(reverse=True)
+
+        moved = False
+        for _, pi, pj in overlaps:
+            best_move: tuple[int, int, float, float] | None = None
+            for u in (pi, pj):
+                cur_ov = _total_overlap_for(u, cand_idx[u])
+                for k in range(len(candidates[u])):
+                    if k == cand_idx[u]:
+                        continue
+                    new_ov = _total_overlap_for(u, k)
+                    if new_ov >= cur_ov:
+                        continue
+                    r_k = candidates[u][k][0]
+                    key = (round(new_ov, 4), r_k)
+                    if best_move is None or key < (best_move[2], best_move[3]):
+                        best_move = (u, k, key[0], key[1])
+                        if new_ov == 0.0:
+                            break
+            if best_move is not None:
+                cand_idx[best_move[0]] = best_move[1]
+                moved = True
+                break
+        if not moved:
+            break
 
     for i, enc in enumerate(encoders):
-        cx, cy, ha, va = chosen[i]
+        _, cx, cy, ha, va, _ = candidates[i][cand_idx[i]]
         tx = x0 + cx / pt_per_dx
         ty = y0 + cy / pt_per_dy
         ax.annotate(
