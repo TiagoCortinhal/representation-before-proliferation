@@ -70,6 +70,12 @@ def main() -> int:
         help="Comma-separated output formats (e.g. png,pdf).",
     )
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--show-title",
+        action="store_true",
+        default=False,
+        help="Include a minimal title above each plot (omitted by default for paper captions).",
+    )
     args = parser.parse_args()
 
     cohorts = args.cohort if args.cohort else _default_cohorts(repo_root)
@@ -83,6 +89,7 @@ def main() -> int:
         encoders=encoders,
         formats=formats,
         seed=args.seed,
+        show_title=args.show_title,
     )
     for row in summary["cohorts"]:
         print(

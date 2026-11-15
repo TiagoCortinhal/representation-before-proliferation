@@ -555,21 +555,18 @@ def _set_padded_bounds(ax: plt.Axes, coords: np.ndarray) -> None:
     ax.set_ylim(coords[:, 1].min() - 0.14 * y_span, coords[:, 1].max() + 0.44 * y_span)
 
 
-def plot_cohort_manifold_and_shepard(
+def plot_cohort_manifold(
     result: CohortManifoldResult,
     encoders: Sequence[str],
-    measure_label: str,
     out_dir: Path,
     measure_slug: str,
     formats: Sequence[str] = ("png", "pdf"),
     encoder_meta: dict[str, tuple[str, str]] = DEFAULT_ENCODER_META,
+    show_title: bool = False,
 ) -> list[Path]:
-    """Plot 2-panel (Rank-Monotonic 2D Model Map & MST | Shepard Diagram) for one cohort."""
+    """Plot Rank-Monotonic 2D Model Map & MST for one cohort as a standalone figure."""
     coords = result.coords_2d
-    d_mat = result.dissim_matrix
-    fig, (ax_map, ax_shep) = plt.subplots(
-        1, 2, figsize=(14.8, 6.2), gridspec_kw={"width_ratios": [1.35, 1.0]}
-    )
+    fig, ax_map = plt.subplots(figsize=(10.2, 6.8))
 
     _draw_cluster_ellipses(ax_map, coords, encoders, result.clusters)
     d2_mat = squareform(pdist(coords, metric="euclidean"))
@@ -594,11 +591,8 @@ def plot_cohort_manifold_and_shepard(
     ax_map.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
     ax_map.set_xlabel("MDS Dimension 1")
     ax_map.set_ylabel("MDS Dimension 2")
-    ax_map.set_title(
-        f"{result.spec.title} — Rank-Monotonic 2D Model Map & MST",
-        fontweight="bold",
-        pad=10,
-    )
+    if show_title:
+        ax_map.set_title(result.spec.title, fontweight="bold", pad=10)
 
     leg = ax_map.legend(
         handles=build_unified_legend_handles(),
@@ -630,6 +624,31 @@ def plot_cohort_manifold_and_shepard(
         bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor="#cbd5e1", alpha=0.94),
         zorder=8,
     )
+
+    fig.tight_layout()
+    saved: list[Path] = []
+    for ext in formats:
+        p = out_dir / f"cohort_{result.spec.slug}_{measure_slug}_map.{ext}"
+        fig.savefig(p)
+        saved.append(p)
+    plt.close(fig)
+    return saved
+
+
+def plot_cohort_shepard(
+    result: CohortManifoldResult,
+    encoders: Sequence[str],
+    measure_label: str,
+    out_dir: Path,
+    measure_slug: str,
+    formats: Sequence[str] = ("png", "pdf"),
+    show_title: bool = False,
+) -> list[Path]:
+    """Plot Shepard diagram for one cohort as a standalone figure."""
+    coords = result.coords_2d
+    d_mat = result.dissim_matrix
+    d2_mat = squareform(pdist(coords, metric="euclidean"))
+    fig, ax_shep = plt.subplots(figsize=(7.6, 6.2))
 
     triu = np.triu_indices(len(encoders), k=1)
     d_obs = d_mat[triu]
@@ -663,7 +682,8 @@ def plot_cohort_manifold_and_shepard(
     ax_shep.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
     ax_shep.set_xlabel(f"Observed {measure_label} Dissimilarity $D_{{ij}}$")
     ax_shep.set_ylabel(r"2D Embedded Distance $d_{ij}$")
-    ax_shep.set_title(f"{result.spec.title} — Shepard Diagram", fontweight="bold", pad=10)
+    if show_title:
+        ax_shep.set_title(result.spec.title, fontweight="bold", pad=10)
     ax_shep.text(
         0.04,
         0.95,
@@ -687,7 +707,7 @@ def plot_cohort_manifold_and_shepard(
     fig.tight_layout()
     saved: list[Path] = []
     for ext in formats:
-        p = out_dir / f"cohort_{result.spec.slug}_{measure_slug}.{ext}"
+        p = out_dir / f"cohort_{result.spec.slug}_{measure_slug}_shepard.{ext}"
         fig.savefig(p)
         saved.append(p)
     plt.close(fig)
@@ -706,6 +726,7 @@ def plot_consensus_manifold(
     formats: Sequence[str] = ("png", "pdf"),
     encoder_meta: dict[str, tuple[str, str]] = DEFAULT_ENCODER_META,
     consensus_clusters: dict[str, int] | None = None,
+    show_title: bool = False,
 ) -> list[Path]:
     """Plot DISTATIS consensus map with per-encoder cohort dots, ellipses, and unified legend."""
     fig, ax = plt.subplots(figsize=(10.5, 7.2))
@@ -749,12 +770,8 @@ def plot_consensus_manifold(
     ax.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
     ax.set_xlabel("Consensus Dimension 1")
     ax.set_ylabel("Consensus Dimension 2")
-    ax.set_title(
-        f"Consensus Map of the {len(encoders)} Encoders Across {len(cohorts)} Cohorts "
-        f"(DISTATIS on Ranked {measure_label} Distances)",
-        fontweight="bold",
-        pad=10,
-    )
+    if show_title:
+        ax.set_title("DISTATIS Consensus", fontweight="bold", pad=10)
 
     leg = ax.legend(
         handles=build_unified_legend_handles(),
@@ -807,8 +824,9 @@ def generate_manifold_suite(
     formats: Sequence[str] = ("png", "pdf"),
     seed: int = 0,
     consensus_cluster_threshold: float = 0.85,
+    show_title: bool = False,
 ) -> dict[str, Any]:
-    """Generate per-cohort Map+MST+Shepard figures and DISTATIS consensus map."""
+    """Generate per-cohort Map+MST and Shepard figures (1 plot per file) and DISTATIS consensus map."""
     apply_serif_publication_style()
     out_dir.mkdir(parents=True, exist_ok=True)
     enc_list = list(encoders)
@@ -829,15 +847,24 @@ def generate_manifold_suite(
     outputs: list[str] = []
     for res in cohort_results:
         res.coords_2d = align_to_reference(res.coords_2d, consensus)
-        paths = plot_cohort_manifold_and_shepard(
+        map_paths = plot_cohort_manifold(
+            res,
+            enc_list,
+            out_dir,
+            measure,
+            formats=formats,
+            show_title=show_title,
+        )
+        shep_paths = plot_cohort_shepard(
             res,
             enc_list,
             measure_label,
             out_dir,
             measure,
             formats=formats,
+            show_title=show_title,
         )
-        outputs.extend(str(p) for p in paths)
+        outputs.extend(str(p) for p in (*map_paths, *shep_paths))
 
     consensus_paths = plot_consensus_manifold(
         consensus,
@@ -850,6 +877,7 @@ def generate_manifold_suite(
         measure,
         formats=formats,
         consensus_clusters=consensus_clusters,
+        show_title=show_title,
     )
     outputs.extend(str(p) for p in consensus_paths)
 
