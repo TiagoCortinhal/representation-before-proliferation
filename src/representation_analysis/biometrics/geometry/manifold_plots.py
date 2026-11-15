@@ -545,7 +545,7 @@ def _place_labels_repelled(
     pts_pt = np.column_stack([(coords[:, 0] - x0) * pt_per_dx, (coords[:, 1] - y0) * pt_per_dy])
     w_pt = np.array([len(e) * 0.56 * fontsize + 3.5 for e in encoders])
     h_pt = 1.25 * fontsize + 2.0
-    mr_pt = 0.55 * float(np.sqrt(marker_size)) + 3.0
+    mr_pt = 0.55 * float(np.sqrt(marker_size)) + 4.5
 
     dists_pt = squareform(pdist(pts_pt))
     np.fill_diagonal(dists_pt, np.inf)
@@ -576,14 +576,14 @@ def _place_labels_repelled(
         oy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
         return ox * oy
 
-    radii_pt = (7.5, 10.5, 14.0, 18.0, 23.0, 29.0, 36.0, 44.0)
+    radii_pt = (7.5, 10.5, 14.0, 18.0, 23.0, 29.0, 36.0)
     angles = np.linspace(0.0, 2.0 * np.pi, 24, endpoint=False)
 
     chosen: dict[int, tuple[float, float, str, str]] = {}
     boxes: dict[int, tuple[float, float, float, float]] = {}
     leaders: dict[int, tuple[tuple[float, float], tuple[float, float]]] = {}
 
-    for _pass in range(2):
+    for _pass in range(3):
         for idx in order:
             idx_i = int(idx)
             mx, my = float(pts_pt[idx_i, 0]), float(pts_pt[idx_i, 1])
@@ -600,15 +600,15 @@ def _place_labels_repelled(
                     ca, sa = float(np.cos(ang)), float(np.sin(ang))
                     cx = mx + r * ca
                     cy = my + r * sa
-                    if ca > 0.35:
+                    if ca > 0.2:
                         ha = "left"
-                    elif ca < -0.35:
+                    elif ca < -0.2:
                         ha = "right"
                     else:
-                        ha = "center"
-                    if sa > 0.55:
+                        ha = "left" if cx < w + 6.0 else ("right" if cx > ax_w_pt - w - 6.0 else "center")
+                    if sa > 0.45:
                         va = "bottom"
-                    elif sa < -0.55:
+                    elif sa < -0.45:
                         va = "top"
                     else:
                         va = "center"
@@ -628,26 +628,20 @@ def _place_labels_repelled(
                         marker_ov += _rect_overlap(box, mbox)
 
                     label_ov = sum(_rect_overlap(box, pbox) for pbox in other_boxes)
+                    cand_seg = ((mx, my), (cx, cy))
 
-                    # Leader line endpoint at the nearest edge of the text box
-                    lx = float(np.clip(mx, box[0], box[2]))
-                    ly = float(np.clip(my, box[1], box[3]))
-                    cand_seg = ((mx, my), (lx, ly))
-
-                    # Penalize leader line hitting other labels or crossing other leader lines
                     cross_pen = 0.0
                     for pbox in other_boxes:
                         if _segment_hits_box(cand_seg[0], cand_seg[1], pbox):
-                            cross_pen += 800.0
+                            cross_pen += 5000.0
                     for oseg in other_leaders:
                         if _segments_intersect(cand_seg[0], cand_seg[1], oseg[0], oseg[1]):
-                            cross_pen += 600.0
+                            cross_pen += 4000.0
                         if _segment_hits_box(oseg[0], oseg[1], box):
-                            cross_pen += 800.0
+                            cross_pen += 5000.0
 
-                    # Penalize leader line passing near other markers
                     line_pen = 0.0
-                    seg = np.array([lx - mx, ly - my])
+                    seg = np.array([cx - mx, cy - my])
                     seg_len2 = float(np.dot(seg, seg))
                     if seg_len2 > 1e-6:
                         for j in range(len(pts_pt)):
@@ -659,15 +653,14 @@ def _place_labels_repelled(
                             if d_line < mr_pt:
                                 line_pen += (mr_pt - d_line)
 
-                    # Soft penalty for label or leader crossing MST edges
                     mst_pen = 0.0
                     for e0, e1 in mst_segs_pt:
                         if _segment_hits_box(e0, e1, box):
-                            mst_pen += 35.0
+                            mst_pen += 45.0
                         if _segments_intersect(cand_seg[0], cand_seg[1], e0, e1):
-                            mst_pen += 20.0
+                            mst_pen += 25.0
 
-                    cost = 1000.0 * (marker_ov + label_ov) + cross_pen + 18.0 * line_pen + mst_pen + r
+                    cost = 10000.0 * (marker_ov + label_ov) + cross_pen + 60.0 * line_pen + mst_pen + 2.5 * r
                     if cost < best_cost:
                         best_cost = cost
                         best_choice = (cx, cy, ha, va)
@@ -675,9 +668,7 @@ def _place_labels_repelled(
 
             chosen[idx_i] = best_choice
             boxes[idx_i] = best_box
-            lx_b = float(np.clip(mx, best_box[0], best_box[2]))
-            ly_b = float(np.clip(my, best_box[1], best_box[3]))
-            leaders[idx_i] = ((mx, my), (lx_b, ly_b))
+            leaders[idx_i] = ((mx, my), (best_choice[0], best_choice[1]))
 
     for i, enc in enumerate(encoders):
         cx, cy, ha, va = chosen[i]
@@ -919,7 +910,8 @@ def plot_cohort_maps_4panel(
     raw_x = float(max(xmax - xmin, 1e-3))
     raw_y = float(max(ymax - ymin, 1e-3))
     pad = 0.09 * max(raw_x, raw_y)
-    xlim = (float(xmin) - pad, float(xmax) + pad)
+    left_pad = 0.13 * max(raw_x, raw_y)
+    xlim = (float(xmin) - left_pad, float(xmax) + pad)
     ylim = (float(ymin) - pad, float(ymax) + pad)
     x_span = xlim[1] - xlim[0]
     y_span = ylim[1] - ylim[0]
