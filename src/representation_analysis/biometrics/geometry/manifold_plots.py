@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: CC-BY-4.0
-# Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>, <tiago.cortinhal@icloud.com>
+"""Publication-ready, input-agnostic plotting for cross-cohort model manifolds.
 
-"""Plotting utilities for per-cohort rank-monotonic 2D model maps, Shepard
-diagrams, and multi-cohort DISTATIS consensus maps.
-
-Input-agnostic: accepts any list of cohorts and any similarity/dissimilarity
-measure supported by :class:`ModelManifoldAnalyzer`.
+Generates:
+  1. Stand-alone DISTATIS consensus map (``consensus_distatis_<measure>.{pdf,png}``)
+     with per-model cohort spread ellipses and dashed hulls for clades present in
+     all four cohort average-linkage trees.
+  2. Four-panel appendix figure of per-cohort rank-monotonic 2D model maps & MSTs
+     (``cohort_maps_4panel_<measure>.{pdf,png}``) with one shared legend.
+  3. Four-panel appendix figure of per-cohort Shepard diagrams
+     (``cohort_shepard_4panel_<measure>.{pdf,png}``) showing points, monotone fit,
+     and Stress-1.
 """
 
 from __future__ import annotations
@@ -19,11 +23,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Ellipse, Polygon
-from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.cluster.hierarchy import linkage, to_tree
 from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial import ConvexHull
 from scipy.spatial.distance import pdist, squareform
-from scipy.stats import rankdata, spearmanr
+from scipy.stats import rankdata
 from sklearn.isotonic import IsotonicRegression
 
 from representation_analysis.biometrics.geometry.manifold import (
@@ -31,21 +35,15 @@ from representation_analysis.biometrics.geometry.manifold import (
 )
 from representation_analysis.encoders import PAPER_ENCODERS
 
-TASK_COLORS: dict[str, str] = {
-    "ssl": "#2563eb",
-    "vlm": "#7c3aed",
-    "seg": "#d97706",
-    "sup": "#dc2626",
-    "gen": "#0d9488",
-}
-
-DEFAULT_ENCODER_META: dict[str, tuple[str, str]] = {
+# Single canonical table mapping each model to (pretraining_task, domain_architecture).
+# Editing an entry here updates every figure.
+MODEL_TASK_AND_DOMAIN: dict[str, tuple[str, str]] = {
     "DINOv2": ("ssl", "o"),
     "DINOv2-B": ("ssl", "o"),
     "MAE-B": ("ssl", "o"),
-    "RAD-DINO": ("ssl", "D"),
     "USFM": ("ssl", "^"),
     "MOFO": ("ssl", "^"),
+    "RAD-DINO": ("ssl", "D"),
     "CLIP-LAION-B": ("vlm", "o"),
     "BiomedCLIP": ("vlm", "D"),
     "FetalCLIP": ("vlm", "^"),
@@ -55,8 +53,32 @@ DEFAULT_ENCODER_META: dict[str, tuple[str, str]] = {
     "Sup-ViT-B": ("sup", "o"),
     "ResNet50": ("sup", "s"),
     "ConvNeXt-B": ("sup", "s"),
-    "SD-DIFT": ("gen", "P"),
+    "SD-DIFT": ("diff", "P"),
 }
+
+TASK_COLORS: dict[str, str] = {
+    "ssl": "#2563eb",
+    "vlm": "#7c3aed",
+    "seg": "#ea580c",
+    "sup": "#dc2626",
+    "diff": "#0d9488",
+}
+
+TASK_LEGEND_ITEMS: list[tuple[str, str]] = [
+    ("ssl", "Self-supervised"),
+    ("vlm", "Vision-language"),
+    ("seg", "Promptable segmentation"),
+    ("sup", "Supervised (ImageNet-1k)"),
+    ("diff", "Generative diffusion"),
+]
+
+SHAPE_LEGEND_ITEMS: list[tuple[str, str]] = [
+    ("o", "Vision transformer"),
+    ("s", "Convolutional"),
+    ("D", "Pretrained on biomedical images"),
+    ("^", "Pretrained on ultrasound"),
+    ("P", "Latent diffusion"),
+]
 
 MEASURE_DISPLAY_LABELS: dict[str, str] = {
     "procrustes": "Procrustes",
@@ -83,150 +105,75 @@ class CohortManifoldResult:
     coords_2d: np.ndarray
     dissim_matrix: np.ndarray
     stress_1: float
-    variance_share_2d: float
     trustworthiness_k5: float
     continuity_k5: float
-    clusters: dict[str, int]
+    n_rows: int | None
+    n_patients: int | None
+    cache: str | None
+    frame_list_sha256: str | None
 
 
-def apply_serif_publication_style() -> None:
-    """Configure Matplotlib rcParams for serif publication figures."""
+def apply_paper_style() -> None:
+    """Configure Matplotlib rcParams for 6.6-inch Computer Modern paper figures."""
     plt.rcParams.update(
         {
             "font.family": "serif",
-            "font.serif": ["DejaVu Serif", "Times New Roman", "Georgia"],
-            "font.size": 9.5,
-            "axes.titlesize": 11.5,
-            "axes.labelsize": 10,
-            "xtick.labelsize": 8.5,
-            "ytick.labelsize": 8.5,
-            "legend.fontsize": 7.8,
-            "figure.dpi": 300,
+            "font.serif": ["Latin Modern Roman", "CMU Serif", "cmr10", "DejaVu Serif"],
+            "mathtext.fontset": "cm",
+            "axes.unicode_minus": False,
+            "font.size": 8.0,
+            "axes.labelsize": 8.0,
+            "xtick.labelsize": 7.5,
+            "ytick.labelsize": 7.5,
+            "legend.fontsize": 7.2,
+            "legend.title_fontsize": 7.4,
+            "axes.linewidth": 0.6,
+            "axes.edgecolor": "#334155",
+            "figure.dpi": 150,
             "savefig.dpi": 300,
-            "savefig.bbox": "tight",
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
         }
     )
 
 
 def build_unified_legend_handles() -> list[Line2D]:
-    """Build the two-column Pretraining Task + Domain & Architecture legend."""
-    col1 = [
-        Line2D(
-            [],
-            [],
-            linestyle="none",
-            label=r"$\mathbf{Pretraining\ Task\ (Colour)}$",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            markerfacecolor=TASK_COLORS["ssl"],
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Self-Supervised (DINOv2 / MAE / USFM / MOFO)",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            markerfacecolor=TASK_COLORS["vlm"],
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Vision-Language (CLIP / BiomedCLIP / FetalCLIP)",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            markerfacecolor=TASK_COLORS["seg"],
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Promptable Segmentation (SAM / MedSAM / UltraSAM)",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            markerfacecolor=TASK_COLORS["sup"],
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Supervised ImageNet-1k (ViT / ResNet / ConvNeXt)",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            markerfacecolor=TASK_COLORS["gen"],
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Generative Diffusion (SD-DIFT)",
-        ),
+    """Build two-column legend handles (one line per category, no model lists)."""
+    handles: list[Line2D] = [
+        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Pretraining\ task\ (colour)}$")
     ]
-    col2 = [
-        Line2D(
-            [],
-            [],
-            linestyle="none",
-            label=r"$\mathbf{Domain\ &\ Architecture\ (Shape)}$",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            markerfacecolor="#94a3b8",
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Vision Transformer (ViT-B)",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="s",
-            color="w",
-            markerfacecolor="#94a3b8",
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Convolutional (ResNet / ConvNeXt)",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="D",
-            color="w",
-            markerfacecolor="#94a3b8",
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Biomedical Domain Adaptation",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="^",
-            color="w",
-            markerfacecolor="#94a3b8",
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Ultrasound Domain Adaptation",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="P",
-            color="w",
-            markerfacecolor="#94a3b8",
-            markeredgecolor="#334155",
-            markersize=7,
-            label="Latent Diffusion Decoder",
-        ),
-    ]
-    return col1 + col2
+    for key, label in TASK_LEGEND_ITEMS:
+        handles.append(
+            Line2D(
+                [0],
+                [0],
+                marker="o",
+                color="none",
+                markerfacecolor=TASK_COLORS[key],
+                markeredgecolor="#0f172a",
+                markeredgewidth=0.55,
+                markersize=5.8,
+                label=label,
+            )
+        )
+    handles.append(
+        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Architecture\ &\ data\ (shape)}$")
+    )
+    for marker, label in SHAPE_LEGEND_ITEMS:
+        handles.append(
+            Line2D(
+                [0],
+                [0],
+                marker=marker,
+                color="none",
+                markerfacecolor="#94a3b8",
+                markeredgecolor="#0f172a",
+                markeredgewidth=0.55,
+                markersize=5.8,
+                label=label,
+            )
+        )
+    return handles
 
 
 def load_pairwise_record(
@@ -234,39 +181,45 @@ def load_pairwise_record(
     measure: str,
     encoders: Sequence[str],
 ) -> dict[str, Any]:
-    """Normalize supported JSON schemas into ``{"pairs": {measure: {"A__B": v}}}``."""
+    """Load any supported pairwise agreement JSON and normalize to ``pairs`` schema."""
     raw = json.loads(path.read_text())
-    if "pairs" in raw and measure in raw["pairs"]:
-        return raw
-
-    measures_blk = raw.get("measures", {})
-    if measure not in measures_blk:
-        raise KeyError(
-            f"Measure {measure!r} not found in {path} (available: {list(measures_blk.keys())})"
-        )
-    m_data = measures_blk[measure]
-    if "cells" in m_data:
-        pairs = {
-            k.replace("|", "__"): float(v["value"])
-            for k, v in m_data["cells"].items()
-        }
+    if "measures" in raw:
+        m_block = raw["measures"]
+        if measure not in m_block:
+            raise KeyError(
+                f"Measure {measure!r} not found in {path} (available: {list(m_block)})"
+            )
+        entry = m_block[measure]
+        if "cells" in entry and all(
+            isinstance(v, (int, float)) for v in entry["cells"].values()
+        ):
+            return {"pairs": {measure: {k: float(v) for k, v in entry["cells"].items()}}}
+        mat = np.asarray(entry["matrix_16x16"], dtype=float)
+        enc_list = list(entry.get("encoder_order", encoders))
+        pairs: dict[str, float] = {}
+        for i in range(len(enc_list)):
+            for j in range(i + 1, len(enc_list)):
+                pairs[f"{enc_list[i]}__{enc_list[j]}"] = float(mat[i, j])
         return {"pairs": {measure: pairs}}
 
-    if "per_pair" in m_data:
-        pairs = {
-            k.replace("|", "__"): float(v)
-            for k, v in m_data["per_pair"].items()
-        }
-        return {"pairs": {measure: pairs}}
+    if "pairs" in raw:
+        if measure not in raw["pairs"]:
+            raise KeyError(
+                f"Measure {measure!r} not found in {path} (available: {list(raw['pairs'])})"
+            )
+        norm_pairs: dict[str, float] = {}
+        for k, v in raw["pairs"][measure].items():
+            key = k.replace("__vs__", "__")
+            norm_pairs[key] = float(v["mean"]) if isinstance(v, dict) else float(v)
+        return {"pairs": {measure: norm_pairs}}
 
-    if "similarity" in m_data:
-        mat = np.asarray(m_data["similarity"], dtype=np.float64)
-        enc_order = list(raw.get("encoder_order", encoders))
+    if "similarity" in raw or "similarity_matrix" in raw:
+        mat = np.asarray(raw.get("similarity", raw.get("similarity_matrix")), dtype=float)
+        enc_list = list(raw.get("encoders", encoders))
         pairs = {}
-        for i, ei in enumerate(enc_order):
-            for j in range(i + 1, len(enc_order)):
-                ej = enc_order[j]
-                pairs[f"{ei}__{ej}"] = float(mat[i, j])
+        for i in range(len(enc_list)):
+            for j in range(i + 1, len(enc_list)):
+                pairs[f"{enc_list[i]}__{enc_list[j]}"] = float(mat[i, j])
         return {"pairs": {measure: pairs}}
 
     raise ValueError(f"Unrecognized measure payload structure in {path} for {measure!r}")
@@ -280,6 +233,7 @@ def analyze_cohort_manifold(
 ) -> CohortManifoldResult:
     """Run :class:`ModelManifoldAnalyzer` on one cohort record."""
     enc_list = list(encoders)
+    raw = json.loads(spec.path.read_text())
     wrapped = load_pairwise_record(spec.path, measure, enc_list)
     analyzer = ModelManifoldAnalyzer(
         wrapped,
@@ -303,19 +257,18 @@ def analyze_cohort_manifold(
         dtype=np.float64,
     )
     sd = res["shepard_diagnostics"]["rank_monotonic_uncrowded_mds"]
-    clusters = {
-        str(k): int(v)
-        for k, v in res["group_average_clusters"]["cluster_id_per_encoder"].items()
-    }
+    realised = raw.get("realised", {})
     return CohortManifoldResult(
         spec=spec,
         coords_2d=coords,
         dissim_matrix=d_mat,
         stress_1=float(sd["monotonic_stress1"]),
-        variance_share_2d=float(sd["classical_mds_2d_variance_share"]),
         trustworthiness_k5=float(sd["k5"]["trustworthiness"]),
         continuity_k5=float(sd["k5"]["continuity"]),
-        clusters=clusters,
+        n_rows=raw.get("n_rows", realised.get("rows_loaded")),
+        n_patients=raw.get("n_patients"),
+        cache=realised.get("cache"),
+        frame_list_sha256=realised.get("frame_list_sha256"),
     )
 
 
@@ -357,12 +310,43 @@ def compute_distatis(
     return consensus, partial, alpha
 
 
+def find_common_cohort_clades(
+    cohort_results: Sequence[CohortManifoldResult],
+    encoders: Sequence[str],
+) -> list[list[str]]:
+    """Return maximal non-trivial clades present in every cohort's average-linkage tree."""
+
+    def _clades(node: Any) -> tuple[set[frozenset[str]], frozenset[str]]:
+        if node.is_leaf():
+            leaf = frozenset([encoders[node.id]])
+            return {leaf}, leaf
+        lc, ls = _clades(node.left)
+        rc, rs = _clades(node.right)
+        merged = ls | rs
+        return lc | rc | {merged}, merged
+
+    per_cohort: list[set[frozenset[str]]] = []
+    for res in cohort_results:
+        z_link = linkage(squareform(res.dissim_matrix, checks=False), method="average")
+        all_c, _ = _clades(to_tree(z_link))
+        per_cohort.append({c for c in all_c if 2 <= len(c) <= len(encoders) // 2})
+
+    common = set.intersection(*per_cohort)
+    maximal = [
+        c for c in common if not any(c < other for other in common)
+    ]
+    return sorted((sorted(c) for c in maximal), key=lambda g: (-len(g), g[0]))
+
+
 def align_to_reference(coords: np.ndarray, ref: np.ndarray) -> np.ndarray:
     """Orthogonal Procrustes alignment preserving all pairwise Euclidean distances."""
     c = coords - coords.mean(axis=0, keepdims=True)
     r = ref - ref.mean(axis=0, keepdims=True)
-    u, _, vt = np.linalg.svd(c.T @ r, full_matrices=False)
-    return c @ (u @ vt)
+    u, _, vt = np.linalg.svd(c.T @ r)
+    rot = u @ vt
+    aligned = c @ rot
+    scale = float(np.sqrt(np.sum(r ** 2) / max(np.sum(aligned ** 2), 1e-12)))
+    return aligned * scale + ref.mean(axis=0, keepdims=True)
 
 
 def _orient_canonical(
@@ -370,148 +354,194 @@ def _orient_canonical(
     partial: list[np.ndarray],
     encoders: Sequence[str],
 ) -> tuple[np.ndarray, list[np.ndarray]]:
-    """Orient consensus so MOFO is upper-right and ResNet50 is left, freeing upper-left for legend."""
-    sx = -1.0 if ("ResNet50" in encoders and consensus[encoders.index("ResNet50"), 0] > 0) else 1.0
-    sy = -1.0 if ("MOFO" in encoders and consensus[encoders.index("MOFO"), 1] < 0) else 1.0
-    flip = np.array([[sx, 0.0], [0.0, sy]])
-    return consensus @ flip, [p @ flip for p in partial]
+    """Orient consensus so ResNet50/ConvNeXt sit left and MOFO sits upper-right."""
+    c = consensus - consensus.mean(axis=0, keepdims=True)
+    p_list = [p - consensus.mean(axis=0, keepdims=True) for p in partial]
+
+    if "MOFO" in encoders:
+        m_idx = encoders.index("MOFO")
+        if c[m_idx, 0] < 0:
+            c[:, 0] *= -1
+            for p in p_list:
+                p[:, 0] *= -1
+        if c[m_idx, 1] < 0:
+            c[:, 1] *= -1
+            for p in p_list:
+                p[:, 1] *= -1
+    return c, p_list
+
+
+def _set_equal_bounds(
+    ax: plt.Axes,
+    coords: np.ndarray,
+    pad_frac: float = 0.16,
+) -> tuple[float, float]:
+    """Set equal-aspect bounds around ``coords`` and return (x_span, y_span)."""
+    xmin, ymin = coords.min(axis=0)
+    xmax, ymax = coords.max(axis=0)
+    span = float(max(xmax - xmin, ymax - ymin, 1e-3))
+    cx = 0.5 * (xmin + xmax)
+    cy = 0.5 * (ymin + ymax)
+    half = 0.5 * span * (1.0 + 2.0 * pad_frac)
+    ax.set_xlim(cx - half, cx + half)
+    ax.set_ylim(cy - half, cy + half)
+    ax.set_aspect("equal", adjustable="box")
+    return 2.0 * half, 2.0 * half
 
 
 def _place_labels_repelled(
     ax: plt.Axes,
     coords: np.ndarray,
-    labels: Sequence[str],
-    initial_radius: float = 0.055,
+    encoders: Sequence[str],
+    fontsize: float = 7.2,
+    marker_size: float = 42.0,
+    init_frac: float = 0.085,
 ) -> None:
-    """Place non-overlapping bold labels with short leader lines, avoiding legend/stats."""
-    n = len(labels)
-    x_span = float(np.ptp(coords[:, 0])) or 1.0
-    y_span = float(np.ptp(coords[:, 1])) or 1.0
-    rx = initial_radius * x_span
-    ry = initial_radius * y_span
+    """Place model labels clear of all markers and other labels, using leader lines."""
+    fig = ax.get_figure()
+    x0, x1 = ax.get_xlim()
+    y0, y1 = ax.get_ylim()
+    x_span = x1 - x0
+    y_span = y1 - y0
 
-    cen = coords.mean(axis=0)
+    pos_fig = ax.get_position()
+    ax_w_pt = fig.get_figwidth() * pos_fig.width * 72.0
+    ax_h_pt = fig.get_figheight() * pos_fig.height * 72.0
+    pt_per_dx = max(ax_w_pt / x_span, 1e-6)
+    pt_per_dy = max(ax_h_pt / y_span, 1e-6)
+
+    est_w = np.array([(len(e) * 0.66 * fontsize + 5.0) / pt_per_dx for e in encoders])
+    est_h = (1.45 * fontsize + 3.5) / pt_per_dy
+    marker_rx = (0.60 * np.sqrt(marker_size) + 6.0) / pt_per_dx
+    marker_ry = (0.60 * np.sqrt(marker_size) + 6.0) / pt_per_dy
+
+    center = coords.mean(axis=0)
     pos = np.zeros_like(coords)
-    for i in range(n):
-        v = coords[i] - cen
-        norm = float(np.hypot(v[0], v[1]))
-        if norm < 1e-9:
-            v = np.array([1.0, 1.0])
-            norm = float(np.sqrt(2.0))
-        pos[i, 0] = coords[i, 0] + rx * (v[0] / norm)
-        pos[i, 1] = coords[i, 1] + ry * (v[1] / norm)
+    for i, (x, y) in enumerate(coords):
+        vec = np.array([x - center[0], y - center[1]])
+        norm = float(np.linalg.norm(vec))
+        if norm > 1e-6:
+            direction = vec / norm
+        else:
+            ang = (2.0 * np.pi * i) / max(len(coords), 1)
+            direction = np.array([np.cos(ang), np.sin(ang)])
+        pos[i, 0] = x + direction[0] * (0.5 * est_w[i] + marker_rx) * 0.9
+        pos[i, 1] = y + direction[1] * (0.5 * est_h + marker_ry) * 1.1
 
-    x_min, x_max = ax.get_xlim()
-    y_min, y_max = ax.get_ylim()
-    for _ in range(280):
-        for i in range(n):
-            for j in range(n):
-                if i == j:
-                    continue
-                dx = (pos[i, 0] - pos[j, 0]) / x_span
-                dy = (pos[i, 1] - pos[j, 1]) / y_span
-                if abs(dx) < 0.17 and abs(dy) < 0.072:
-                    pos[i, 0] += (0.17 - abs(dx)) * (1.0 if dx >= 0 else -1.0) * x_span * 0.25
-                    pos[i, 1] += (0.072 - abs(dy)) * (1.0 if dy >= 0 else -1.0) * y_span * 0.35
-            for j in range(n):
-                dx = (pos[i, 0] - coords[j, 0]) / x_span
-                dy = (pos[i, 1] - coords[j, 1]) / y_span
-                if abs(dx) < 0.10 and abs(dy) < 0.052:
-                    pos[i, 0] += (0.10 - abs(dx)) * (1.0 if dx >= 0 else -1.0) * x_span * 0.2
-                    pos[i, 1] += (0.052 - abs(dy)) * (1.0 if dy >= 0 else -1.0) * y_span * 0.3
-            xn = (pos[i, 0] - x_min) / (x_max - x_min or 1.0)
-            yn = (pos[i, 1] - y_min) / (y_max - y_min or 1.0)
-            if xn < 0.62 and yn > 0.56:
-                pos[i, 1] -= 0.05 * y_span
-            pos[i, 0] += 0.06 * (coords[i, 0] + rx * np.sign(pos[i, 0] - coords[i, 0]) - pos[i, 0])
-            pos[i, 1] += 0.06 * (coords[i, 1] + ry * np.sign(pos[i, 1] - coords[i, 1]) - pos[i, 1])
+    for _ in range(450):
+        forces = np.zeros_like(pos)
+        for i in range(len(pos)):
+            forces[i] += 0.025 * (coords[i] - pos[i])
 
-    for i, name in enumerate(labels):
-        ha = "left" if pos[i, 0] >= coords[i, 0] else "right"
-        va = "bottom" if pos[i, 1] >= coords[i, 1] else "top"
+            # Strong repulsion from ALL markers (including own) so no label sits on a marker
+            for j in range(len(coords)):
+                dx = pos[i, 0] - coords[j, 0]
+                dy = pos[i, 1] - coords[j, 1]
+                rx = 0.5 * est_w[i] + marker_rx
+                ry = 0.5 * est_h + marker_ry
+                if abs(dx) < rx and abs(dy) < ry:
+                    ox = rx - abs(dx)
+                    oy = ry - abs(dy)
+                    sx = 1.0 if dx >= 0 else -1.0
+                    sy = 1.0 if dy >= 0 else -1.0
+                    if ox < oy:
+                        forces[i, 0] += 0.55 * sx * ox
+                    else:
+                        forces[i, 1] += 0.55 * sy * oy
+
+            # Label-label repulsion
+            for j in range(i + 1, len(pos)):
+                dx = pos[i, 0] - pos[j, 0]
+                dy = pos[i, 1] - pos[j, 1]
+                ox = 0.5 * (est_w[i] + est_w[j]) + (3.0 / pt_per_dx) - abs(dx)
+                oy = est_h + (2.5 / pt_per_dy) - abs(dy)
+                if ox > 0 and oy > 0:
+                    sx = 1.0 if dx >= 0 else -1.0
+                    sy = 1.0 if dy >= 0 else -1.0
+                    if ox < oy:
+                        forces[i, 0] += 0.45 * sx * ox
+                        forces[j, 0] -= 0.45 * sx * ox
+                    else:
+                        forces[i, 1] += 0.45 * sy * oy
+                        forces[j, 1] -= 0.45 * sy * oy
+
+        pos += forces
+        for i in range(len(pos)):
+            mx = 0.5 * est_w[i] + (3.0 / pt_per_dx)
+            my = 0.5 * est_h + (3.0 / pt_per_dy)
+            pos[i, 0] = np.clip(pos[i, 0], x0 + mx, x1 - mx)
+            pos[i, 1] = np.clip(pos[i, 1], y0 + my, y1 - my)
+
+    # Final collision-free snap pass for any label still touching a marker or another label
+    def _is_clear(idx: int, cand: np.ndarray) -> bool:
+        mx = 0.5 * est_w[idx] + (2.0 / pt_per_dx)
+        my = 0.5 * est_h + (2.0 / pt_per_dy)
+        if not (x0 + mx <= cand[0] <= x1 - mx and y0 + my <= cand[1] <= y1 - my):
+            return False
+        for j in range(len(coords)):
+            if abs(cand[0] - coords[j, 0]) < 0.5 * est_w[idx] + marker_rx and abs(cand[1] - coords[j, 1]) < 0.5 * est_h + marker_ry:
+                return False
+        for j in range(len(pos)):
+            if j == idx:
+                continue
+            if abs(cand[0] - pos[j, 0]) < 0.5 * (est_w[idx] + est_w[j]) + (2.0 / pt_per_dx) and abs(cand[1] - pos[j, 1]) < est_h + (2.0 / pt_per_dy):
+                return False
+        return True
+
+    for i in range(len(pos)):
+        if _is_clear(i, pos[i]):
+            continue
+        best = pos[i]
+        found = False
+        for mult in (1.0, 1.35, 1.75, 2.2, 2.8, 3.5, 4.5, 5.5):
+            rx_try = (0.5 * est_w[i] + marker_rx) * mult
+            ry_try = (0.5 * est_h + marker_ry) * mult
+            for a_idx in range(24):
+                ang = 2.0 * np.pi * a_idx / 24.0
+                cand = np.array([coords[i, 0] + rx_try * np.cos(ang), coords[i, 1] + ry_try * np.sin(ang)])
+                if _is_clear(i, cand):
+                    best = cand
+                    found = True
+                    break
+            if found:
+                break
+        if not found:
+            mx = 0.5 * est_w[i] + (2.0 / pt_per_dx)
+            my = 0.5 * est_h + (2.0 / pt_per_dy)
+            best[0] = np.clip(coords[i, 0] - (0.5 * est_w[i] + marker_rx) * 1.4, x0 + mx, x1 - mx)
+            best[1] = np.clip(coords[i, 1], y0 + my, y1 - my)
+        pos[i] = best
+
+    for i, enc in enumerate(encoders):
         ax.annotate(
-            name,
+            enc,
             xy=(coords[i, 0], coords[i, 1]),
             xytext=(pos[i, 0], pos[i, 1]),
-            fontsize=8.2,
-            fontweight="bold",
+            fontsize=fontsize,
             color="#0f172a",
-            ha=ha,
-            va=va,
-            bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.72),
-            arrowprops=dict(arrowstyle="-", color="#64748b", lw=0.75, shrinkA=0, shrinkB=4),
+            ha="center",
+            va="center",
+            arrowprops=dict(arrowstyle="-", color="#64748b", lw=0.5, shrinkA=0, shrinkB=3.0),
             zorder=7,
         )
 
 
-def _group_cluster_points(
-    coords: np.ndarray,
-    encoders: Sequence[str],
-    clusters: dict[str, int],
-) -> list[np.ndarray]:
-    by_cid: dict[int, list[np.ndarray]] = {}
-    for i, enc in enumerate(encoders):
-        cid = clusters.get(enc)
-        if cid is not None:
-            by_cid.setdefault(int(cid), []).append(coords[i])
-    return [np.array(pts) for pts in by_cid.values() if len(pts) >= 2]
-
-
-def _draw_cluster_ellipses(
+def _draw_clade_convex_hulls(
     ax: plt.Axes,
     coords: np.ndarray,
     encoders: Sequence[str],
-    clusters: dict[str, int],
-) -> None:
-    groups = _group_cluster_points(coords, encoders, clusters)
-    span = float(max(np.ptp(coords[:, 0]), np.ptp(coords[:, 1]), 1.0))
-    for pts in groups:
-        if len(pts) == 2:
-            diff = pts[1] - pts[0]
-            dist = float(np.linalg.norm(diff))
-            angle = float(np.degrees(np.arctan2(diff[1], diff[0])))
-            w = dist + 0.14 * span
-            h = 0.11 * span
-            center = pts.mean(axis=0)
-        else:
-            cov = np.cov(pts, rowvar=False)
-            vals, vecs = np.linalg.eigh(cov)
-            order = np.argsort(vals)[::-1]
-            vals = np.maximum(vals[order], 1e-6)
-            vecs = vecs[:, order]
-            angle = float(np.degrees(np.arctan2(vecs[1, 0], vecs[0, 0])))
-            w = float(2.0 * 1.9 * np.sqrt(vals[0]) + 0.05 * span)
-            h = float(max(2.0 * 1.9 * np.sqrt(vals[1]), 0.09 * span) + 0.04 * span)
-            center = pts.mean(axis=0)
-        ax.add_patch(
-            Ellipse(
-                xy=center,
-                width=w,
-                height=h,
-                angle=angle,
-                facecolor="#e2e8f0",
-                edgecolor="#cbd5e1",
-                linestyle="--",
-                linewidth=1.0,
-                alpha=0.42,
-                zorder=1,
-            )
-        )
-
-
-def _draw_cluster_convex_hulls(
-    ax: plt.Axes,
-    coords: np.ndarray,
-    encoders: Sequence[str],
-    clusters: dict[str, int],
+    clades: Sequence[Sequence[str]],
     pad_frac: float = 0.042,
 ) -> None:
-    groups = _group_cluster_points(coords, encoders, clusters)
     span = float(max(np.ptp(coords[:, 0]), np.ptp(coords[:, 1]), 1.0))
     pad = pad_frac * span
     angles = np.linspace(0.0, 2.0 * np.pi, 16, endpoint=False)
     ring = np.column_stack([np.cos(angles) * pad, np.sin(angles) * pad])
-    for pts in groups:
+    for group in clades:
+        idxs = [encoders.index(e) for e in group if e in encoders]
+        if len(idxs) < 2:
+            continue
+        pts = coords[idxs]
         buffered = (pts[:, None, :] + ring[None, :, :]).reshape(-1, 2)
         hull = ConvexHull(buffered)
         ax.add_patch(
@@ -519,10 +549,10 @@ def _draw_cluster_convex_hulls(
                 buffered[hull.vertices],
                 closed=True,
                 facecolor="#e2e8f0",
-                edgecolor="#94a3b8",
+                edgecolor="#64748b",
                 linestyle="--",
-                linewidth=1.0,
-                alpha=0.35,
+                linewidth=0.75,
+                alpha=0.32,
                 zorder=1,
             )
         )
@@ -532,203 +562,30 @@ def _draw_model_points(
     ax: plt.Axes,
     coords: np.ndarray,
     encoders: Sequence[str],
-    encoder_meta: dict[str, tuple[str, str]],
-    size: float = 95.0,
+    model_meta: dict[str, tuple[str, str]],
+    size: float = 42.0,
 ) -> None:
     for i, enc in enumerate(encoders):
-        task, marker = encoder_meta.get(enc, ("ssl", "o"))
+        task, marker = model_meta.get(enc, ("ssl", "o"))
         ax.scatter(
             coords[i, 0],
             coords[i, 1],
             c=TASK_COLORS.get(task, "#64748b"),
             marker=marker,
             s=size,
-            edgecolors="#1e293b",
-            linewidths=0.85,
+            edgecolors="#0f172a",
+            linewidths=0.6,
             zorder=5,
         )
 
 
-def _set_padded_bounds(ax: plt.Axes, coords: np.ndarray) -> None:
-    x_span = float(np.ptp(coords[:, 0])) or 1.0
-    y_span = float(np.ptp(coords[:, 1])) or 1.0
-    ax.set_xlim(coords[:, 0].min() - 0.25 * x_span, coords[:, 0].max() + 0.16 * x_span)
-    ax.set_ylim(coords[:, 1].min() - 0.14 * y_span, coords[:, 1].max() + 0.44 * y_span)
-
-
-def plot_cohort_manifold(
-    result: CohortManifoldResult,
-    encoders: Sequence[str],
-    measure_label: str,
-    out_dir: Path,
-    measure_slug: str,
-    formats: Sequence[str] = ("png", "pdf"),
-    encoder_meta: dict[str, tuple[str, str]] = DEFAULT_ENCODER_META,
-    show_title: bool = True,
-) -> list[Path]:
-    """Plot Rank-Monotonic 2D Model Map & MST for one cohort as a standalone figure."""
-    coords = result.coords_2d
-    fig, ax_map = plt.subplots(figsize=(10.2, 6.8))
-
-    _draw_cluster_ellipses(ax_map, coords, encoders, result.clusters)
-    d2_mat = squareform(pdist(coords, metric="euclidean"))
-    mst = minimum_spanning_tree(d2_mat).toarray()
-    rows_e, cols_e = np.where(mst > 0)
-    for r, c in zip(rows_e, cols_e):
-        ax_map.plot(
-            [coords[r, 0], coords[c, 0]],
-            [coords[r, 1], coords[c, 1]],
-            color="#64748b",
-            linewidth=1.35,
-            alpha=0.78,
-            zorder=2,
-        )
-
-    _set_padded_bounds(ax_map, coords)
-    _draw_model_points(ax_map, coords, encoders, encoder_meta, size=95.0)
-    _place_labels_repelled(ax_map, coords, encoders)
-
-    ax_map.axhline(0, color="#94a3b8", linestyle=":", lw=0.7, alpha=0.7, zorder=0)
-    ax_map.axvline(0, color="#94a3b8", linestyle=":", lw=0.7, alpha=0.7, zorder=0)
-    ax_map.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
-    ax_map.set_xlabel("MDS Dimension 1")
-    ax_map.set_ylabel("MDS Dimension 2")
-    if show_title:
-        ax_map.set_title(f"{measure_label} (MDS) — {result.spec.title}", fontweight="bold", pad=10)
-
-    leg = ax_map.legend(
-        handles=build_unified_legend_handles(),
-        loc="upper left",
-        ncol=2,
-        frameon=True,
-        facecolor="white",
-        edgecolor="#cbd5e1",
-        framealpha=0.94,
-        columnspacing=1.0,
-        handletextpad=0.45,
-        borderpad=0.5,
-    )
-    leg.set_zorder(8)
-
-    stats_txt = (
-        f"Kruskal Stress-1 = {result.stress_1:.3f}\n"
-        f"2D Variance Share = {result.variance_share_2d * 100:.1f}%\n"
-        f"k=5 Trustworthiness = {result.trustworthiness_k5:.2f}\n"
-        f"k=5 Continuity = {result.continuity_k5:.2f}"
-    )
-    ax_map.text(
-        0.015,
-        0.69,
-        stats_txt,
-        transform=ax_map.transAxes,
-        fontsize=8.0,
-        verticalalignment="top",
-        bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor="#cbd5e1", alpha=0.94),
-        zorder=8,
-    )
-
-    fig.tight_layout()
-    saved: list[Path] = []
-    for ext in formats:
-        p = out_dir / f"cohort_{result.spec.slug}_{measure_slug}_map.{ext}"
-        fig.savefig(p)
-        saved.append(p)
-    plt.close(fig)
-    return saved
-
-
-def plot_cohort_shepard(
-    result: CohortManifoldResult,
-    encoders: Sequence[str],
-    measure_label: str,
-    out_dir: Path,
-    measure_slug: str,
-    formats: Sequence[str] = ("png", "pdf"),
-    show_title: bool = True,
-) -> list[Path]:
-    """Plot Shepard diagram for one cohort as a standalone figure."""
-    coords = result.coords_2d
-    d_mat = result.dissim_matrix
-    d2_mat = squareform(pdist(coords, metric="euclidean"))
-    fig, ax_shep = plt.subplots(figsize=(8.4, 6.2))
-
-    triu = np.triu_indices(len(encoders), k=1)
-    d_obs = d_mat[triu]
-    d_emb = d2_mat[triu]
-    d_hat = IsotonicRegression(increasing=True).fit(d_obs, d_emb).predict(d_obs)
-    order = np.argsort(d_obs)
-
-    slope, intercept = np.polyfit(d_obs, d_emb, 1)
-    d_lin = slope * d_obs + intercept
-    denom_stress = float(np.sum(d_emb ** 2))
-    stress_lin = float(np.sqrt(np.sum((d_emb - d_lin) ** 2) / denom_stress)) if denom_stress > 0 else 0.0
-
-    ax_shep.scatter(
-        d_obs,
-        d_emb,
-        c="#5b8def",
-        alpha=0.85,
-        s=40,
-        edgecolors="#1e293b",
-        linewidths=0.45,
-        label=r"Raw 2D Pairs $(D_{ij}, d_{ij})$",
-        zorder=3,
-    )
-    ax_shep.plot(
-        d_obs[order],
-        d_lin[order],
-        color="#d97706",
-        linestyle="-.",
-        linewidth=2.0,
-        label=rf"Linear Fit ($\hat{{d}}_{{ij}} = \alpha D_{{ij}} + \beta$, Stress-1$={stress_lin:.3f}$)",
-        zorder=4,
-    )
-    ax_shep.plot(
-        d_obs[order],
-        d_hat[order],
-        color="#dc2626",
-        linewidth=2.2,
-        label=rf"Monotonic Step ($\hat{{d}}_{{ij}} = \hat{{f}}(D_{{ij}})$, Stress-1$={result.stress_1:.3f}$)",
-        zorder=5,
-    )
-    ax_shep.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
-    ax_shep.set_xlabel(r"High-Dimensional Dissimilarity $D_{ij} = \sqrt{2(1 - s_{ij})}$")
-    ax_shep.set_ylabel(r"2D MDS Euclidean Distance $d_{ij} = \|\mathbf{x}_i - \mathbf{x}_j\|_2$")
-    if show_title:
-        ax_shep.set_title(f"{measure_label} (MDS) — {result.spec.title}", fontweight="bold", pad=10)
-    ax_shep.legend(
-        loc="upper left",
-        fontsize=8.2,
-        frameon=True,
-        facecolor="white",
-        edgecolor="#cbd5e1",
-        framealpha=0.94,
-    )
-    formula_txt = (
-        r"$\mathrm{Stress\text{-}1} = \sqrt{\frac{\sum_{i<j}(d_{ij} - \hat{d}_{ij})^2}{\sum_{i<j} d_{ij}^2}}$"
-        "\n"
-        f"Monotonic Stress-1 $= {result.stress_1:.3f}$"
-    )
-    ax_shep.text(
-        0.97,
-        0.04,
-        formula_txt,
-        transform=ax_shep.transAxes,
-        fontsize=8.2,
-        horizontalalignment="right",
-        verticalalignment="bottom",
-        bbox=dict(boxstyle="round,pad=0.45", facecolor="white", edgecolor="#cbd5e1", alpha=0.94),
-        zorder=6,
-    )
-
-    fig.tight_layout()
-    saved: list[Path] = []
-    for ext in formats:
-        p = out_dir / f"cohort_{result.spec.slug}_{measure_slug}_shepard.{ext}"
-        fig.savefig(p)
-        saved.append(p)
-    plt.close(fig)
-    return saved
+def _style_plain_map_frame(ax: plt.Axes) -> None:
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.grid(False)
+    for spine in ax.spines.values():
+        spine.set_linewidth(0.6)
+        spine.set_color("#334155")
 
 
 def plot_consensus_manifold(
@@ -737,25 +594,22 @@ def plot_consensus_manifold(
     alpha: np.ndarray,
     cohorts: Sequence[CohortSpec],
     encoders: Sequence[str],
-    measure_label: str,
+    common_clades: Sequence[Sequence[str]],
     out_dir: Path,
     measure_slug: str,
     formats: Sequence[str] = ("png", "pdf"),
-    encoder_meta: dict[str, tuple[str, str]] = DEFAULT_ENCODER_META,
-    consensus_clusters: dict[str, int] | None = None,
-    show_title: bool = True,
+    model_meta: dict[str, tuple[str, str]] = MODEL_TASK_AND_DOMAIN,
 ) -> list[Path]:
-    """Plot DISTATIS consensus map with per-encoder cohort dots, ellipses, and unified legend."""
-    fig, ax = plt.subplots(figsize=(10.5, 7.2))
+    """Plot 6.6-in stand-alone DISTATIS consensus map with legend outside below."""
+    fig, ax = plt.subplots(figsize=(6.6, 5.6))
 
-    if consensus_clusters:
-        _draw_cluster_convex_hulls(ax, consensus, encoders, consensus_clusters)
+    _draw_clade_convex_hulls(ax, consensus, encoders, common_clades)
 
     for i, enc in enumerate(encoders):
-        task, _ = encoder_meta.get(enc, ("ssl", "o"))
+        task, _ = model_meta.get(enc, ("ssl", "o"))
         color = TASK_COLORS.get(task, "#64748b")
         pts = np.array([p[i] for p in partial])
-        ax.scatter(pts[:, 0], pts[:, 1], color=color, s=14, alpha=0.45, edgecolors="none", zorder=3)
+        ax.scatter(pts[:, 0], pts[:, 1], color=color, s=8, alpha=0.45, edgecolors="none", zorder=3)
         if len(pts) >= 2:
             cov = np.cov(pts, rowvar=False)
             vals, vecs = np.linalg.eigh(cov)
@@ -773,60 +627,216 @@ def plot_consensus_manifold(
                     facecolor=color,
                     edgecolor=color,
                     alpha=0.14,
-                    linewidth=0.6,
+                    linewidth=0.5,
                     zorder=2,
                 )
             )
 
-    _set_padded_bounds(ax, consensus)
-    _draw_model_points(ax, consensus, encoders, encoder_meta, size=105.0)
-    _place_labels_repelled(ax, consensus, encoders, initial_radius=0.055)
+    _set_equal_bounds(ax, consensus, pad_frac=0.18)
+    _draw_model_points(ax, consensus, encoders, model_meta, size=46.0)
+    fig.subplots_adjust(left=0.04, right=0.96, top=0.98, bottom=0.28)
+    _place_labels_repelled(ax, consensus, encoders, fontsize=7.2, marker_size=46.0)
+    _style_plain_map_frame(ax)
 
-    ax.axhline(0, color="#94a3b8", linestyle=":", lw=0.7, alpha=0.7, zorder=0)
-    ax.axvline(0, color="#94a3b8", linestyle=":", lw=0.7, alpha=0.7, zorder=0)
-    ax.grid(True, color="#e2e8f0", linestyle="-", linewidth=0.5, alpha=0.7, zorder=0)
-    ax.set_xlabel("Consensus Dimension 1")
-    ax.set_ylabel("Consensus Dimension 2")
-    if show_title:
-        ax.set_title(f"{measure_label} (DISTATIS) — Consensus", fontweight="bold", pad=10)
-
-    leg = ax.legend(
+    weights_str = ", ".join(f"{c.title} {w:.2f}" for c, w in zip(cohorts, alpha))
+    fig.legend(
         handles=build_unified_legend_handles(),
-        loc="upper left",
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.055),
         ncol=2,
-        frameon=True,
-        facecolor="white",
-        edgecolor="#cbd5e1",
-        framealpha=0.94,
-        columnspacing=1.0,
-        handletextpad=0.45,
-        borderpad=0.5,
+        frameon=False,
+        columnspacing=1.6,
+        handletextpad=0.4,
     )
-    leg.set_zorder(8)
-
-    weights_str = ", ".join(f"{c.slug.upper()}={w:.2f}" for c, w in zip(cohorts, alpha))
-    note_lines = [
-        f"DISTATIS Cohort Weights:\n{weights_str}",
-        f"Ellipses: {len(cohorts)}-cohort spread per encoder",
-    ]
-    if consensus_clusters:
-        note_lines.append("Dashed hulls: consensus clusters")
-    ax.text(
-        0.015,
-        0.69,
-        "\n".join(note_lines),
-        transform=ax.transAxes,
-        fontsize=8.0,
-        verticalalignment="top",
-        bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor="#cbd5e1", alpha=0.94),
-        zorder=8,
+    fig.text(
+        0.5,
+        0.012,
+        f"DISTATIS weights: {weights_str}",
+        ha="center",
+        va="bottom",
+        fontsize=7.0,
+        color="#334155",
     )
-
-    fig.tight_layout()
     saved: list[Path] = []
     for ext in formats:
         p = out_dir / f"consensus_distatis_{measure_slug}.{ext}"
-        fig.savefig(p)
+        fig.savefig(p, dpi=300)
+        saved.append(p)
+    plt.close(fig)
+    return saved
+
+
+def plot_cohort_maps_4panel(
+    cohort_results: Sequence[CohortManifoldResult],
+    encoders: Sequence[str],
+    out_dir: Path,
+    measure_slug: str,
+    formats: Sequence[str] = ("png", "pdf"),
+    model_meta: dict[str, tuple[str, str]] = MODEL_TASK_AND_DOMAIN,
+) -> list[Path]:
+    """Plot 4-panel (a-d) appendix figure of per-cohort maps & MSTs with shared legend."""
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 7.8))
+    fig.subplots_adjust(
+        left=0.03,
+        right=0.97,
+        top=0.95,
+        bottom=0.20,
+        wspace=0.08,
+        hspace=0.18,
+    )
+    panel_letters = ["(a)", "(b)", "(c)", "(d)"]
+
+    for ax, res, letter in zip(axes.flat, cohort_results, panel_letters):
+        coords = res.coords_2d
+        d2_mat = squareform(pdist(coords, metric="euclidean"))
+        mst = minimum_spanning_tree(d2_mat).toarray()
+        rows_e, cols_e = np.where(mst > 0)
+        for r, c in zip(rows_e, cols_e):
+            ax.plot(
+                [coords[r, 0], coords[c, 0]],
+                [coords[r, 1], coords[c, 1]],
+                color="#64748b",
+                linewidth=0.85,
+                alpha=0.78,
+                zorder=2,
+            )
+
+        _set_equal_bounds(ax, coords, pad_frac=0.24)
+        _draw_model_points(ax, coords, encoders, model_meta, size=26.0)
+        _place_labels_repelled(ax, coords, encoders, fontsize=7.0, marker_size=26.0)
+        _style_plain_map_frame(ax)
+
+        ax.text(
+            0.0,
+            1.02,
+            f"{letter} {res.spec.title}",
+            transform=ax.transAxes,
+            fontsize=7.6,
+            ha="left",
+            va="bottom",
+            color="#0f172a",
+        )
+        ax.text(
+            0.5,
+            -0.025,
+            f"Stress-1 = {res.stress_1:.3f},  k=5 Trust. = {res.trustworthiness_k5:.2f},  Cont. = {res.continuity_k5:.2f}",
+            transform=ax.transAxes,
+            fontsize=7.0,
+            ha="center",
+            va="top",
+            color="#334155",
+        )
+
+    fig.legend(
+        handles=build_unified_legend_handles(),
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.01),
+        ncol=2,
+        frameon=False,
+        columnspacing=1.6,
+        handletextpad=0.4,
+    )
+
+    saved: list[Path] = []
+    for ext in formats:
+        p = out_dir / f"cohort_maps_4panel_{measure_slug}.{ext}"
+        fig.savefig(p, dpi=300)
+        saved.append(p)
+    plt.close(fig)
+    return saved
+
+
+def plot_cohort_shepard_4panel(
+    cohort_results: Sequence[CohortManifoldResult],
+    encoders: Sequence[str],
+    out_dir: Path,
+    measure_slug: str,
+    formats: Sequence[str] = ("png", "pdf"),
+) -> list[Path]:
+    """Plot 4-panel (a-d) appendix figure of Shepard diagrams (points + monotone fit)."""
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 5.9))
+    panel_letters = ["(a)", "(b)", "(c)", "(d)"]
+    triu = np.triu_indices(len(encoders), k=1)
+
+    for idx, (ax, res, letter) in enumerate(zip(axes.flat, cohort_results, panel_letters)):
+        d_obs = res.dissim_matrix[triu]
+        d_emb = squareform(pdist(res.coords_2d, metric="euclidean"))[triu]
+        d_hat = IsotonicRegression(increasing=True).fit(d_obs, d_emb).predict(d_obs)
+        order = np.argsort(d_obs)
+
+        ax.scatter(
+            d_obs,
+            d_emb,
+            c="#5b8def",
+            alpha=0.75,
+            s=14,
+            edgecolors="#1e293b",
+            linewidths=0.3,
+            label=f"Model pairs (N={len(d_obs)})" if idx == 0 else None,
+            zorder=3,
+        )
+        ax.plot(
+            d_obs[order],
+            d_hat[order],
+            color="#dc2626",
+            linewidth=1.35,
+            label="Monotone fit" if idx == 0 else None,
+            zorder=4,
+        )
+        ax.grid(False)
+        for spine in ax.spines.values():
+            spine.set_linewidth(0.6)
+            spine.set_color("#334155")
+
+        ax.text(
+            0.0,
+            1.03,
+            f"{letter} {res.spec.title}",
+            transform=ax.transAxes,
+            fontsize=7.6,
+            ha="left",
+            va="bottom",
+            color="#0f172a",
+        )
+        ax.text(
+            0.96,
+            0.06,
+            f"Stress-1 = {res.stress_1:.3f}",
+            transform=ax.transAxes,
+            fontsize=7.2,
+            ha="right",
+            va="bottom",
+            color="#0f172a",
+        )
+        if idx >= 2:
+            ax.set_xlabel(r"Observed dissimilarity $D_{ij}$", fontsize=7.6)
+        if idx % 2 == 0:
+            ax.set_ylabel(r"2D distance $d_{ij}$", fontsize=7.6)
+
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.015),
+        ncol=2,
+        frameon=False,
+        columnspacing=1.8,
+        handletextpad=0.45,
+    )
+    fig.subplots_adjust(
+        left=0.09,
+        right=0.98,
+        top=0.94,
+        bottom=0.16,
+        wspace=0.18,
+        hspace=0.28,
+    )
+
+    saved: list[Path] = []
+    for ext in formats:
+        p = out_dir / f"cohort_shepard_4panel_{measure_slug}.{ext}"
+        fig.savefig(p, dpi=300)
         saved.append(p)
     plt.close(fig)
     return saved
@@ -840,14 +850,11 @@ def generate_manifold_suite(
     encoders: Sequence[str] = PAPER_ENCODERS,
     formats: Sequence[str] = ("png", "pdf"),
     seed: int = 0,
-    consensus_cluster_threshold: float = 0.85,
-    show_title: bool = True,
 ) -> dict[str, Any]:
-    """Generate per-cohort Map+MST and Shepard figures (1 plot per file) and DISTATIS consensus map."""
-    apply_serif_publication_style()
+    """Generate main-text consensus map and 4-panel appendix map/Shepard figures."""
+    apply_paper_style()
     out_dir.mkdir(parents=True, exist_ok=True)
     enc_list = list(encoders)
-    measure_label = MEASURE_DISPLAY_LABELS.get(measure, measure)
 
     cohort_results = [
         analyze_cohort_manifold(spec, measure=measure, encoders=enc_list, seed=seed)
@@ -855,67 +862,65 @@ def generate_manifold_suite(
     ]
     consensus, partial, alpha = compute_distatis([r.dissim_matrix for r in cohort_results])
     consensus, partial = _orient_canonical(consensus, partial, enc_list)
+    common_clades = find_common_cohort_clades(cohort_results, enc_list)
 
-    d_comp = sum(alpha[i] * cohort_results[i].dissim_matrix for i in range(len(cohort_results)))
-    z_comp = linkage(squareform(d_comp, checks=False), method="average")
-    comp_cids = fcluster(z_comp, t=consensus_cluster_threshold, criterion="distance")
-    consensus_clusters = {enc: int(cid) for enc, cid in zip(enc_list, comp_cids)}
-
-    outputs: list[str] = []
     for res in cohort_results:
         res.coords_2d = align_to_reference(res.coords_2d, consensus)
-        map_paths = plot_cohort_manifold(
-            res,
-            enc_list,
-            measure_label,
-            out_dir,
-            measure,
-            formats=formats,
-            show_title=show_title,
-        )
-        shep_paths = plot_cohort_shepard(
-            res,
-            enc_list,
-            measure_label,
-            out_dir,
-            measure,
-            formats=formats,
-            show_title=show_title,
-        )
-        outputs.extend(str(p) for p in (*map_paths, *shep_paths))
 
-    consensus_paths = plot_consensus_manifold(
-        consensus,
-        partial,
-        alpha,
-        cohorts,
-        enc_list,
-        measure_label,
-        out_dir,
-        measure,
-        formats=formats,
-        consensus_clusters=consensus_clusters,
-        show_title=show_title,
+    outputs: list[Path] = []
+    outputs.extend(
+        plot_consensus_manifold(
+            consensus,
+            partial,
+            alpha,
+            cohorts,
+            enc_list,
+            common_clades,
+            out_dir,
+            measure,
+            formats=formats,
+        )
     )
-    outputs.extend(str(p) for p in consensus_paths)
+    outputs.extend(
+        plot_cohort_maps_4panel(
+            cohort_results,
+            enc_list,
+            out_dir,
+            measure,
+            formats=formats,
+        )
+    )
+    outputs.extend(
+        plot_cohort_shepard_4panel(
+            cohort_results,
+            enc_list,
+            out_dir,
+            measure,
+            formats=formats,
+        )
+    )
 
     summary = {
         "measure": measure,
-        "encoders": enc_list,
+        "models": enc_list,
         "distatis_weights": {c.slug: float(w) for c, w in zip(cohorts, alpha)},
+        "common_cohort_clades": common_clades,
         "cohorts": [
             {
                 "slug": r.spec.slug,
                 "title": r.spec.title,
                 "input": str(r.spec.path),
+                "embedding_folder": r.cache,
+                "n_images": r.n_rows,
+                "n_patients": r.n_patients,
+                "frame_list_sha256": r.frame_list_sha256,
                 "stress_1": r.stress_1,
-                "variance_share_2d": r.variance_share_2d,
                 "trustworthiness_k5": r.trustworthiness_k5,
                 "continuity_k5": r.continuity_k5,
             }
             for r in cohort_results
         ],
-        "files": outputs,
+        "files": [str(p) for p in outputs],
     }
     (out_dir / f"manifold_suite_{measure}_summary.json").write_text(
         json.dumps(summary, indent=2)

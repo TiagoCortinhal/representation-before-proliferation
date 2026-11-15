@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: CC-BY-4.0
-# Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>, <tiago.cortinhal@icloud.com>
+"""Generate DISTATIS consensus and 4-panel cohort manifold/Shepard figures.
 
-"""CLI to generate per-cohort Rank-Monotonic 2D Model Map + MST + Shepard
-diagrams and the multi-cohort DISTATIS Consensus Map from arbitrary cohort JSONs.
+Reads pairwise agreement records for arbitrary cohorts and produces:
+  - ``consensus_distatis_<measure>.{png,pdf}`` (main text)
+  - ``cohort_maps_4panel_<measure>.{png,pdf}`` (appendix, panels a-d)
+  - ``cohort_shepard_4panel_<measure>.{png,pdf}`` (appendix, panels a-d)
+  - ``manifold_suite_<measure>_summary.json``
 """
 
 from __future__ import annotations
@@ -30,11 +33,26 @@ def _parse_cohort_arg(raw: str) -> CohortSpec:
 
 def _default_cohorts(root: Path) -> list[CohortSpec]:
     ag_dir = root / "results" / "agreement_calibration"
+    archive_scratch = (
+        root.parent / "hpc_scratch_archive" / "jobs_refactor_20261114" / "scratch"
+    )
+    fp_bio = archive_scratch / "results_biometric_v2" / "e2_FP_BIOMETRIC_natural.json"
+    hc18_notext = (
+        archive_scratch / "results_hc18_pair_20261111" / "e2_HC18new_k5.json"
+    )
     return [
-        CohortSpec("fp", "Fetal Planes (Spain)", ag_dir / "e2_agreement.json"),
-        CohortSpec("ucl", "UCL (United Kingdom)", ag_dir / "e2_UCL_k5.json"),
-        CohortSpec("hc18", "HC18 (Netherlands)", ag_dir / "e2_HC18_k5.json"),
-        CohortSpec("afr", "African Cohort (SSA)", ag_dir / "e2_AFRICAN_k5.json"),
+        CohortSpec(
+            "fp",
+            "FETAL PLANES",
+            fp_bio if fp_bio.exists() else ag_dir / "e2_agreement.json",
+        ),
+        CohortSpec("ucl", "UCL", ag_dir / "e2_UCL_k5.json"),
+        CohortSpec(
+            "hc18",
+            "HC18",
+            hc18_notext if hc18_notext.exists() else ag_dir / "e2_HC18_k5.json",
+        ),
+        CohortSpec("afr", "African", ag_dir / "e2_AFRICAN_k5.json"),
     ]
 
 
@@ -56,12 +74,12 @@ def main() -> int:
     parser.add_argument(
         "--encoders",
         default=",".join(PAPER_ENCODERS),
-        help="Comma-separated encoder names.",
+        help="Comma-separated model names.",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=repo_root / "results" / "figures" / "cross_cohort_manifold_suite",
+        default=repo_root / "results" / "figures" / "cross_cohort_manifold",
         help="Output directory for figures and summary JSON.",
     )
     parser.add_argument(
@@ -70,12 +88,6 @@ def main() -> int:
         help="Comma-separated output formats (e.g. png,pdf).",
     )
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument(
-        "--no-title",
-        action="store_true",
-        default=False,
-        help="Omit plot titles.",
-    )
     args = parser.parse_args()
 
     cohorts = args.cohort if args.cohort else _default_cohorts(repo_root)
@@ -89,14 +101,13 @@ def main() -> int:
         encoders=encoders,
         formats=formats,
         seed=args.seed,
-        show_title=not args.no_title,
     )
     for row in summary["cohorts"]:
         print(
-            f"{row['slug']}: stress={row['stress_1']:.4f}, "
-            f"var2d={row['variance_share_2d']*100:.1f}%, "
-            f"trust={row['trustworthiness_k5']:.3f}, cont={row['continuity_k5']:.3f}"
+            f"{row['slug']}: n={row['n_images']} ({row['embedding_folder']}), "
+            f"stress={row['stress_1']:.4f}, trust={row['trustworthiness_k5']:.3f}, cont={row['continuity_k5']:.3f}"
         )
+    print("Common clades:", summary["common_cohort_clades"])
     print("DISTATIS weights:", summary["distatis_weights"])
     print(f"Wrote {len(summary['files'])} figure(s) to {args.out_dir}")
     return 0
