@@ -480,7 +480,8 @@ def _draw_cluster_ellipses(
             vals = np.maximum(vals[order], 1e-6)
             vecs = vecs[:, order]
             angle = float(np.degrees(np.arctan2(vecs[1, 0], vecs[0, 0])))
-            w, h = 2.0 * 1.9 * np.sqrt(vals)
+            w = float(2.0 * 1.9 * np.sqrt(vals[0]) + 0.05 * span)
+            h = float(max(2.0 * 1.9 * np.sqrt(vals[1]), 0.09 * span) + 0.04 * span)
             center = pts.mean(axis=0)
         ax.add_patch(
             Ellipse(
