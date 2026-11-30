@@ -1,30 +1,24 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Per-encoder centred PCA space store and primary-space diagnostic checks.
-
-Builds, saves, loads, and verifies ``Space`` archives for all 16 panel
-encoders (both ``primary`` d=128 spaces and ``sensitivity`` full-rank spaces),
-recording exact row digests, explained-variance spectra, and participation ratios.
-"""
+"""Centred PCA space store."""
 
 from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 
-from ...config import Config, frozen
-from ...config.pairs import PANEL
+from ...config import Config
 from ...inputs import frame_lists
 from .base import Space, load_saved_space, save_saved_space
 
 
 def participation_ratio(ev: np.ndarray) -> float:
-    """Compute the participation ratio ``(sum lambda)^2 / sum(lambda^2)``."""
+    """Compute the participation ratio `(sum lambda)^2 / sum(lambda^2)`."""
     ev = np.asarray(ev, dtype=np.float64)
     ev = ev[ev > 0]
     if ev.size == 0:
@@ -35,7 +29,7 @@ def participation_ratio(ev: np.ndarray) -> float:
 
 
 def rows_digest(rows: np.ndarray) -> str:
-    """Return a 16-hex-char SHA-256 prefix over sorted int64 row indices."""
+    """Return a 16-char SHA-256 hex digest over sorted int64 row indices."""
     r = np.asarray(rows, dtype=np.int64)
     return hashlib.sha256(r.tobytes()).hexdigest()[:16]
 
@@ -50,6 +44,7 @@ def build(
     cohort_label: str,
     *,
     kind: str = "primary",
+    width: int | None = None,
     cache_dir: str | Path | None = None,
     rows: np.ndarray | None = None,
     frame_ids: np.ndarray | None = None,
@@ -57,9 +52,8 @@ def build(
     encoders: list[str] | None = None,
     frame_lists_dir: str | Path | None = None,
 ) -> Path:
-    """Fit and save per-encoder ``Space`` projections for ``cohort_label``."""
+    """Fit and save per-encoder `Space` projections for `cohort_label`."""
     cfg = Config()
-    canon_cohort = frozen.cohort_of(cohort_label)
     if rows is None or frame_ids is None:
         fl = frame_lists.read(cohort_label, out_dir=frame_lists_dir)
         rows = np.asarray(fl["row_index"], dtype=np.int64)
@@ -69,20 +63,19 @@ def build(
         frame_ids = np.asarray(frame_ids)
     assert np.all(rows[:-1] <= rows[1:]), "rows must be sorted ascending"
 
-    cdir = (
-        Path(cache_dir)
-        if cache_dir is not None
-        else cfg.paths.cohort_cache_v2(canon_cohort)
-    )
-    encs = list(PANEL if encoders is None else encoders)
+    cdir = Path(cache_dir) if cache_dir is not None else cfg.paths.cohort_cache(cohort_label)
+    if encoders is None:
+        from ...config.pairs import PANEL
+
+        encs = list(PANEL)
+    else:
+        encs = list(encoders)
+    target_width = width if width is not None else (50 if kind == "primary" else None)
     spaces: dict[str, Space] = {}
     for enc in encs:
         X_full = np.load(cdir / f"E_{enc}.npy", mmap_mode="r")
         X = np.asarray(X_full[rows], dtype=np.float64)
-        sp = frozen.space_fit(
-            X, frame_ids, kind=kind, cohort=canon_cohort, name=enc
-        )
-        spaces[enc] = sp
+        spaces[enc] = Space.fit(X, width=target_width, prescale="centre", name=enc)
 
     out_root = _default_space_dir(space_dir)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -105,7 +98,7 @@ def load(
     space_dir: str | Path | None = None,
     expected_rows: np.ndarray | None = None,
 ) -> tuple[dict[str, Space], dict[str, np.ndarray], np.ndarray]:
-    """Load per-encoder ``Space`` projections and bases for ``cohort_label``."""
+    """Load per-encoder `Space` projections and bases for `cohort_label`."""
     out_root = _default_space_dir(space_dir)
     safe_label = cohort_label.replace("/", "__")
     in_path = out_root / f"{safe_label}_{kind}.npz"
@@ -122,40 +115,3 @@ def load(
                 f"(digest {data['digest']})"
             )
     return data["spaces"], data["bases"], loaded_rows
-
-
-def verify(
-    cohort_label: str,
-    *,
-    kind: str = "primary",
-    space_dir: str | Path | None = None,
-    expected_rows: np.ndarray | None = None,
-) -> dict[str, Any]:
-    """Run diagnostics on loaded space: dimensions, bases, participation ratios."""
-    spaces, bases, rows = load(
-        cohort_label,
-        kind=kind,
-        space_dir=space_dir,
-        expected_rows=expected_rows,
-    )
-    n_samples = len(rows)
-    report: dict[str, Any] = {
-        "cohort": cohort_label,
-        "kind": kind,
-        "n_samples": n_samples,
-        "digest": rows_digest(rows),
-        "encoders": {},
-    }
-    for enc, sp in spaces.items():
-        B = bases[enc]
-        rank = B.shape[1]
-        gram = B.T @ B
-        ident_err = float(np.max(np.abs(gram - np.eye(rank))))
-        pr = participation_ratio(sp.variance_share)
-        report["encoders"][enc] = {
-            "rank": rank,
-            "orthonormal_max_error": ident_err,
-            "participation_ratio": pr,
-            "variance_share_sum": float(sp.variance_share.sum()),
-        }
-    return report

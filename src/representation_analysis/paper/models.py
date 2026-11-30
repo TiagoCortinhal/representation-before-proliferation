@@ -20,6 +20,7 @@ class ModelSpec:
     domain: str
     width: int
     initialised_from: str = "custom"
+    has_random_init: bool = True
 
 
 @dataclass(frozen=True)
@@ -50,10 +51,13 @@ PANEL_18: tuple[ModelSpec, ...] = (
     ModelSpec("USFM", "ViT-B", "masked-image", "ultrasound", 768, "not stated"),
     ModelSpec("UltraSAM", "ViT-B", "segmentation", "ultrasound", 256, "SAM ViT-B"),
     ModelSpec("MOFO", "CSWin", "segmentation", "biomedical", 512, "ImageNet CSWin"),
-    ModelSpec("SD-DIFT", "U-Net", "denoising", "natural", 1280, "Stable Diffusion 2.1"),
+    ModelSpec("SD-DIFT", "U-Net", "denoising", "natural", 1280, "Stable Diffusion 2.1", has_random_init=False),
     ModelSpec("PanEcho", "ConvNeXt-T", "multi-task-supervised", "ultrasound", 768, "ImageNet ConvNeXt-T"),
     ModelSpec("SonoCLIP", "ViT-L/14", "language-image", "fetal-ultrasound", 1024, "CLIP ViT-L/14, 336 px"),
 )
+
+MODEL_NAMES_18: tuple[str, ...] = tuple(m.name for m in PANEL_18)
+RANDOM_INIT_17: tuple[str, ...] = tuple(m.name for m in PANEL_18 if m.has_random_init)
 
 COHORTS_18: tuple[CohortSpec, ...] = (
     CohortSpec("FETAL_PLANES", "FETAL PLANES", 4632, 1062, 1062, 11),

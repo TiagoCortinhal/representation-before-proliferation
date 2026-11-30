@@ -1,15 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Extract the SAM vision encoder from UltraSAM's published checkpoint.
-
-The 177 ``backbone.`` tensors of the mmdet checkpoint ``UltraSam.pth`` are
-renamed for the stock ``facebook/sam-vit-base`` vision encoder: 75 keep their
-names, 48 are layer norms (``ln1``, ``ln2``), 48 the feed-forward block and
-6 the neck. Loading needs ``weights_only=False``, so only a file with
-sha256 :data:`DETECTOR_SHA256` is unpickled.
-"""
+"""Extract the SAM vision encoder from UltraSAM's published checkpoint."""
 
 from __future__ import annotations
 

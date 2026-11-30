@@ -1,16 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Where the numbers come from: frames, labels, embeddings, and selection.
-
-Organized into 4 domain subpackages:
-
-    sources/      CohortLabels, FrameSource -- labels, masks, and frame loading
-    embeddings/   EmbeddingCache -- frozen vectors on disk and provenance
-    selection/    Frame lists and patient-balanced subsampling
-    patients/     Patient clustering units and unknown-patient disambiguation
-"""
+"""Where the numbers come from: frames, labels, embeddings, and selection."""
 
 from __future__ import annotations
 

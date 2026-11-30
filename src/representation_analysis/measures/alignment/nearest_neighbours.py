@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
@@ -10,12 +11,7 @@ import numpy as np
 
 
 def canonical_k(n: int, fraction: float = 0.00406) -> int:
-    """Compute neighbourhood size k from the proportional rule.
-
-    The frozen paper rule defines neighbourhood size as 0.406% of the cohort:
-        k = max(round(0.00406 * n), 1)
-    For FETAL_PLANES biometric natural set (n = 4,632 frames), k = 19.
-    """
+    """Compute neighbourhood size k from the proportional rule."""
     return max(int(round(float(fraction) * n)), 1)
 
 
@@ -25,19 +21,7 @@ def mutual_knn_score(
     k: int | None = None,
     normalize: bool = True,
 ) -> float:
-    """Compute mutual k-NN overlap between two feature matrices.
-
-    Args:
-        features_a: First feature matrix (N x D_a).
-        features_b: Second feature matrix (N x D_b).
-        k: Neighbourhood size. If None, computed from the paper's rule:
-            k = max(round(0.00406 * n), 1).
-        normalize: If True (default), L2-normalizes each row prior to
-            computing cosine similarity (decision A: Tayebi Arasteh / Huh et al.
-            preprocessing).
-
-    Deterministic implementation rounding to 12 decimal places with stable argsort.
-    """
+    """Compute mutual k-NN overlap between two feature matrices."""
     n = len(features_a)
     k_val = canonical_k(n) if k is None else int(k)
     fa = np.asarray(features_a, dtype=np.float64)
@@ -70,21 +54,7 @@ def same_patient_excluding_knn_score(
     k: int | None = None,
     normalize: bool = True,
 ) -> tuple[float, float]:
-    """Compute mutual k-NN overlap excluding same-patient neighbours.
-
-    Args:
-        features_a: First encoder feature matrix (N x D_a).
-        features_b: Second encoder feature matrix (N x D_b).
-        patient_ids: 1D array of patient identifiers of length N.
-        k: Neighbourhood size. If None, computed from the paper's rule:
-            k = max(round(0.00406 * n), 1).
-        normalize: If True (default), L2-normalizes each row prior to
-            computing cosine similarity (decision A: Tayebi Arasteh / Huh et al.
-            preprocessing).
-
-    Returns:
-        Tuple of (overlap_score, chance_level_under_exclusion).
-    """
+    """Compute mutual k-NN overlap excluding same-patient neighbours."""
     n = len(features_a)
     k_val = canonical_k(n) if k is None else int(k)
     same_patient = patient_ids[:, None] == patient_ids[None, :]

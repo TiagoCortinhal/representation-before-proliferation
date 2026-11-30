@@ -1,23 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""The UCL subset of the multicentre fetal biometry release, used as an external site.
-
-University College London Hospital, 424 images across head, abdomen and femur,
-acquired on GE Voluson and released CC BY 4.0 (doi 10.5522/04/30819911).
-
-``SubjectID`` is empty in every CSV row, so subjects are taken from the filename prefix.
-This gives 47 subjects, against 51 pregnancies in the release README. A transfer from
-FETAL PLANES (Voluson E6/S10 and Aloka) to UCL changes site and population more than
-vendor.
-
-Layout, as released::
-
-    FetalBiometry-Multicentre-Landmarks-2026/
-      annotations/UCL/{Head,Abdomen,Femur}.csv
-      images/UCL/{Head,Abdomen,Femur}/<image_name>
-"""
+"""The UCL subset of the multicentre fetal biometry release, used as an external site."""
 
 from __future__ import annotations
 
@@ -40,8 +26,7 @@ class UCL(Cohort):
     name = "UCL"
     directory = "MULTICENTRE_FETAL_BIOMETRY/FetalBiometry-Multicentre-Landmarks-2026"
     cache = "ucl_emb_v2"
-    """Two UCL cache generations exist and the shipped result was computed
-    on the second. Gated by ``checks/check_cohort_metadata.py``."""
+    """UCL embedding cache directory."""
     plane_map = {key.lower(): value for key, value in ANATOMIES.items()}
 
     def __init__(self, root: Path | str) -> None:

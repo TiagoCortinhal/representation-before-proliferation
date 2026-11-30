@@ -1,8 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Runtime configurations, path resolvers, and host environment."""
+"""Runtime configuration, paths, and thread settings."""
 
 from __future__ import annotations
 
@@ -32,8 +33,6 @@ from .settings import (
     realised_threads,
     require_allowed_host,
     required_path,
-    row_set,
-    row_set_record,
     thread_pool_value,
 )
 
@@ -61,8 +60,6 @@ __all__ = [
     "require_allowed_host",
     "required_path",
     "result",
-    "row_set",
-    "row_set_record",
     "settings",
     "thread_pool_value",
 ]

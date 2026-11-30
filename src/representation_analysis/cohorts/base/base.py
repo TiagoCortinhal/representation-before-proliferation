@@ -1,12 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Common cohort interface.
-
-Every cohort provides a patient column for grouping. Acquisition metadata is optional
-and ``None`` when absent.
-"""
+"""Common cohort interface."""
 
 from __future__ import annotations
 
@@ -24,11 +21,7 @@ PLANES = ("brain", "abdomen", "femur")
 
 
 def as_labels(column):
-    """Convert an object column to fixed-width unicode. Other columns pass through.
-
-    ``np.savez`` would pickle object arrays, which do not load across numpy major
-    versions.
-    """
+    """Convert an object column to fixed-width unicode."""
     if column is None:
         return None
     column = np.asarray(column)
@@ -157,85 +150,25 @@ class Frames:
 
 
 class Cohort(ABC):
-    """A dataset of ultrasound frames.
-
-    A new dataset is one file: subclass this, declare the four class attributes below,
-    implement :meth:`load`, and decorate with ``@datasets.register()``. No central
-    file is edited, which is the point: the table that used to list the cohorts
-    disagreed with the cohorts about every one of them.
-
-    **The cache name is declared here and GATED by the manifest.**
-    ``data/MANIFEST.json`` carries a ``caches`` record per cohort and condition with the
-    directory the shipped numbers were computed on, and
-    ``checks/check_cohort_metadata.py`` asserts the declaration below matches it.
-    Declared rather than read at runtime so the value is greppable and a cohort module
-    is readable on its own; gated rather than trusted because this is exactly where the
-    drift was. ``UCL.cache`` said ``ucl_emb_notext`` where the manifest, the retired
-    config table and ``experiments/external.py`` all say ``ucl_emb_notext_v2``, so
-    ``paths.cohort_cache("UCL")``, which derives from this attribute, resolved a
-    different directory than the experiment module used.
-    """
+    """Dataset of ultrasound frames."""
 
     name: str = "cohort"
-    """Released name, also the value of script's ``--target``, and registry key."""
+    """Released cohort identifier."""
 
     directory: str = ""
-    """Directory under the data root.
-
-    The manifest records caches but not dataset directories, so this attribute is the
-    only source of truth for where a cohort's released files live and the check can
-    verify it only against the filesystem. The retired ``config.COHORT_DIRECTORIES``
-    was wrong for all three cohorts.
-    """
+    """Directory under the data root."""
 
     cache: str = ""
-    """Embedding cache under the cache root, built from text-filled frames.
-
-    Detected on-screen text (which names the scanner) is filled with the per-channel
-    mean of the retained pixels. The raw FETAL PLANES cache is
-    ``paths.RAW_FETAL_PLANES_CACHE``.
-
-    Never the unmasked cache: ``afr_emb_unmasked`` is recorded in the manifest with status
-    ``refused`` because a raw-cache default once served it silently, which is a change
-    of input rather than a crash.
-    """
+    """Embedding cache directory."""
 
     condition: str = "no-text"
-    """The mask condition :attr:`cache` was built under; half of cache identity.
-
-    Declared because it is not inferable from the name and is not the same for every
-    cohort. FETAL PLANES, UCL and the five-country set all carry burnt-in annotation
-    that names the scanner, so their caches are the text-filled ones and condition is
-    ``no-text``. HC18 carries no burnt-in text at all -- measured at 0.0% contamination
-    -- so there is no text-filled variant to choose and its condition is ``none``.
-
-    The manifest keys its cache records by cohort AND condition, so a check that
-    assumed ``no-text`` for everything could not find HC18's record and refused a
-    correct cache.
-    """
+    """Default mask condition for this cohort."""
 
     conditions: tuple = ("none", "no-text", "sector_flat", "a_prime")
-    """The mask conditions this cohort may be read under.
-
-    Per cohort, because a condition is only available if its mask is. Two sources are
-    acceptable: a segmentation the DATASET itself ships, and the OCR text detection used
-    to remove burnt-in annotation. ``sector_flat`` and ``a_prime`` are built from a
-    detected cone, which is derived rather than released, so a cohort with no shipped
-    cone cannot offer them and says so here instead of resolving a mask that was
-    inferred.
-
-    :meth:`require_condition` is how a caller checks. Declaring the set is not the same
-    as enforcing it at every call site, and the honest reading of a pass here is "this
-    cohort claims to support that condition", not "a mask exists for every frame".
-    """
+    """Supported frame mask conditions."""
 
     segmentation_suffix: str = ""
-    """How a frame's dataset-provided segmentation mask is named, relative to the frame.
-
-    Empty when the dataset ships none. A cohort that sets it is promising that the mask
-    is the dataset's own, not one this project inferred: the distinction decides whether
-    a result is measured against an expert annotation or against our own detector.
-    """
+    """Segmentation mask suffix relative to frame path, if available."""
 
     plane_map: dict[str, str] = {}
     """Cohort plane names to the shared vocabulary. Unmapped names become ``other``."""
@@ -254,12 +187,7 @@ class Cohort(ABC):
 
     @classmethod
     def segmentation_name(cls, image_name: str) -> str:
-        """The dataset's segmentation filename for one frame.
-
-        Raises for a cohort that ships none, rather than returning a plausible name
-        that resolves to nothing: a caller that silently found no mask would report
-        an unmasked number under a masked label.
-        """
+        """The dataset's segmentation filename for one frame."""
         if not cls.segmentation_suffix:
             raise KeyError(
                 "cohort %s ships no segmentation mask, so no name to resolve. "

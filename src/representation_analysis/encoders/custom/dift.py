@@ -1,14 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Diffusion features (DIFT): one denoising step at an intermediate block.
-
-The frozen denoiser runs once on the noised posterior-mean latent, and
-the chosen block activation is mean-pooled over space. Timestep, block,
-prompt and seed are encoder options, and seeded noise makes embeddings
-deterministic.
-"""
+"""Diffusion features (DIFT): one denoising step at an intermediate block."""
 
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Stage 4: Build paper Tables 1-5 summary JSON and regenerate Figures 2 & 4."""
+"""Build summary JSON and regenerate manifold figures."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from panel18 import COHORTS_18, PANEL_18, repo_root
 
 
 def build_paper_tables_summary(paper_dir) -> dict[str, object]:
+    """Collect model specs, cohort specs, and manifold quality metrics."""
     mq = json.loads((paper_dir / "wv_manifold_quality.json").read_text())["results"]["today_raw"]
     return {
         "table1_models": [m.__dict__ for m in PANEL_18],

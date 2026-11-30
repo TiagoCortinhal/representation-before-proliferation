@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
@@ -16,15 +17,10 @@ from .classification import (
     neighbours as _neighbours,
     vote_neighbours as _vote_neighbours,
 )
-from .erasure import (
-    leace as _leace,
-    random_erasure as _random_erasure,
-)
 from .folds import (
     CHANCE_STRIDE,
     NEIGHBOUR_K,
     TARGET_CLASSES,
-    Erasure,
     Fitted,
 )
 from .regression import (
@@ -32,14 +28,10 @@ from .regression import (
     out_of_fold_ridge as _out_of_fold_ridge,
     r2_score as _r2_score,
 )
-from .subspaces import (
-    evaluate_subspace_probe as _evaluate_subspace_probe,
-    project_to_basis as _project_to_basis,
-)
 
 
 class ProbeSuite:
-    """The probes, erasures, per-scanner shift, and neighbourhood readouts."""
+    """Patient-grouped probes and neighbourhood readouts."""
 
     def __init__(self, config: Config | None = None):
         self.config = config or Config()
@@ -213,81 +205,6 @@ class ProbeSuite:
                 record["predictions"] = predicted
             out[target] = record
         return out
-
-    @staticmethod
-    def project_to_basis(features: np.ndarray, basis: np.ndarray) -> np.ndarray:
-        """Project feature matrix onto an orthonormal basis."""
-        return _project_to_basis(features, basis)
-
-    def evaluate_subspace_probe(
-        self,
-        features: np.ndarray,
-        basis: np.ndarray,
-        labels: np.ndarray,
-        patient: np.ndarray,
-        target_name: str = "plane",
-        n_null_draws: int = 10,
-        seed: int = 0,
-    ) -> dict:
-        """Evaluate out-of-fold probe in subspace vs. random null of matched rank."""
-        return _evaluate_subspace_probe(
-            features=features,
-            basis=basis,
-            labels=labels,
-            patient=patient,
-            oof_evaluator=lambda x, y, p: self.out_of_fold(
-                x, y, p, estimator="linear"
-            ),
-            balanced_acc_fn=self.balanced_accuracy,
-            corrected_fn=self.probes.corrected,
-            classes=self.classes_of(target_name),
-            target_name=target_name,
-            n_null_draws=n_null_draws,
-            seed=seed,
-        )
-
-    @staticmethod
-    def leace(
-        rows: np.ndarray, concept: np.ndarray, eps: float = 1e-6
-    ) -> tuple[Erasure, int]:
-        """LEACE (Belrose et al., NeurIPS 2023): linear concept erasure."""
-        return _leace(rows, concept, eps=eps)
-
-    @staticmethod
-    def random_erasure(width: int, rank: int, seed: int) -> Erasure:
-        """Remove the same number of directions, chosen without reference to labels."""
-        return _random_erasure(width, rank, seed)
-
-    def erasure(
-        self,
-        features: np.ndarray,
-        concept: np.ndarray,
-        labels: dict,
-        patient: np.ndarray,
-        seed: int | None = None,
-        estimator: str = "mlp",
-    ) -> dict:
-        """Decodability on raw features, after LEACE, and after matched control."""
-        seed = self.probes.seed if seed is None else int(seed)
-        features = np.asarray(features, dtype=np.float64)
-        eraser, rank = self.leace(features, np.asarray(concept))
-        control = self.random_erasure(features.shape[1], rank, seed)
-        arms = {
-            "none": features,
-            "leace": eraser(features),
-            "random_rank_matched": control(features),
-        }
-        return {
-            "rank": int(rank),
-            "seed": int(seed),
-            "estimator": estimator,
-            "arms": {
-                name: self.decodability(
-                    matrix, labels, patient, estimator
-                )
-                for name, matrix in arms.items()
-            },
-        }
 
     def _plane_scales(self, value: float) -> dict:
         return {

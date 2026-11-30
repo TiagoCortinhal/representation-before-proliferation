@@ -1,8 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Catalog of the sixteen declared encoders and registry views."""
+"""Catalog of the declared encoders."""
 
 from __future__ import annotations
 
@@ -164,7 +165,7 @@ ENCODERS: tuple[Encoder, ...] = (
         backbone="local/cswin",
         architecture="ViT",
         objective="segmentation",
-        domain="fetal-ultrasound",
+        domain="biomedical",
     ),
     Encoder(
         "SAM",
@@ -207,6 +208,30 @@ ENCODERS: tuple[Encoder, ...] = (
         objective="denoising",
         domain="natural",
         fine_tuned=False,
+    ),
+    Encoder(
+        "PanEcho",
+        Family.LOCAL,
+        "panecho-convnext-tiny",
+        768,
+        options={"weights_env": "PANECHO_WEIGHTS"},
+        backbone="local/convnext-tiny",
+        architecture="CNN",
+        objective="multi-task-supervised",
+        domain="ultrasound",
+    ),
+    Encoder(
+        "SonoCLIP",
+        Family.LOCAL,
+        "sonoclip-vit-l-14",
+        1024,
+        CROP,
+        side=336,
+        options={"weights_env": "SONOCLIP_WEIGHTS", "visual_only": True},
+        backbone="open_clip/ViT-L-14-336",
+        architecture="ViT",
+        objective="language-image",
+        domain="fetal-ultrasound",
     ),
 )
 

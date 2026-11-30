@@ -1,13 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""The sixteen encoders, their loaders, and an untrained counterpart for each.
-
-The registry and loaders provide the five loader families. This module adds
-the capability to build any encoder at random initialisation from its own
-identifier, ensuring architecture-matched floors for representation comparison.
-"""
+"""Encoder loaders and random-initialisation counterparts."""
 
 from __future__ import annotations
 
@@ -21,7 +17,7 @@ from ..declarations import catalog as registry_catalog
 from ..loaders import factories as loading
 
 PAPER_ENCODERS: tuple[str, ...] = tuple(sorted(registry_base.PAPER_AUDIT))
-"""The sixteen encoders the paper reports, sorted."""
+"""Sorted paper encoder names."""
 
 RANDOM_SUFFIX = "-random"
 

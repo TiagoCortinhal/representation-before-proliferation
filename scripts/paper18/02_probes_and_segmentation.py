@@ -3,10 +3,7 @@
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Stage 2: Patient-grouped 5-fold linear probes and segmentation heads (arm S in-fold HP).
-
-Reproduces Paper Section 3.2, 4.1, Appendices B.1-B.2, D.1, Table 6, and Figure 3(b,d).
-"""
+"""Linear probe and segmentation head summaries."""
 
 from __future__ import annotations
 
@@ -17,7 +14,7 @@ from panel18 import MODEL_NAMES_18, repo_root
 
 
 def summarize_probes_and_seg(paper_dir) -> dict[str, object]:
-    """Load verified 18-model probe kappa and segmentation Dice summaries."""
+    """Load probe kappa and segmentation Dice summaries."""
     probes = json.loads((paper_dir / "p18_wv_probes.json").read_text())["tasks"]
     dice_fp = json.loads((paper_dir / "p18_wv_dice_per_model_FETAL_PLANES.json").read_text())
     dice_hc = json.loads((paper_dir / "p18_wv_dice_per_model_HC18.json").read_text())

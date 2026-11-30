@@ -1,15 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""FETAL PLANES, the main audited cohort.
-
-Vall d'Hebron and Sant Joan de Deu, Barcelona: 12,400 images of 1,792 patients, with
-machine and operator per image and a sub-plane label on brain frames. Operators are
-almost nested in machines (Op. 1 and Op. 2 only on Voluson E6, Op. 3 only on Aloka),
-and the one operator label spanning machines, ``Other``, is a pool with no
-biometry-plane frames on Aloka. ``crossing`` measures both.
-"""
+"""FETAL PLANES, the cohort."""
 
 from __future__ import annotations
 
@@ -64,10 +58,7 @@ class FetalPlanes(Cohort):
         )
 
     def cache_order(self) -> Frames:
-        """Frames in cache order: raw CSV order with missing files dropped.
-
-        ``load`` sorts by image name instead. Code reading a cache must use this order.
-        """
+        """Frames in cache order: raw CSV order with missing files dropped."""
         table = pd.read_csv(self.csv, sep=";")
         table.columns = [c.strip() for c in table.columns]
         table["__path"] = [

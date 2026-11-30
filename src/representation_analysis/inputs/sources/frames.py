@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
@@ -115,67 +116,3 @@ class FrameSource:
                 f"kept of {cohort.n_stored} stored"
             )
         return block if rows is None else block[rows]
-
-    def masks(self, masks_root: Path, cohort_name: str):
-        """The cone and text mask store."""
-        from ...experiments.frames.detector_masks import MaskStore
-
-        return MaskStore(masks_root, cohort_name)
-
-    @staticmethod
-    def frame_index(listing, cohort_name: str) -> dict:
-        """Path to mask index from listing."""
-        return {
-            str(row["path"]): int(row["index"])
-            for row in json.loads(Path(listing).read_text())
-            if row["cohort"] == cohort_name
-        }
-
-    def frame(
-        self,
-        path: str,
-        store,
-        index_of: dict,
-        fill: float | None = None,
-        key: str | None = None,
-    ) -> np.ndarray:
-        """One frame as encoder sees it under this source condition."""
-        from PIL import Image
-        from ...experiments.frames.detector_masks import masking_transform
-
-        key = str(key if key is not None else path)
-        picture = Image.open(path).convert("RGB")
-        if self.condition == "none":
-            return np.asarray(picture, dtype=np.float32)
-        array = np.asarray(
-            masking_transform(store, index_of, "no-text")(picture, key),
-            dtype=np.float32,
-        )
-        if self.condition == "no-text":
-            return array
-        if fill is None:
-            raise ValueError(f"{self.condition} needs the fill constant")
-        cone = store[index_of[key]].cone
-        if self.condition == "sector_flat":
-            array[~cone] = fill
-            return array
-        raise NotImplementedError(
-            "a_prime needs its donor assignment; use SpatialAnalysis"
-        )
-
-    def shared_fill(
-        self, paths, store, index_of: dict, every: int = 40, keys=None
-    ) -> float:
-        """One in-cone mean that flattening conditions fill with."""
-        from PIL import Image
-
-        total, seen = 0.0, 0
-        lookup = list(keys) if keys is not None else [str(p) for p in paths]
-        for row in range(0, len(paths), every):
-            array = np.asarray(
-                Image.open(paths[row]).convert("RGB"), dtype=np.float64
-            )
-            cone = store[index_of[lookup[row]]].cone
-            total += float(array[cone].sum())
-            seen += int(cone.sum()) * array.shape[2]
-        return total / max(seen, 1)

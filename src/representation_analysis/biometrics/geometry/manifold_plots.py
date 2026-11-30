@@ -1,16 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
-"""Publication-ready, input-agnostic plotting for cross-cohort model manifolds.
+# Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
+#                     <tiago.cortinhal@icloud.com>
 
-Generates:
-  1. Stand-alone DISTATIS consensus map (``consensus_distatis_<measure>.{pdf,png}``)
-     with per-model cohort spread ellipses and dashed hulls for clades present in
-     all four cohort average-linkage trees.
-  2. Four-panel appendix figure of per-cohort rank-monotonic 2D model maps & MSTs
-     (``cohort_maps_4panel_<measure>.{pdf,png}``) with one shared legend.
-  3. Four-panel appendix figure of per-cohort Shepard diagrams
-     (``cohort_shepard_4panel_<measure>.{pdf,png}``) showing points, monotone fit,
-     and Stress-1.
-"""
+"""Publication-ready, input-agnostic plotting for cross-cohort model manifolds."""
 
 from __future__ import annotations
 
@@ -37,7 +30,7 @@ from representation_analysis.biometrics.geometry.manifold import (
 from representation_analysis.encoders import PAPER_ENCODERS
 from representation_analysis.encoders.declarations.catalog import BY_NAME
 
-# Table 2 pretraining objectives (colour) and pretraining data (shape).
+# Pretraining objectives (colour) and pretraining data (shape).
 OBJECTIVE_ORDER: tuple[str, ...] = (
     "supervised-classification",
     "masked-image",
@@ -45,6 +38,7 @@ OBJECTIVE_ORDER: tuple[str, ...] = (
     "language-image",
     "segmentation",
     "denoising",
+    "multi-task-supervised",
 )
 
 OBJECTIVE_LABELS: dict[str, str] = {
@@ -54,6 +48,7 @@ OBJECTIVE_LABELS: dict[str, str] = {
     "language-image": "language-image",
     "segmentation": "segmentation",
     "denoising": "denoising",
+    "multi-task-supervised": "multi-task supervised",
 }
 
 TASK_COLORS: dict[str, str] = {
@@ -63,6 +58,7 @@ TASK_COLORS: dict[str, str] = {
     "language-image": "#7c3aed",
     "segmentation": "#ea580c",
     "denoising": "#0d9488",
+    "multi-task-supervised": "#db2777",
 }
 
 DOMAIN_ORDER: tuple[str, ...] = (
@@ -659,12 +655,95 @@ def _place_labels_repelled(
     edge_pairs: Sequence[tuple[int, int]] = (),
     panel_key: str = "consensus",
 ) -> None:
-    """Place all model labels using static per-panel point offsets."""
+    """Place model labels with deterministic collision-aware radial search."""
     del marker_size, init_frac, edge_pairs
-    offsets = STATIC_LABEL_OFFSETS.get(panel_key, {})
-    for i, enc in enumerate(encoders):
-        spec = offsets.get(enc, (8.0, 0.0))
-        _draw_static_label(ax, float(coords[i, 0]), float(coords[i, 1]), enc, spec, fontsize)
+    fig = ax.figure
+    fig.canvas.draw()
+    bbox = ax.get_window_extent()
+    dpi = fig.dpi
+    ax_w_pt = bbox.width * 72.0 / dpi
+    ax_h_pt = bbox.height * 72.0 / dpi
+    x0, x1 = ax.get_xlim()
+    y0, y1 = ax.get_ylim()
+    sx = ax_w_pt / max(x1 - x0, 1e-9)
+    sy = ax_h_pt / max(y1 - y0, 1e-9)
+    pts_pt = np.column_stack([(coords[:, 0] - x0) * sx, (coords[:, 1] - y0) * sy])
+
+    placed_boxes: list[tuple[float, float, float, float]] = []
+    if panel_key == "consensus":
+        placed_boxes.append((0.17 * ax_w_pt, 0.76 * ax_h_pt, 0.72 * ax_w_pt, 0.99 * ax_h_pt))
+    else:
+        placed_boxes.append((0.01 * ax_w_pt, 0.01 * ax_h_pt, 0.68 * ax_w_pt, 0.11 * ax_h_pt))
+
+    pt_r = 6.5
+    char_w = fontsize * 0.65
+    text_h = fontsize * 1.35
+    dists = np.linalg.norm(pts_pt[:, None, :] - pts_pt[None, :, :], axis=2)
+    np.fill_diagonal(dists, np.inf)
+    order = np.argsort(dists.min(axis=1))
+    angles = np.linspace(0.0, 2.0 * np.pi, 24, endpoint=False)
+    radii = [9.0, 14.0, 20.0, 27.0, 35.0]
+
+    for idx in order:
+        px, py = float(pts_pt[idx, 0]), float(pts_pt[idx, 1])
+        label = encoders[idx]
+        tw = max(len(label) * char_w, 18.0)
+        th = text_h
+        best_score = float("inf")
+        best_cand = (px + 9.0, py, "left", "center", px + 9.0, py, px + 9.0 + tw, py + th / 2)
+
+        for r in radii:
+            for ang in angles:
+                dx = r * float(np.cos(ang))
+                dy = r * float(np.sin(ang))
+                ha = "left" if dx >= 2.0 else ("right" if dx <= -2.0 else "center")
+                va = "bottom" if dy >= 2.0 else ("top" if dy <= -2.0 else "center")
+                lx, ly = px + dx, py + dy
+                bx0 = lx if ha == "left" else (lx - tw if ha == "right" else lx - tw / 2.0)
+                bx1 = bx0 + tw
+                by0 = ly if va == "bottom" else (ly - th if va == "top" else ly - th / 2.0)
+                by1 = by0 + th
+
+                pen = 0.0
+                margin = 3.0
+                if bx0 < margin or bx1 > ax_w_pt - margin or by0 < margin or by1 > ax_h_pt - margin:
+                    pen += 1e5
+                seg_len2 = dx * dx + dy * dy + 1e-9
+                for j in range(len(pts_pt)):
+                    qx, qy = float(pts_pt[j, 0]), float(pts_pt[j, 1])
+                    cx = min(max(qx, bx0 - pt_r), bx1 + pt_r)
+                    cy = min(max(qy, by0 - pt_r), by1 + pt_r)
+                    if bx0 - pt_r <= qx <= bx1 + pt_r and by0 - pt_r <= qy <= by1 + pt_r:
+                        pen += 5000.0 + max(0.0, 8.0 - float(np.hypot(qx - cx, qy - cy))) * 100.0
+                    if j != idx:
+                        t = min(max(((qx - px) * dx + (qy - py) * dy) / seg_len2, 0.0), 1.0)
+                        d_seg = float(np.hypot(qx - (px + t * dx), qy - (py + t * dy)))
+                        if d_seg < 5.0:
+                            pen += 600.0 * (5.0 - d_seg)
+                for obx0, oby0, obx1, oby1 in placed_boxes:
+                    ox = max(0.0, min(bx1, obx1) - max(bx0, obx0) + 2.0)
+                    oy = max(0.0, min(by1, oby1) - max(by0, oby0) + 1.5)
+                    if ox > 0.0 and oy > 0.0:
+                        pen += 2000.0 + ox * oy
+                score = pen + r * 1.5
+                if score < best_score:
+                    best_score = score
+                    best_cand = (lx, ly, ha, va, bx0, by0, bx1, by1)
+
+        lx, ly, ha, va, bx0, by0, bx1, by1 = best_cand
+        placed_boxes.append((bx0, by0, bx1, by1))
+        ax.annotate(
+            label,
+            xy=(float(coords[idx, 0]), float(coords[idx, 1])),
+            xytext=(lx - px, ly - py),
+            textcoords="offset points",
+            fontsize=fontsize,
+            color="#0f172a",
+            ha=ha,
+            va=va,
+            arrowprops={"arrowstyle": "-", "color": "#475569", "lw": 0.45, "shrinkA": 0, "shrinkB": 2.5},
+            zorder=6,
+        )
 
 
 def _draw_clade_convex_hulls(
@@ -904,7 +983,7 @@ def plot_consensus_manifold(
     leg = ax.legend(
         handles=unified_handles,
         loc="upper center",
-        bbox_to_anchor=(0.57, 0.985),
+        bbox_to_anchor=(0.44, 0.985),
         ncol=2,
         frameon=True,
         facecolor="white",
@@ -950,7 +1029,7 @@ def plot_cohort_maps_4panel(
     wspace = 0.12
     panel_w = fig_w * (right_frac - left_frac) / (2.0 + wspace)
     panel_h = panel_w * (y_span / max(x_span, 1e-6))
-    legend_h = 1.05
+    legend_h = 1.27
     top_margin = 0.22
     mid_gap = 0.28
     fig_h = 2.0 * panel_h + mid_gap + legend_h + top_margin
@@ -962,7 +1041,7 @@ def plot_cohort_maps_4panel(
         top=1.0 - top_margin / fig_h,
         bottom=legend_h / fig_h,
         wspace=wspace,
-        hspace=mid_gap / max(panel_h, 1e-6),
+        hspace=0.24,
     )
     panel_letters = ["(a)", "(b)", "(c)", "(d)"]
 

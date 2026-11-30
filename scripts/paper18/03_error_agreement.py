@@ -3,10 +3,7 @@
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Stage 3: HC error correlations, partial correlations, and held-out-model tests.
-
-Reproduces Paper Section 4.4, Appendices D.1-D.3, Tables 7, 8, 9, 10, 11, 12, and Figure 5.
-"""
+"""Probe and HC error correlation summaries."""
 
 from __future__ import annotations
 
@@ -17,7 +14,7 @@ from panel18 import MODEL_NAMES_18, repo_root
 
 
 def summarize_error_agreement(paper_dir) -> dict[str, object]:
-    """Load verified 18-model HC error, partial-correlation, and held-out records."""
+    """Load probe error consistency, HC error correlation, and held-out neighbour records."""
     rel_probes = json.loads((paper_dir / "p18_wv_relations_categories_probes.json").read_text())
     rel_hc_fp = json.loads((paper_dir / "p18_wv_relations_categories_hc_FETAL_PLANES.json").read_text())
     rel_hc_hc = json.loads((paper_dir / "p18_wv_relations_categories_hc_HC18.json").read_text())

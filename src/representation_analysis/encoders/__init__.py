@@ -1,8 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""The audited encoders: declarations, loaders, custom models, and zoo."""
+"""Encoder declarations, loaders, custom models, and zoo."""
 
 from __future__ import annotations
 

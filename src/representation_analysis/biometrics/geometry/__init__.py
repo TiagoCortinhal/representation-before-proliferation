@@ -1,21 +1,23 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Geometry analysis: manifold structure, stitching, and granularity."""
+"""Manifold embeddings and cross-cohort model maps."""
 
 from __future__ import annotations
 
-from .granularity import CentroidComputer, GranularityLadderAnalyzer
 from .manifold import ManifoldStressDiagnostics, ModelManifoldAnalyzer
-from .pixel import PixelReferenceDecompositionAnalyzer
-from .stitching import LocalLinearStitchingAnalyzer
+from .manifold_plots import (
+    CohortManifoldResult,
+    CohortSpec,
+    generate_manifold_suite,
+)
 
 __all__ = [
-    "CentroidComputer",
-    "GranularityLadderAnalyzer",
-    "LocalLinearStitchingAnalyzer",
+    "CohortManifoldResult",
+    "CohortSpec",
     "ManifoldStressDiagnostics",
     "ModelManifoldAnalyzer",
-    "PixelReferenceDecompositionAnalyzer",
+    "generate_manifold_suite",
 ]

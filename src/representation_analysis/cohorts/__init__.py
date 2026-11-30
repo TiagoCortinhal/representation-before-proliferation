@@ -1,19 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""The audited cohorts behind one interface.
-
-Organized into 3 domain subpackages:
-
-    base/        Cohort, Frames, datasets registry, and plane vocabulary
-    datasets/    African, FetalPlanes, HC18, UCL dataset implementations
-    labels/      CohortLabels, dispatch, fp_labels reader, and BrainSubplanes
-
-FETAL PLANES has device and operator, UCL has landmarks and a per-image scale, and
-the African set has five countries and no device. An experiment that needs a missing
-column raises.
-"""
+"""Ultrasound cohorts, dataset loaders, and label sources."""
 
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
@@ -10,20 +11,6 @@ import dataclasses
 import os
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
-
-from ..manifest import (
-    COHORT_CACHE_MANIFESTS_DOC,
-    MANIFEST,
-    PINNED_INPUTS_DOC,
-    cache_manifest,
-    check_cache,
-    check_pinned,
-    cohort_cache_digest,
-    manifest,
-    manifest_entry,
-    pinned_md5,
-    refused_caches,
-)
 
 DATA_VARIABLE = "ACQAUDIT_DATA"
 CACHE_VARIABLE = "ACQAUDIT_CACHE"
@@ -60,41 +47,6 @@ def required_path(
             "%s is %s, which does not exist on this machine." % (variable, path)
         )
     return path
-
-
-def row_set(logical: str, root=None) -> Path:
-    """The path to a row set, by LOGICAL name, verified against the manifest."""
-    record = manifest().get("row_sets", {}).get(logical)
-    if record is None:
-        raise KeyError(
-            "%r is not a row set in %s; known: %s"
-            % (logical, MANIFEST, sorted(manifest().get("row_sets", {})))
-        )
-    if record.get("status") != "current":
-        raise ValueError(
-            "the %r row set is %s: %s. Name a current set instead."
-            % (logical, record["status"], record.get("what", ""))
-        )
-    if root:
-        path = Path(root) / record["file"]
-    else:
-        candidates = [
-            MANIFEST.parent / "masks" / record["file"],
-            MANIFEST.parent / "masks" / "controls" / record["file"],
-            MANIFEST.parent.parent / record["path"],
-        ]
-        path = next((c for c in candidates if c.exists()), candidates[-1])
-    if not path.exists():
-        raise FileNotFoundError(
-            "%s names %s, which is not on this machine" % (MANIFEST, path)
-        )
-    check_pinned(path, record["md5"])
-    return path
-
-
-def row_set_record(logical: str) -> dict:
-    """A row set's manifest record, for a result file to quote."""
-    return dict(manifest().get("row_sets", {}).get(logical) or {})
 
 
 @dataclass(frozen=True)

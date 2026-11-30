@@ -1,28 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Load the FETAL PLANES label file for a cache.
-
-The text-filled caches hold vectors and frame list only; labels (``fp_labels.npz``)
-sit in the raw cache ``fp_emb`` beside them. A label file read for another cache must
-match its frame list row for row.
-
-In ``cohorts/`` because it is about ONE cohort. It sat at the package root beside
-``config``, ``probes`` and ``similarity`` -- all of which are cohort-agnostic -- which
-read as though loading ``fp_labels.npz`` were a general facility. It is not: the
-filename, the ``fp_emb`` fallback and the ``machine``/``operator``/``train`` keys it
-validates are FETAL PLANES and nothing else.
-
-**Related but not the same as** :mod:`cohorts.labels`. That module decides WHICH
-cohort's labels a caller gets and hands back a :class:`CohortLabels`; this one is the
-reader for one file, plus the shared ``--labels`` flag the scripts take. They overlap in
-one place: :meth:`FetalPlanesLabels.default_labels_path` resolves the same file by the
-same rule. The two are left separate rather than merged because this reader does
-something the other does not -- it cross-checks the label file against the cache's
-own ``frames.npz`` and exits if the row counts or the patient column disagree -- and
-folding that into the dispatch would change what a label load does for every cohort.
-"""
+"""Load the FETAL PLANES label file for a cache."""
 
 from __future__ import annotations
 

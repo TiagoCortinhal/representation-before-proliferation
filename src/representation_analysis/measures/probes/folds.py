@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
@@ -74,56 +75,3 @@ def stratified_patient_folds(
     ):
         folds[te] = f
     return folds, info
-
-
-def load_p3_oof(
-    cohort_label: str,
-    target: str = "plane",
-    oof_dir: str | None = None,
-) -> dict:
-    """Load saved P3 out-of-fold predictions and log-probabilities."""
-    from ...config import Config
-
-    root = (
-        Path(oof_dir)
-        if oof_dir is not None
-        else (Config().paths.results / "oof")
-    )
-    safe = cohort_label.replace("/", "__")
-    p = root / f"p3_{safe}_{target}.npz"
-    if not p.exists():
-        raise FileNotFoundError(f"P3 OOF archive not found: {p}")
-    z = np.load(p, allow_pickle=False)
-    classes = [str(c) for c in z["classes"]]
-    encoders = [str(e) for e in z["encoders"]]
-    out = {
-        "rows": np.asarray(z["rows"], dtype=np.int64),
-        "frame_id": np.asarray(z["frame_id"]).astype(str),
-        "patient_id": np.asarray(z["patient_id"]).astype(str),
-        "y_true": np.asarray(z["y_true"], dtype=np.int64),
-        "y_true_label": np.asarray(z["y_true_label"]).astype(str),
-        "classes": classes,
-        "fold": np.asarray(z["fold"], dtype=np.int64),
-        "encoders": encoders,
-        "linear": {},
-        "knn": {},
-    }
-    for enc in encoders:
-        out["linear"][enc] = {
-            "y_pred": np.asarray(z[f"lin_pred__{enc}"], dtype=np.int64),
-            "log_prob": np.asarray(z[f"lin_logp__{enc}"], dtype=np.float64),
-            "correct": (
-                np.asarray(z[f"lin_pred__{enc}"], dtype=np.int64)
-                == out["y_true"]
-            ),
-        }
-        if f"knn_pred__{enc}" in z.files:
-            out["knn"][enc] = {
-                "y_pred": np.asarray(z[f"knn_pred__{enc}"], dtype=np.int64),
-                "prob": np.asarray(z[f"knn_prob__{enc}"], dtype=np.float64),
-                "correct": (
-                    np.asarray(z[f"knn_pred__{enc}"], dtype=np.int64)
-                    == out["y_true"]
-                ),
-            }
-    return out

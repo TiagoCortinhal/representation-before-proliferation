@@ -1,12 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Load an ``Encoder`` record as a callable that embeds images.
-
-Each weight family has a loader returning a callable from a list of PIL images
-to one row per image. Torch and the model libraries are imported inside loaders.
-"""
+"""Load an ``Encoder`` record as a callable that embeds images."""
 
 from __future__ import annotations
 

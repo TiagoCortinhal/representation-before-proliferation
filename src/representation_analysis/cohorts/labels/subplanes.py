@@ -1,14 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Sub-plane, scanner and patient labels for FETAL PLANES brain frames (Section 4.2).
-
-This is a label view, not a ``Cohort``, and reads no images. The 342
-``US_Machine == "Other"`` frames are dropped, leaving a three-way scanner probe
-(chance 1/3). Scanner-by-sub-plane cells below a minimum image count are dropped from
-probes and held-out tests but kept in the counts.
-"""
+"""Sub-plane, scanner and patient labels for FETAL PLANES brain frames (Section 4.2)."""
 
 from __future__ import annotations
 
@@ -46,10 +41,7 @@ class SubplaneCells:
 
 @dataclass(frozen=True)
 class BrainSubplanes:
-    """Full-length sub-plane, scanner and patient arrays with their provenance.
-
-    Build with :meth:`from_labels`. Exclusions are returned as masks.
-    """
+    """Full-length sub-plane, scanner and patient arrays with their provenance."""
 
     subplane: np.ndarray
     machine: np.ndarray

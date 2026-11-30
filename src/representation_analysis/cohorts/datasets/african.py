@@ -1,21 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""The five-country African fetal-plane cohort.
-
-450 images from Algeria, Egypt, Ghana, Malawi and Uganda, labelled with the FETAL PLANES
-plane vocabulary (Sendra-Balcells et al., Sci Rep 13, 2728, 2023; Zenodo 7540448).
-
-The centre is a country. The release has no device, operator, biometry or pixel spacing,
-so ``machine`` and ``operator`` are None. Each centre has 25 to 27 patients.
-
-Layout, as released::
-
-    AFRICAN_PLANES/
-      African_planes_database.csv      Patient_num, Plane, Train, Center, Filename
-      <Center>/<Filename>.png
-"""
+"""The five-country African fetal-plane cohort."""
 
 from __future__ import annotations
 
@@ -34,8 +22,7 @@ PLANE_MAP = {
     "maternal cervix": "cervix",
     "other": "other",
 }
-"""Released plane names to the shared vocabulary, keeping thorax and cervix apart
-from other."""
+"""Released plane names to the shared vocabulary, keeping thorax and cervix apart from other."""
 
 
 @datasets.register()

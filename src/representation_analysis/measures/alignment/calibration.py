@@ -1,12 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Gram-cached debiased CKA, Procrustes, sparse kNN, and two-step calibration.
-
-Consolidates the calibrated similarity primitives used by E2, E21, E3, E11, E18,
-and C7 into a single light-import module.
-"""
+"""Gram-cached debiased CKA, Procrustes, sparse kNN, and two-step calibration."""
 
 from __future__ import annotations
 

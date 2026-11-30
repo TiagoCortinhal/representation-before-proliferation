@@ -1,8 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Representational alignment, pairwise similarities, and topological divergences."""
+"""Representational alignment and similarity measures."""
 
 from .calibration import (
     biased_cka,
@@ -18,15 +19,6 @@ from .calibration import (
     top_k_indices,
     two_step_calibrate,
 )
-from .distances import (
-    CANONICAL_DISTANCES,
-    CEILING_SPLITS,
-    DISTANCE_KINDS,
-    PIXEL_BASELINE,
-    UNTRAINED_PREFIX,
-    Categories,
-    CategoryDistances,
-)
 from .kernels import (
     ALIGNMENT_MEASURES,
     NULL_DRAWS,
@@ -40,32 +32,17 @@ from .nearest_neighbours import (
     same_patient_excluding_knn_score,
 )
 from .suite import Similarity
-from .topology import (
-    build_auxiliary_matrix,
-    pairwise_normalized_distances,
-    rtd,
-    rtd1,
-    summarize_rtd_pairs,
-)
 
 debiased_cka_features = Similarity.debiased_cka_features
 unbiased_hsic_linear = Similarity.unbiased_hsic_linear
 
 __all__ = [
     "ALIGNMENT_MEASURES",
-    "CANONICAL_DISTANCES",
-    "CEILING_SPLITS",
-    "Categories",
-    "CategoryDistances",
-    "DISTANCE_KINDS",
     "KernelAlignmentMixin",
     "NULL_DRAWS",
-    "PIXEL_BASELINE",
     "RBF_SCALE",
     "Similarity",
-    "UNTRAINED_PREFIX",
     "biased_cka",
-    "build_auxiliary_matrix",
     "canonical_k",
     "centred_gram",
     "cka_from_grams",
@@ -76,14 +53,10 @@ __all__ = [
     "hsic_unbiased_fast",
     "mutual_knn_score",
     "mutual_knn_sparse",
-    "pairwise_normalized_distances",
     "procrustes_residuals",
     "procrustes_similarity",
-    "rtd",
-    "rtd1",
     "same_patient_barred_knn_score",
     "same_patient_excluding_knn_score",
-    "summarize_rtd_pairs",
     "top_k_indices",
     "two_step_calibrate",
     "unbiased_hsic_linear",

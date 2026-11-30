@@ -1,119 +1,92 @@
-# Representation Before Proliferation: Do Foundation Models of Fetal Ultrasound Converge on Anatomy or Acquisition?
+# Do Foundation Models Converge to the Same Representation of Fetal Ultrasound?
 
-Official implementation and audit suite for evaluating representation convergence across sixteen frozen vision foundation models evaluated on fetal ultrasound cohorts.
+Code and summary records for reproducing the 18-model fetal ultrasound representation study across `FETAL_PLANES`, `HC18`, `UCL`, and `AFRICAN`, and placing or evaluating additional models and similarity metrics.
 
----
-
-## 1. Overview
-
-This repository provides the core analysis package, `acquisition-audit` (`src/representation_analysis`), designed to evaluate whether frozen vision representations converge on anatomical structure or on acquisition artifacts (scanner model, operator identity, site, and acoustic zoom).
-
-The package evaluates 16 vision encoders:
-- **General Vision**: DINOv2 (ViT-S/B/L), CLIP (ViT-B/32, ViT-B/16, ViT-L/14), MAE (ViT-B/16), ImageNet-1k ViT-B/16, ResNet-50.
-- **Medical / Ultrasound Specialized**: SAM, MedSAM, UltraSAM, USFM, FetalCLIP, SD-DIFT.
-
-Experiments are divided across five registered modules under `representation_analysis.experiments`:
-- **`agreement/`**: Representational similarity analysis (linear CKA, mutual $k$-NN, RSA over centroids), stitching matrices, and lineage controls.
-- **`concepts/`**: Linear concept erasure (LEACE) separating anatomical plane from acquisition identifiers, and category geometry.
-- **`frames/`**: Frame-level confounding controls, including detector masks, text masks, acoustic cone masking, skull-window isolation, Block-M, and spatial power spectra.
-- **`maps/`**: Token-level spatial probe analyses, within-frame pairwise point distances, and radial coordinate decodability relative to the fetal skull.
-- **`transfer/`**: External transfer across clinical cohorts (FETAL PLANES, HC18, UCL, African), zoom-shift calibration, and fine-tuning adaptation.
-
----
-
-## 2. Architecture & Design Principles
-
-The package is organized around eight core abstractions in data-flow order:
-
-$$\text{Config} \longrightarrow \text{FrameSource} \longrightarrow \text{EncoderZoo} \longrightarrow \text{EmbeddingCache} \longrightarrow \text{ReleaseSpace} \longrightarrow \text{Similarity} \longrightarrow \text{ProbeSuite} \longrightarrow \text{Resampler}$$
-
-- **Class-based Registry**: Datasets, encoders, and analyses are registered declaratively (`@analyses.register()`, `@cohorts.register()`, `@encoders.register()`).
-- **Enforced Preconditions**: Every registered analysis declares strict data and cohort requirements checked before extraction or loading begins.
-- **Unified Analysis Envelope**: Standardized result schema (`representation_analysis.result.v1`) recording provenance, run metadata, parameters, and payload.
-- **Zero-weight Import**: Importing `representation_analysis` is lightweight; models and heavy tensor libraries are loaded lazily.
-
----
-
-## 3. Installation
-
-Requires Python `>= 3.10`.
+## Setup
 
 ```bash
-# Clone the repository
-git clone <repo-url>
-cd representation-before-proliferation-refactor
-
-# Install the analysis package in editable mode
 pip install -e .
+```
 
-# Or install with optional encoder dependencies (PyTorch, Diffusers, Timm, OpenCLIP)
+Extracting raw embeddings from model weights additionally requires:
+
+```bash
 pip install -e ".[encoders]"
 ```
 
----
-
-## 4. Configuration & Environment Variables
-
-The package resolves data and embedding paths using environment variables:
-
-| Variable | Description |
-|---|---|
-| `ACQAUDIT_DATA` | Path to data directory containing `MANIFEST.json`, embedding arrays, and masks |
-| `ACQAUDIT_CACHE` | Directory for caching derived embeddings and intermediate arrays |
-| `ACQAUDIT_FRAMES` | Base path containing ultrasound image frames and metadata |
-| `REFACTOR_RESULTS` | Directory containing paper bundle experiment results (for verification) |
-
-Example configuration:
-```bash
-export ACQAUDIT_DATA="/path/to/data"
-export ACQAUDIT_CACHE="/path/to/data"
-export ACQAUDIT_FRAMES="/path/to/data"
-export PYTHONPATH="src"
-```
-
----
-
-## 5. Usage
-
-### Command-Line Interface (`ra`)
-
-The repository installs the `ra` CLI tool:
+## Reproducing Paper Results
 
 ```bash
-# List all registered analyses
-ra list
+# Summary tables (Tables 3-5) from results/paper18/
+python scripts/paper18/reproduce_paper_values.py
 
-# Run a specific registered analysis
-ra run decodability --cohort fetal_planes --encoders dinov2_vits14 clip_b16_laion
+# Cross-cohort MDS, DISTATIS consensus, and Shepard figures (Figures 2 and 4)
+python scripts/plot_trained18_manifolds.py
 
-# View analysis-specific parameters
-ra cka --help
+# Section summaries
+python scripts/paper18/01_agreement_and_controls.py --summarize-only
+python scripts/paper18/02_probes_and_segmentation.py --summarize-only
+python scripts/paper18/03_error_agreement.py --summarize-only
 ```
 
-### Python API
+## Placing a New Model
+
+Given image embeddings `(N, D)` aligned to one of the four cohort bundles (`FETAL_PLANES`, `HC18`, `UCL`, or `AFRICAN`):
+
+```bash
+python scripts/paper18/place_new_model.py \
+    --bundle-dir /path/to/embeddings_bundle \
+    --cohort FETAL_PLANES \
+    --model-name CandidateModel \
+    --embeddings /path/to/candidate.npy
+```
+
+## Extending Models and Metrics
+
+New models and similarity metrics can be registered in Python without modifying core modules:
 
 ```python
-from representation_analysis import Config, FrameSource, EncoderZoo
-from representation_analysis.experiments.agreement.cka import CKAAnalysis
-
-# Initialize configuration and cohort data
-config = Config()
-source = FrameSource(cohort="fetal_planes")
-
-# Execute an analysis
-analysis = CKAAnalysis()
-result = analysis.execute(
-    labels=source.labels,
-    features=source.load_features(),
-    encoders=["dinov2_vits14", "fetalclip"]
+import numpy as np
+from representation_analysis.paper import (
+    MetricRegistry,
+    ModelRegistry,
+    ModelSpec,
+    SimilarityMetric,
+    default_metric_registry,
+    default_model_registry,
 )
 
-# Output standardized result
-print(result.as_dict())
+models: ModelRegistry = default_model_registry()
+models.register(
+    ModelSpec(
+        name="CandidateModel",
+        architecture="ViT-B/16",
+        objective="self-distillation",
+        domain="ultrasound",
+        width=768,
+    )
+)
+
+class CosineCKAMetric(SimilarityMetric):
+    name = "cosine_cka"
+
+    def compute(self, x: np.ndarray, y: np.ndarray, **context) -> float:
+        xn = x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)
+        yn = y / np.maximum(np.linalg.norm(y, axis=1, keepdims=True), 1e-12)
+        return float(default_metric_registry().get("procrustes").compute(xn, yn))
+
+metrics: MetricRegistry = default_metric_registry()
+metrics.register(CosineCKAMetric())
 ```
 
----
+## Layout
 
-## 6. License
+- `src/representation_analysis/paper/`: Extensible specifications, similarity metrics, model placement, and table loaders.
+- `src/representation_analysis/measures/`: Similarity metrics (`Deconfounded CKA`, `Procrustes`, `Mutual k-NN`, `CKNNA`), PCA spaces, probes, and resampling.
+- `src/representation_analysis/cohorts/`, `encoders/`, `inputs/`: Dataset loaders, encoder definitions, and embedding cache utilities.
+- `src/representation_analysis/biometrics/geometry/`: Multidimensional scaling and cross-cohort manifold plots.
+- `scripts/`: CLI entry points for paper summaries, manifold figures, and new-model placement.
 
-This project is licensed under the Creative Commons Attribution 4.0 International License (CC-BY-4.0). See [LICENSE](LICENSE) for details.
+## License
+
+CC-BY-4.0

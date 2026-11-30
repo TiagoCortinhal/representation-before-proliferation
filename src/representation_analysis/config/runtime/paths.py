@@ -1,13 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Dataset and cache locations, resolved from the environment.
-
-``ACQAUDIT_DATA`` holds the released cohorts, one directory each. ``ACQAUDIT_CACHE``
-holds embedding caches and result JSONs. Both default to directories under the working
-directory, and a script's ``--root`` or ``--cache`` overrides them.
-"""
+"""Dataset and cache locations, resolved from the environment."""
 
 from __future__ import annotations
 

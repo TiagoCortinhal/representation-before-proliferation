@@ -1,14 +1,9 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-4.0
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""The fixed-width space every cross-model comparison is made in.
-
-Embedding widths run from 256 to 2048. A wider embedding inflates every similarity
-score, so no comparison between two models is meaningful on raw vectors. Each space is
-therefore reduced to the same number of unit-variance components before anything is
-compared.
-"""
+"""The fixed-width space every cross-model comparison is made in."""
 
 from __future__ import annotations
 
@@ -27,10 +22,7 @@ WHITENED_IS_CANCELLED: bool = True
 
 @dataclass(frozen=True)
 class Space:
-    """One encoder's reduced representation, in both scalings, with what produced it.
-
-    Under the 5 Nov 2026 freeze, the canonical representation is UNWHITENED.
-    """
+    """One encoder's reduced representation, in both scalings, with what produced it."""
 
     name: str
     unwhitened: np.ndarray
