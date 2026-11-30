@@ -55,16 +55,22 @@ class ConsensusSubspaceExtractor:
             return np.array([]), 0
 
         n_samples = bases[encoder_names[0]].shape[0]
-        operator = np.zeros((n_samples, n_samples), dtype=np.float64)
+        total_cols = sum(bases[name].shape[1] for name in encoder_names)
 
         with np.errstate(all="ignore"):
-            for name in encoder_names:
-                u = bases[name]
-                operator += u @ u.T
+            if n_samples <= total_cols:
+                operator = np.zeros((n_samples, n_samples), dtype=np.float64)
+                for name in encoder_names:
+                    u = bases[name]
+                    operator += u @ u.T
+                eigvals = np.linalg.eigvalsh(operator)
+            else:
+                stacked = np.concatenate(
+                    [bases[name] for name in encoder_names], axis=1
+                )
+                eigvals = np.linalg.eigvalsh(stacked.T @ stacked)
 
-            operator /= float(m)
-            eigvals = np.linalg.eigvalsh(operator)
-            spectrum = np.sort(eigvals)[::-1]
+            spectrum = np.clip(np.sort(eigvals)[::-1], 0.0, None)
             sharedness = spectrum / float(m)
 
         above_threshold = np.where(sharedness >= self.majority_threshold)[0]

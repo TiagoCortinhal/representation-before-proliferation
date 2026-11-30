@@ -9,14 +9,14 @@ from __future__ import annotations
 import numpy as np
 
 
-def canonical_k(n: int) -> int:
-    """Compute neighbourhood size k from the paper's proportional rule.
+def canonical_k(n: int, fraction: float = 0.00406) -> int:
+    """Compute neighbourhood size k from the proportional rule.
 
-    The paper defines neighbourhood size as 0.406% of the cohort:
+    The frozen paper rule defines neighbourhood size as 0.406% of the cohort:
         k = max(round(0.00406 * n), 1)
     For FETAL_PLANES biometric natural set (n = 4,632 frames), k = 19.
     """
-    return max(int(round(0.00406 * n)), 1)
+    return max(int(round(float(fraction) * n)), 1)
 
 
 def mutual_knn_score(

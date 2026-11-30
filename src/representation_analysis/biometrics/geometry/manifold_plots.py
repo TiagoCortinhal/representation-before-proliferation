@@ -35,51 +35,82 @@ from representation_analysis.biometrics.geometry.manifold import (
     ModelManifoldAnalyzer,
 )
 from representation_analysis.encoders import PAPER_ENCODERS
+from representation_analysis.encoders.declarations.catalog import BY_NAME
 
-# Single canonical table mapping each model to (pretraining_task, domain_architecture).
-# Editing an entry here updates every figure.
-MODEL_TASK_AND_DOMAIN: dict[str, tuple[str, str]] = {
-    "DINOv2": ("ssl", "o"),
-    "DINOv2-B": ("ssl", "o"),
-    "MAE-B": ("ssl", "o"),
-    "USFM": ("ssl", "^"),
-    "MOFO": ("ssl", "^"),
-    "RAD-DINO": ("ssl", "D"),
-    "CLIP-LAION-B": ("vlm", "o"),
-    "BiomedCLIP": ("vlm", "D"),
-    "FetalCLIP": ("vlm", "^"),
-    "SAM": ("seg", "o"),
-    "MedSAM": ("seg", "D"),
-    "UltraSAM": ("seg", "^"),
-    "Sup-ViT-B": ("sup", "o"),
-    "ResNet50": ("sup", "s"),
-    "ConvNeXt-B": ("sup", "s"),
-    "SD-DIFT": ("diff", "P"),
+# Table 2 pretraining objectives (colour) and pretraining data (shape).
+OBJECTIVE_ORDER: tuple[str, ...] = (
+    "supervised-classification",
+    "masked-image",
+    "self-distillation",
+    "language-image",
+    "segmentation",
+    "denoising",
+)
+
+OBJECTIVE_LABELS: dict[str, str] = {
+    "supervised-classification": "supervised classification",
+    "masked-image": "masked image modelling",
+    "self-distillation": "self-distillation",
+    "language-image": "language-image",
+    "segmentation": "segmentation",
+    "denoising": "denoising",
 }
 
 TASK_COLORS: dict[str, str] = {
-    "ssl": "#2563eb",
-    "vlm": "#7c3aed",
-    "seg": "#ea580c",
-    "sup": "#dc2626",
-    "diff": "#0d9488",
+    "supervised-classification": "#dc2626",
+    "masked-image": "#16a34a",
+    "self-distillation": "#2563eb",
+    "language-image": "#7c3aed",
+    "segmentation": "#ea580c",
+    "denoising": "#0d9488",
+}
+
+DOMAIN_ORDER: tuple[str, ...] = (
+    "natural",
+    "biomedical",
+    "ultrasound",
+    "fetal-ultrasound",
+)
+
+DOMAIN_MARKERS: dict[str, str] = {
+    "natural": "o",
+    "biomedical": "D",
+    "ultrasound": "^",
+    "fetal-ultrasound": "s",
+}
+
+DOMAIN_LABELS: dict[str, str] = {
+    "natural": "natural",
+    "biomedical": "biomedical",
+    "ultrasound": "ultrasound",
+    "fetal-ultrasound": "fetal ultrasound",
 }
 
 TASK_LEGEND_ITEMS: list[tuple[str, str]] = [
-    ("ssl", "Self-supervised"),
-    ("vlm", "Vision-language"),
-    ("seg", "Promptable segmentation"),
-    ("sup", "Supervised (ImageNet-1k)"),
-    ("diff", "Generative diffusion"),
+    (key, OBJECTIVE_LABELS[key]) for key in OBJECTIVE_ORDER
 ]
 
 SHAPE_LEGEND_ITEMS: list[tuple[str, str]] = [
-    ("o", "Vision transformer"),
-    ("s", "Convolutional"),
-    ("D", "Pretrained on biomedical images"),
-    ("^", "Pretrained on ultrasound"),
-    ("P", "Latent diffusion"),
+    (DOMAIN_MARKERS[key], DOMAIN_LABELS[key]) for key in DOMAIN_ORDER
 ]
+
+
+def build_model_meta_from_registry(
+    models: Sequence[str] = PAPER_ENCODERS,
+) -> dict[str, tuple[str, str]]:
+    """Read (objective, domain_marker) for each model from encoders/declarations/catalog.py."""
+    meta: dict[str, tuple[str, str]] = {}
+    for name in models:
+        enc = BY_NAME[name]
+        if enc.objective not in TASK_COLORS:
+            raise KeyError(f"Unknown objective {enc.objective!r} for model {name!r}")
+        if enc.domain not in DOMAIN_MARKERS:
+            raise KeyError(f"Unknown domain {enc.domain!r} for model {name!r}")
+        meta[name] = (enc.objective, DOMAIN_MARKERS[enc.domain])
+    return meta
+
+
+MODEL_TASK_AND_DOMAIN: dict[str, tuple[str, str]] = build_model_meta_from_registry()
 
 MEASURE_DISPLAY_LABELS: dict[str, str] = {
     "procrustes": "Procrustes",
@@ -144,7 +175,7 @@ apply_serif_publication_style = apply_paper_style
 def build_unified_legend_handles() -> list[Line2D]:
     """Build two-column legend handles (one line per category, no model lists)."""
     handles: list[Line2D] = [
-        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Pretraining\ task\ (colour)}$")
+        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Pretraining\ objective\ (colour)}$")
     ]
     for key, label in TASK_LEGEND_ITEMS:
         handles.append(
@@ -156,12 +187,12 @@ def build_unified_legend_handles() -> list[Line2D]:
                 markerfacecolor=TASK_COLORS[key],
                 markeredgecolor="#0f172a",
                 markeredgewidth=0.55,
-                markersize=5.8,
+                markersize=5.6,
                 label=label,
             )
         )
     handles.append(
-        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Architecture\ &\ data\ (shape)}$")
+        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Pretraining\ data\ (shape)}$")
     )
     for marker, label in SHAPE_LEGEND_ITEMS:
         handles.append(
@@ -173,7 +204,7 @@ def build_unified_legend_handles() -> list[Line2D]:
                 markerfacecolor="#94a3b8",
                 markeredgecolor="#0f172a",
                 markeredgewidth=0.55,
-                markersize=5.8,
+                markersize=5.6,
                 label=label,
             )
         )
@@ -184,7 +215,7 @@ def _add_compact_shared_legend(
     fig: plt.Figure,
     y_bottom: float = 0.02,
 ) -> None:
-    """Place a compact 3-row two-block legend (task left, architecture/data right)."""
+    """Place a compact two-block legend (objective left, pretraining data right)."""
     task_handles = [
         Line2D(
             [0],
@@ -215,10 +246,10 @@ def _add_compact_shared_legend(
     ]
     fig.legend(
         handles=task_handles,
-        title="Pretraining task (colour)",
+        title="Pretraining objective (colour)",
         title_fontsize=7.2,
         loc="lower right",
-        bbox_to_anchor=(0.485, y_bottom),
+        bbox_to_anchor=(0.56, y_bottom),
         ncol=2,
         frameon=False,
         fontsize=7.0,
@@ -229,10 +260,10 @@ def _add_compact_shared_legend(
     )
     fig.legend(
         handles=shape_handles,
-        title="Architecture & data (shape)",
+        title="Pretraining data (shape)",
         title_fontsize=7.2,
         loc="lower left",
-        bbox_to_anchor=(0.515, y_bottom),
+        bbox_to_anchor=(0.59, y_bottom),
         ncol=2,
         frameon=False,
         fontsize=7.0,
@@ -508,16 +539,16 @@ STATIC_LABEL_OFFSETS: dict[str, dict[str, tuple[float, float] | tuple[float, flo
     "fp": {
         "ResNet50": (8.0, 0.0),
         "ConvNeXt-B": (8.0, 5.0),
-        "DINOv2": (-8.0, 4.0),
+        "DINOv2": (-20.5, 4.0),
         "DINOv2-B": (8.0, -2.0),
-        "Sup-ViT-B": (0.0, -8.0),
-        "SD-DIFT": (-8.0, 4.0),
-        "MAE-B": (8.0, 6.0),
+        "Sup-ViT-B": (-2.0, 6.0),
+        "SD-DIFT": (-8.0, -4.0),
+        "MAE-B": (1.0, 6.0),
         "USFM": (8.0, 0.0),
         "SAM": (-8.0, 0.0),
         "MedSAM": (-8.0, -2.0),
         "UltraSAM": (8.0, 0.0),
-        "CLIP-LAION-B": (8.0, 4.0),
+        "CLIP-LAION-B": (1.0, 4.0),
         "FetalCLIP": (8.0, -4.0),
         "BiomedCLIP": (8.0, 4.0),
         "RAD-DINO": (8.0, -2.0),
@@ -526,51 +557,51 @@ STATIC_LABEL_OFFSETS: dict[str, dict[str, tuple[float, float] | tuple[float, flo
     "ucl": {
         "ResNet50": (-8.0, 2.0),
         "DINOv2": (-8.0, 10.0),
-        "DINOv2-B": (6.0, 12.0),
-        "ConvNeXt-B": (8.0, -6.0),
-        "Sup-ViT-B": (-8.0, -6.0),
-        "MAE-B": (-8.0, 0.0),
+        "DINOv2-B": (-2.0, 14.0),
+        "ConvNeXt-B": (3.0, -2.0),
+        "Sup-ViT-B": (-8.0, -3.0),
+        "MAE-B": (12.0, -3.0),
         "SD-DIFT": (-8.0, -6.0),
         "USFM": (8.0, 0.0),
         "SAM": (-8.0, 0.0),
-        "MedSAM": (0.0, 8.0),
+        "MedSAM": (3.0, 4.0),
         "UltraSAM": (0.0, 8.0),
-        "CLIP-LAION-B": (0.0, 8.0),
+        "CLIP-LAION-B": (-1.0, 8.0),
         "BiomedCLIP": (8.0, 0.0),
-        "FetalCLIP": (8.0, -4.0),
+        "FetalCLIP": (16.0, 0.0),
         "RAD-DINO": (8.0, -4.0),
         "MOFO": (0.0, -8.0),
     },
     "hc18": {
         "ResNet50": (8.0, 0.0),
-        "ConvNeXt-B": (0.0, 8.0),
+        "ConvNeXt-B": (-8.0, 8.0),
         "DINOv2": (-8.0, 4.0),
         "DINOv2-B": (-8.0, -6.0),
         "Sup-ViT-B": (0.0, -8.0),
-        "SD-DIFT": (-10.0, 4.0),
+        "SD-DIFT": (0.0, 13.0),
         "MAE-B": (-4.0, -10.0),
         "USFM": (8.0, 0.0),
         "SAM": (8.0, -4.0),
-        "MedSAM": (8.0, 0.0),
+        "MedSAM": (-5.0, 8.0),
         "UltraSAM": (8.0, 0.0),
-        "CLIP-LAION-B": (8.0, 4.0),
+        "CLIP-LAION-B": (0.0, 8.0),
         "RAD-DINO": (8.0, 0.0),
         "BiomedCLIP": (8.0, 4.0),
         "FetalCLIP": (8.0, -4.0),
         "MOFO": (0.0, -8.0),
     },
     "afr": {
-        "ResNet50": (8.0, 4.0),
-        "DINOv2": (-8.0, 4.0),
-        "DINOv2-B": (-2.0, 14.0),
-        "ConvNeXt-B": (10.0, 4.0),
-        "Sup-ViT-B": (-8.0, 4.0),
-        "CLIP-LAION-B": (12.0, 1.0),
-        "MAE-B": (10.0, -4.0),
+        "ResNet50": (-8.0, 4.0),
+        "DINOv2": (-4.0, -12.0),
+        "DINOv2-B": (-8.0, 0.0),
+        "ConvNeXt-B": (0.0, 10.0),
+        "Sup-ViT-B": (-8.0, 0.0),
+        "CLIP-LAION-B": (12.0, -3.0),
+        "MAE-B": (10.0, -6.0),
         "SD-DIFT": (-8.0, -8.0),
         "USFM": (8.0, -4.0),
         "SAM": (-8.0, 0.0),
-        "MedSAM": (8.0, 0.0),
+        "MedSAM": (3.0, 12.0),
         "UltraSAM": (8.0, -2.0),
         "RAD-DINO": (8.0, 0.0),
         "BiomedCLIP": (8.0, 4.0),
@@ -729,7 +760,7 @@ def _save_figure_pdf_and_png(
     pdf_path = out_dir / f"{stem}.pdf"
     need_pdf = "pdf" in fmt_set or "png" in fmt_set
     if need_pdf:
-        fig.savefig(pdf_path, facecolor="white")
+        fig.savefig(pdf_path, facecolor="white", bbox_inches="tight", pad_inches=0.02)
 
     saved: list[Path] = []
     for ext in fmt_set:
@@ -744,10 +775,10 @@ def _save_figure_pdf_and_png(
                     pix = doc[0].get_pixmap(dpi=png_dpi, alpha=False)
                     pix.save(out_path)
             except ImportError:
-                fig.savefig(out_path, dpi=png_dpi, facecolor="white")
+                fig.savefig(out_path, dpi=png_dpi, facecolor="white", bbox_inches="tight", pad_inches=0.02)
             saved.append(out_path)
         else:
-            fig.savefig(out_path, dpi=png_dpi, facecolor="white")
+            fig.savefig(out_path, dpi=png_dpi, facecolor="white", bbox_inches="tight", pad_inches=0.02)
             saved.append(out_path)
 
     if "pdf" not in fmt_set and pdf_path.exists():
@@ -768,13 +799,14 @@ def plot_consensus_manifold(
     formats: Sequence[str] = ("png", "pdf"),
     model_meta: dict[str, tuple[str, str]] = MODEL_TASK_AND_DOMAIN,
 ) -> list[Path]:
-    """Plot 6.6-in stand-alone DISTATIS consensus map with compact legend outside below."""
-    fig, ax = plt.subplots(figsize=(6.6, 4.4))
+    """Plot 6.6-in stand-alone DISTATIS consensus map with in-plot legend."""
+    del alpha, cohorts
+    fig, ax = plt.subplots(figsize=(6.6, 4.0))
 
     _draw_clade_convex_hulls(ax, consensus, encoders, common_clades)
 
     for i, enc in enumerate(encoders):
-        task, _ = model_meta.get(enc, ("ssl", "o"))
+        task, _ = model_meta.get(enc, ("self-distillation", "o"))
         color = TASK_COLORS.get(task, "#64748b")
         pts = np.array([p[i] for p in partial])
         ax.scatter(pts[:, 0], pts[:, 1], color=color, s=8, alpha=0.45, edgecolors="none", zorder=3)
@@ -801,20 +833,20 @@ def plot_consensus_manifold(
             )
 
     all_pts = np.vstack([consensus, *partial]) if partial else consensus
-    x_span, y_span = _set_equal_bounds(ax, all_pts, pad_frac=0.07)
+    x_span, y_span = _set_equal_bounds(ax, all_pts, pad_frac=0.06)
     fig_w = 6.6
-    left_frac, right_frac = 0.095, 0.985
+    left_frac, right_frac = 0.085, 0.99
     ax_w = fig_w * (right_frac - left_frac)
     ax_h = ax_w * (y_span / max(x_span, 1e-6))
-    legend_h = 1.32
-    top_margin = 0.08
-    fig_h = ax_h + legend_h + top_margin
+    bottom_margin = 0.36
+    top_margin = 0.05
+    fig_h = ax_h + bottom_margin + top_margin
     fig.set_size_inches(fig_w, fig_h)
     fig.subplots_adjust(
         left=left_frac,
         right=right_frac,
         top=1.0 - top_margin / fig_h,
-        bottom=legend_h / fig_h,
+        bottom=bottom_margin / fig_h,
     )
 
     _draw_model_points(ax, consensus, encoders, model_meta, size=44.0)
@@ -833,17 +865,58 @@ def plot_consensus_manifold(
         nbins=5,
     )
 
-    weights_str = ", ".join(f"{c.title} {w:.2f}" for c, w in zip(cohorts, alpha))
-    _add_compact_shared_legend(fig, y_bottom=0.22 / fig_h)
-    fig.text(
-        0.5,
-        0.04 / fig_h,
-        f"DISTATIS weights: {weights_str}",
-        ha="center",
-        va="bottom",
+    task_handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="none",
+            markerfacecolor=TASK_COLORS[key],
+            markeredgecolor="#0f172a",
+            markeredgewidth=0.55,
+            markersize=5.2,
+            label=label,
+        )
+        for key, label in TASK_LEGEND_ITEMS
+    ]
+    shape_handles = [
+        Line2D(
+            [0],
+            [0],
+            marker=marker,
+            color="none",
+            markerfacecolor="#94a3b8",
+            markeredgecolor="#0f172a",
+            markeredgewidth=0.55,
+            markersize=5.2,
+            label=label,
+        )
+        for marker, label in SHAPE_LEGEND_ITEMS
+    ]
+    unified_handles: list[Line2D] = [
+        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Pretraining\ objective\ (colour)}$"),
+        *task_handles,
+        Line2D([], [], linestyle="none", marker="", label=r"$\mathbf{Pretraining\ data\ (shape)}$"),
+        *shape_handles,
+        Line2D([], [], linestyle="none", marker="", label=""),
+        Line2D([], [], linestyle="none", marker="", label=""),
+    ]
+    leg = ax.legend(
+        handles=unified_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.57, 0.985),
+        ncol=2,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+        edgecolor="#cbd5e1",
         fontsize=7.0,
-        color="#334155",
+        labelspacing=0.22,
+        columnspacing=1.1,
+        handletextpad=0.35,
+        borderpad=0.35,
     )
+    leg.get_frame().set_linewidth(0.5)
     return _save_figure_pdf_and_png(
         fig, out_dir, f"consensus_distatis_{measure_slug}", formats=formats
     )
@@ -864,21 +937,22 @@ def plot_cohort_maps_4panel(
     xmax, ymax = all_pts.max(axis=0)
     raw_x = float(max(xmax - xmin, 1e-3))
     raw_y = float(max(ymax - ymin, 1e-3))
-    pad = 0.09 * max(raw_x, raw_y)
-    left_pad = 0.22 * max(raw_x, raw_y)
+    pad = 0.06 * max(raw_x, raw_y)
+    left_pad = 0.14 * max(raw_x, raw_y)
+    bottom_pad = 0.14 * max(raw_x, raw_y)
     xlim = (float(xmin) - left_pad, float(xmax) + pad)
-    ylim = (float(ymin) - pad, float(ymax) + pad)
+    ylim = (float(ymin) - bottom_pad, float(ymax) + pad)
     x_span = xlim[1] - xlim[0]
     y_span = ylim[1] - ylim[0]
 
     fig_w = 6.6
-    left_frac, right_frac = 0.09, 0.985
-    wspace = 0.14
+    left_frac, right_frac = 0.085, 0.99
+    wspace = 0.12
     panel_w = fig_w * (right_frac - left_frac) / (2.0 + wspace)
     panel_h = panel_w * (y_span / max(x_span, 1e-6))
-    legend_h = 1.44
-    top_margin = 0.28
-    mid_gap = 0.70
+    legend_h = 1.05
+    top_margin = 0.22
+    mid_gap = 0.28
     fig_h = 2.0 * panel_h + mid_gap + legend_h + top_margin
 
     fig, axes = plt.subplots(2, 2, figsize=(fig_w, fig_h))
@@ -942,17 +1016,19 @@ def plot_cohort_maps_4panel(
             color="#0f172a",
         )
         ax.text(
-            0.5,
-            -0.235 if is_bottom else -0.135,
-            f"Stress-1 = {res.stress_1:.3f},  k=5 Trust. = {res.trustworthiness_k5:.2f},  Cont. = {res.continuity_k5:.2f}",
+            0.025,
+            0.025,
+            f"Stress-1 = {res.stress_1:.3f}, k=5 Trust. = {res.trustworthiness_k5:.2f}, Cont. = {res.continuity_k5:.2f}",
             transform=ax.transAxes,
             fontsize=7.0,
-            ha="center",
-            va="top",
+            ha="left",
+            va="bottom",
             color="#334155",
+            bbox={"boxstyle": "round,pad=0.12", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
+            zorder=7,
         )
 
-    _add_compact_shared_legend(fig, y_bottom=0.04 / fig_h)
+    _add_compact_shared_legend(fig, y_bottom=0.02 / fig_h)
 
     return _save_figure_pdf_and_png(
         fig, out_dir, f"cohort_maps_4panel_{measure_slug}", formats=formats
@@ -967,7 +1043,7 @@ def plot_cohort_shepard_4panel(
     formats: Sequence[str] = ("png", "pdf"),
 ) -> list[Path]:
     """Plot 4-panel (a-d) appendix figure of Shepard diagrams (points + monotone fit)."""
-    fig, axes = plt.subplots(2, 2, figsize=(6.6, 5.9))
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 4.8))
     panel_letters = ["(a)", "(b)", "(c)", "(d)"]
     triu = np.triu_indices(len(encoders), k=1)
 
@@ -1031,7 +1107,7 @@ def plot_cohort_shepard_4panel(
         handles,
         labels,
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.015),
+        bbox_to_anchor=(0.5, 0.005),
         ncol=2,
         frameon=False,
         columnspacing=1.8,
@@ -1039,11 +1115,11 @@ def plot_cohort_shepard_4panel(
     )
     fig.subplots_adjust(
         left=0.09,
-        right=0.98,
-        top=0.94,
-        bottom=0.16,
+        right=0.985,
+        top=0.95,
+        bottom=0.13,
         wspace=0.18,
-        hspace=0.28,
+        hspace=0.20,
     )
 
     return _save_figure_pdf_and_png(

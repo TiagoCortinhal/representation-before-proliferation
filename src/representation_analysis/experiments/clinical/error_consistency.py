@@ -23,7 +23,11 @@ import numpy as np
 from scipy.stats import pearsonr, rankdata
 
 from ...config import Config
-from ...config.frozen import check_neighbourhood_rule, measure_neighbourhood
+from ...config.frozen import (
+    CANONICAL_K_FRACTION,
+    check_neighbourhood_rule,
+    measure_neighbourhood,
+)
 from ...config.runtime import realised_threads, thread_pool_value
 from ..capacity.resnet_series import MEASURES, PANEL_ENCODERS
 from ..segmentation.analyzer import SegmentationTransferAnalyzer
@@ -50,12 +54,14 @@ class ClassificationErrorConsistencyAnalyzer:
         min_stratum_units: int = MIN_STRATUM_UNITS,
         bootstrap_draws: int = 2000,
         permutations: int = 2000,
+        k_fraction: float = CANONICAL_K_FRACTION,
     ) -> None:
         self.config = config or Config()
         self.encoders = tuple(encoders)
         self.min_stratum_units = int(min_stratum_units)
         self.bootstrap_draws = int(bootstrap_draws)
         self.permutations = int(permutations)
+        self.k_fraction = float(k_fraction)
         self.seg_analyzer = SegmentationTransferAnalyzer(
             self.config, encoders=self.encoders, boot_draws=self.bootstrap_draws
         )
@@ -167,10 +173,14 @@ class ClassificationErrorConsistencyAnalyzer:
             ),
         }
 
-        hood = measure_neighbourhood(n_units, "mutual_knn")
+        hood = measure_neighbourhood(
+            n_units, "mutual_knn", fraction=self.k_fraction
+        )
         k_val = int(hood["k"]) if hood.get("estimable") else 0
         rule_small_k = k_mode == "rule" and k_val < 2
-        hood_ck = measure_neighbourhood(n_units, "cknna")
+        hood_ck = measure_neighbourhood(
+            n_units, "cknna", fraction=self.k_fraction
+        )
         if k_mode == "rule":
             k_used = k_val
             rep_measures = self.seg_analyzer.four_measures_on_subsets(
@@ -183,17 +193,24 @@ class ClassificationErrorConsistencyAnalyzer:
                 if rule_small_k
                 else {}
             )
+            prov_ov = (
+                None
+                if self.k_fraction == CANONICAL_K_FRACTION
+                else f"provisional k = max(round({self.k_fraction}*n), k_min)"
+            )
             k_guards = [
                 check_neighbourhood_rule(
                     n_units,
                     "mutual_knn",
                     k_used,
+                    override=prov_ov,
                     where="ClassificationErrorConsistencyAnalyzer mutual_knn",
                 ),
                 check_neighbourhood_rule(
                     n_units,
                     "cknna",
                     int(hood_ck["k"]) if rule_small_k else k_used,
+                    override=prov_ov,
                     where="ClassificationErrorConsistencyAnalyzer cknna",
                 ),
             ]
@@ -545,8 +562,9 @@ class SegmentationErrorConsistencyAnalyzer:
             for p in pairs
         }
 
-        hood = measure_neighbourhood(n_images, "mutual_knn")
-        hood_ck = measure_neighbourhood(n_images, "cknna")
+        frac = self.cls_analyzer.k_fraction
+        hood = measure_neighbourhood(n_images, "mutual_knn", fraction=frac)
+        hood_ck = measure_neighbourhood(n_images, "cknna", fraction=frac)
         k_img = int(hood["k"])
         k_ck = int(hood_ck["k"])
         rep_img = self.cls_analyzer.seg_analyzer.four_measures_on_subsets(
@@ -558,17 +576,24 @@ class SegmentationErrorConsistencyAnalyzer:
                     features_by_encoder, k_ck, spectral=False
                 )["cknna"]
             )
+        prov_ov = (
+            None
+            if frac == CANONICAL_K_FRACTION
+            else f"provisional k = max(round({frac}*n), k_min)"
+        )
         k_guards = [
             check_neighbourhood_rule(
                 n_images,
                 "mutual_knn",
                 k_img,
+                override=prov_ov,
                 where="SegmentationErrorConsistencyAnalyzer image mutual_knn",
             ),
             check_neighbourhood_rule(
                 n_images,
                 "cknna",
                 k_ck,
+                override=prov_ov,
                 where="SegmentationErrorConsistencyAnalyzer image cknna",
             ),
         ]

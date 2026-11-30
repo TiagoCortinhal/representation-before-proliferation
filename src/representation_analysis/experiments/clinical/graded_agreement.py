@@ -63,6 +63,7 @@ class GradedAgreementAnalyzer:
         bootstrap_draws: int = DEFAULT_BOOTSTRAP_DRAWS,
         permutations: int = DEFAULT_PERMUTATIONS,
         shuffles: int = DEFAULT_SHUFFLES,
+        k_fraction: float = CANONICAL_K_FRACTION,
     ) -> None:
         self.config = config or Config()
         self.encoders = tuple(encoders)
@@ -70,6 +71,7 @@ class GradedAgreementAnalyzer:
         self.bootstrap_draws = int(bootstrap_draws)
         self.permutations = int(permutations)
         self.shuffles = int(shuffles)
+        self.k_fraction = float(k_fraction)
 
     _RAW_KNN_CACHE: dict[tuple[int, int, int], tuple[np.ndarray, int]] = {}
 
@@ -712,7 +714,9 @@ class GradedAgreementAnalyzer:
         rng = np.random.default_rng(seed)
         encs = list(self.encoders)
         n_units = int(len(groups))
-        hood = measure_neighbourhood(n_units, "mutual_knn")
+        hood = measure_neighbourhood(
+            n_units, "mutual_knn", fraction=self.k_fraction
+        )
         k_rule = int(hood["k"]) if hood.get("estimable") else 0
 
         rec: dict[str, Any] = {
@@ -721,7 +725,8 @@ class GradedAgreementAnalyzer:
             "n_patients": int(len(np.unique(groups))),
             "encoders": encs,
             "k_rule": k_rule,
-            "k_rule_value": float(CANONICAL_K_FRACTION * n_units),
+            "k_fraction": float(self.k_fraction),
+            "k_rule_value": float(self.k_fraction * n_units),
             "stratum_names": stratum_names,
             "correctness_distribution": {
                 str(int(v)) if float(v).is_integer() else str(v): int(
@@ -762,9 +767,14 @@ class GradedAgreementAnalyzer:
                     where=f"graded_agreement {arm_name} arm",
                     override=(
                         None
-                        if arm_name == "k_rule"
+                        if (
+                            arm_name == "k_rule"
+                            and self.k_fraction == CANONICAL_K_FRACTION
+                        )
                         else (
-                            "pre-specified secondary arm k = 5 (test plan 12 Nov), "
+                            f"provisional k = max(round({self.k_fraction}*n), 1)"
+                            if arm_name == "k_rule"
+                            else "pre-specified secondary arm k = 5 (test plan 12 Nov), "
                             "reported beside the rule's k, no verdict"
                         )
                     ),

@@ -20,7 +20,11 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from ...config import Config
-from ...config.frozen import check_neighbourhood_rule, measure_neighbourhood
+from ...config.frozen import (
+    CANONICAL_K_FRACTION,
+    check_neighbourhood_rule,
+    measure_neighbourhood,
+)
 from ...config.runtime import realised_threads, thread_pool_value
 from ..capacity.resnet_series import PANEL_ENCODERS
 from .graded_agreement import GradedAgreementAnalyzer
@@ -67,10 +71,16 @@ class MatchedCellSegmentationAnalyzer:
         """Compute cell-level mutual k-NN agreement and average per image."""
         encs = list(self.encoders)
         n_cells = int(len(cell_exclusion_ids))
-        hood = measure_neighbourhood(n_cells, "mutual_knn")
+        frac = self.graded.k_fraction
+        hood = measure_neighbourhood(n_cells, "mutual_knn", fraction=frac)
         k_cell = int(hood["k"]) if hood.get("estimable") else 0
+        prov_ov = (
+            None
+            if frac == CANONICAL_K_FRACTION
+            else f"provisional k = max(round({frac}*n), 1)"
+        )
         guard = check_neighbourhood_rule(
-            n_cells, "mutual_knn", k_cell, where=where_label
+            n_cells, "mutual_knn", k_cell, override=prov_ov, where=where_label
         )
         nbrs_by_enc = {
             enc: self.graded.knn_excluding_groups(
@@ -282,10 +292,20 @@ class MatchedCellSegmentationAnalyzer:
         c_fair_cont = -rel_err.mean(axis=0)
         correct_fair = {e: rel_err[i] < med_err for i, e in enumerate(encs)}
 
-        hood_i = measure_neighbourhood(n_images, "mutual_knn")
+        frac = self.graded.k_fraction
+        hood_i = measure_neighbourhood(n_images, "mutual_knn", fraction=frac)
         k_img = int(hood_i["k"])
+        prov_ov = (
+            None
+            if frac == CANONICAL_K_FRACTION
+            else f"provisional k = max(round({frac}*n), 1)"
+        )
         kg_img = check_neighbourhood_rule(
-            n_images, "mutual_knn", k_img, where="matched_segmentation image-level"
+            n_images,
+            "mutual_knn",
+            k_img,
+            override=prov_ov,
+            where="matched_segmentation image-level",
         )
         nbrs_img = {
             e: self.graded.knn_excluding_groups(
