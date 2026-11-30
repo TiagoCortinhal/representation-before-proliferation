@@ -13,13 +13,13 @@ from typing import Any, Sequence
 import numpy as np
 from scipy.stats import spearmanr
 
-from ...paper.models import PANEL_18
+from ...paper.models import MODELS
 
-PANEL: tuple[str, ...] = tuple(m.name for m in PANEL_18)
+PANEL: tuple[str, ...] = tuple(m.name for m in MODELS)
 
-FAMILY_ARCH: dict[str, str] = {m.name: m.architecture for m in PANEL_18}
-FAMILY_OBJ: dict[str, str] = {m.name: m.objective for m in PANEL_18}
-FAMILY_DOM: dict[str, str] = {m.name: m.domain for m in PANEL_18}
+FAMILY_ARCH: dict[str, str] = {m.name: m.architecture for m in MODELS}
+FAMILY_OBJ: dict[str, str] = {m.name: m.objective for m in MODELS}
+FAMILY_DOM: dict[str, str] = {m.name: m.domain for m in MODELS}
 
 _RAW_LINEAGE: tuple[tuple[str, str], ...] = (
     ("DINOv2", "DINOv2-B"),

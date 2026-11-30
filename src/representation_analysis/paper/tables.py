@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Load paper18 records and compute summary tables."""
+"""Load reference result records and compute summary tables."""
 
 from __future__ import annotations
 
@@ -13,23 +13,23 @@ from typing import Any
 
 import numpy as np
 
-from .models import COHORTS_18, ModelRegistry, default_model_registry
+from .models import COHORTS, ModelRegistry, default_model_registry
 
 
-class PaperResultsLoader:
-    """Clean accessor for the canonical paper18 JSON records."""
+class ResultsLoader:
+    """Accessor for reference result records under `results/reference/`."""
 
     def __init__(
         self,
-        paper_dir: Path,
+        results_dir: Path,
         model_registry: ModelRegistry | None = None,
     ) -> None:
-        self.paper_dir = Path(paper_dir)
+        self.results_dir = Path(results_dir)
         self.model_registry = model_registry or default_model_registry()
 
     def load_json(self, filename: str) -> dict[str, Any]:
-        """Load a JSON record from `results/paper18/`."""
-        return json.loads((self.paper_dir / filename).read_text())
+        """Load a JSON record from `results_dir`."""
+        return json.loads((self.results_dir / filename).read_text())
 
     def pretraining_contrasts(
         self,
@@ -38,15 +38,15 @@ class PaperResultsLoader:
         bootstrap_draws: int = 2000,
         seed: int = 0,
     ) -> dict[str, dict[str, Any]]:
-        """Reproduce Tables 3 and 4 across all cohorts with model-level bootstrap CIs."""
+        """Reproduce group contrasts across cohorts with model-level bootstrap CIs."""
         us_domains = {"ultrasound", "fetal-ultrasound"}
         nb_domains = {"natural", "biomedical"}
         rng = np.random.default_rng(seed)
         draws = [rng.integers(0, len(self.model_registry.names), len(self.model_registry.names)) for _ in range(bootstrap_draws)]
 
         out: dict[str, dict[str, Any]] = {}
-        for c in COHORTS_18:
-            rec = self.load_json(f"p18_pair_matrices_wholeview_{c.key}.json")
+        for c in COHORTS:
+            rec = self.load_json(f"pair_matrices_{c.key}.json")
             models = rec["models"]
             mat = np.asarray(rec["matrices"][measure]["calibrated"], dtype=float)
             contrasts = {
@@ -85,12 +85,12 @@ class PaperResultsLoader:
         return out
 
     def calibration_summary(self) -> dict[str, dict[str, dict[str, float]]]:
-        """Reproduce Table 5 (mean similarity before and after calibration)."""
+        """Reproduce mean similarity before and after permutation calibration."""
         out: dict[str, dict[str, dict[str, float]]] = {}
         for cohort in ("FETAL_PLANES", "HC18"):
-            rec = self.load_json(f"p18_pair_matrices_wholeview_{cohort}.json")
-            dec = self.load_json(f"p18_deconf_wholeview_{cohort}.json")["matrices_18"]["values"]
-            iu = np.triu_indices(18, 1)
+            rec = self.load_json(f"pair_matrices_{cohort}.json")
+            dec = self.load_json(f"deconfounded_cka_{cohort}.json")["matrices_18"]["values"]
+            iu = np.triu_indices(len(rec["models"]), 1)
             out[cohort] = {
                 "deconfounded_cka": {
                     "before": float(np.mean(np.asarray(dec["dcka_debiased_raw"])[iu])),

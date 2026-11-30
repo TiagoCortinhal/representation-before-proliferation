@@ -1,6 +1,6 @@
 # Do Foundation Models Converge to the Same Representation of Fetal Ultrasound?
 
-Code and summary records for reproducing the 18-model fetal ultrasound representation study across `FETAL_PLANES`, `HC18`, `UCL`, and `AFRICAN`, and placing or evaluating additional models and similarity metrics.
+Code and reference records for reproducing the 18-model fetal ultrasound representation study across `FETAL_PLANES`, `HC18`, `UCL`, and `AFRICAN`, and placing or evaluating additional models and similarity metrics.
 
 ## Setup
 
@@ -17,16 +17,16 @@ pip install -e ".[encoders]"
 ## Reproducing Paper Results
 
 ```bash
-# Summary tables (Tables 3-5) from results/paper18/
-python scripts/paper18/reproduce_paper_values.py
+# Summary tables (Tables 3-5) from results/reference/
+python scripts/reproduce_tables.py
 
 # Cross-cohort MDS, DISTATIS consensus, and Shepard figures (Figures 2 and 4)
-python scripts/plot_trained18_manifolds.py
+python scripts/plot_manifolds.py
 
 # Section summaries
-python scripts/paper18/01_agreement_and_controls.py --summarize-only
-python scripts/paper18/02_probes_and_segmentation.py --summarize-only
-python scripts/paper18/03_error_agreement.py --summarize-only
+python scripts/summarize_agreement.py --summarize-only
+python scripts/summarize_probes_and_segmentation.py --summarize-only
+python scripts/summarize_error_agreement.py --summarize-only
 ```
 
 ## Placing a New Model
@@ -34,7 +34,7 @@ python scripts/paper18/03_error_agreement.py --summarize-only
 Given image embeddings `(N, D)` aligned to one of the four cohort bundles (`FETAL_PLANES`, `HC18`, `UCL`, or `AFRICAN`):
 
 ```bash
-python scripts/paper18/place_new_model.py \
+python scripts/place_model.py \
     --bundle-dir /path/to/embeddings_bundle \
     --cohort FETAL_PLANES \
     --model-name CandidateModel \

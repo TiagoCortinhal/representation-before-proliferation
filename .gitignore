@@ -5,7 +5,6 @@ __pycache__/
 *.egg-info/
 build/
 dist/
-results_refactor/
 results/
 
 # Embedding caches, masks and frame lists live in data/ but are not source.

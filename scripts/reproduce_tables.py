@@ -3,19 +3,19 @@
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""CLI wrapper for `representation_analysis.paper.PaperResultsLoader` (Tables 3, 4, 5)."""
+"""Print Tables 3-5 from `results/reference/`."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
-from representation_analysis.paper import PaperResultsLoader
+from representation_analysis.paper import ResultsLoader
 
 
 def main() -> int:
-    root = Path(os.environ.get("REFACTOR_ROOT", Path(__file__).resolve().parents[2]))
-    loader = PaperResultsLoader(root / "results" / "paper18")
+    root = Path(os.environ.get("REPR_ROOT", Path(__file__).resolve().parents[1]))
+    loader = ResultsLoader(root / "results" / "reference")
 
     print("=== Tables 3 & 4: Procrustes Pretraining Group Contrasts ===")
     for cohort, contrasts in loader.pretraining_contrasts().items():

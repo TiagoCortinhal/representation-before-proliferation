@@ -3,7 +3,9 @@
 # Copyright (c) 2026 Tiago Cortinhal <tiagofilipe.fernandes@usc.es>,
 #                     <tiago.cortinhal@icloud.com>
 
-"""Extensible classes for the 18-model fetal ultrasound representation paper."""
+"""Extensible study interfaces for models, similarity metrics, placement, and tables."""
+
+from __future__ import annotations
 
 from .metrics import (
     CKNNAMetric,
@@ -17,31 +19,35 @@ from .metrics import (
     default_metric_registry,
 )
 from .models import (
-    COHORTS_18,
-    PANEL_18,
+    COHORTS,
+    MODEL_NAMES,
+    MODELS,
+    RANDOM_INIT_MODELS,
     CohortSpec,
     ModelRegistry,
     ModelSpec,
     default_model_registry,
 )
 from .placement import ModelPlacer
-from .tables import PaperResultsLoader
+from .tables import ResultsLoader
 
 __all__ = [
     "CKNNAMetric",
-    "COHORTS_18",
+    "COHORTS",
     "CohortSpec",
     "DebiasedCKAMetric",
     "DeconfoundedCKAMetric",
+    "MODEL_NAMES",
+    "MODELS",
     "MetricRegistry",
     "ModelPlacer",
     "ModelRegistry",
     "ModelSpec",
     "MutualKNNMetric",
-    "PANEL_18",
-    "PaperResultsLoader",
     "PermutationCalibrator",
     "ProcrustesMetric",
+    "RANDOM_INIT_MODELS",
+    "ResultsLoader",
     "SimilarityMetric",
     "default_metric_registry",
     "default_model_registry",

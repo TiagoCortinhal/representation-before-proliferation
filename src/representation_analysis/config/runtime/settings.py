@@ -12,10 +12,10 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
-DATA_VARIABLE = "ACQAUDIT_DATA"
-CACHE_VARIABLE = "ACQAUDIT_CACHE"
-RESULTS_VARIABLE = "REFACTOR_RESULTS"
-FRAMES_VARIABLE = "ACQAUDIT_FRAMES"
+DATA_VARIABLE = "REPR_DATA"
+CACHE_VARIABLE = "REPR_CACHE"
+RESULTS_VARIABLE = "REPR_RESULTS"
+FRAMES_VARIABLE = "REPR_FRAMES"
 
 RAW_FETAL_PLANES_CACHE = "fp_emb"
 """The unmasked cache, by name, for the one arm that needs it. Never a default."""
@@ -56,9 +56,7 @@ class Paths:
     data: Path = field(default_factory=lambda: required_path(DATA_VARIABLE))
     cache: Path = field(default_factory=lambda: required_path(CACHE_VARIABLE))
     results: Path = field(
-        default_factory=lambda: Path(
-            os.environ.get(RESULTS_VARIABLE, "results_refactor")
-        )
+        default_factory=lambda: Path(os.environ.get(RESULTS_VARIABLE, "results"))
     )
     frames: Path | None = field(
         default_factory=lambda: (
@@ -221,8 +219,8 @@ class Paths:
         """A result of the original tree."""
         return self.cache / name
 
-    def refactor_result(self, module: str, name: str) -> Path:
-        """Where this tree writes. The gate reads only below here."""
+    def study_result(self, module: str, name: str) -> Path:
+        """Return output path under `results/<module>/<name>`."""
         return self.results / module / name
 
     def label(self, cache: Path | str) -> str:
@@ -241,7 +239,7 @@ class Paths:
 
 
 ALLOWED_HOSTS: tuple[str, ...] = ()
-HOST_VARIABLE = "ACQAUDIT_ALLOW_HOST"
+HOST_VARIABLE = "REPR_ALLOW_HOST"
 
 
 def host_allowed(hostname: str | None = None) -> bool:

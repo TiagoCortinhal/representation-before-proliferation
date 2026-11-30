@@ -10,8 +10,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-DATA_VARIABLE = "ACQAUDIT_DATA"
-CACHE_VARIABLE = "ACQAUDIT_CACHE"
+DATA_VARIABLE = "REPR_DATA"
+CACHE_VARIABLE = "REPR_CACHE"
 
 
 def _registry() -> dict:

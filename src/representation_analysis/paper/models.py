@@ -35,7 +35,7 @@ class CohortSpec:
     k_nn: int
 
 
-PANEL_18: tuple[ModelSpec, ...] = (
+MODELS: tuple[ModelSpec, ...] = (
     ModelSpec("FetalCLIP", "ViT-L/14", "language-image", "fetal-ultrasound", 1024, "CLIP ViT-L/14"),
     ModelSpec("DINOv2", "ViT-S/14", "self-distillation", "natural", 384, "DINOv2 ViT-g/14"),
     ModelSpec("DINOv2-B", "ViT-B/14", "self-distillation", "natural", 768, "DINOv2 ViT-g/14"),
@@ -56,10 +56,10 @@ PANEL_18: tuple[ModelSpec, ...] = (
     ModelSpec("SonoCLIP", "ViT-L/14", "language-image", "fetal-ultrasound", 1024, "CLIP ViT-L/14, 336 px"),
 )
 
-MODEL_NAMES_18: tuple[str, ...] = tuple(m.name for m in PANEL_18)
-RANDOM_INIT_17: tuple[str, ...] = tuple(m.name for m in PANEL_18 if m.has_random_init)
+MODEL_NAMES: tuple[str, ...] = tuple(m.name for m in MODELS)
+RANDOM_INIT_MODELS: tuple[str, ...] = tuple(m.name for m in MODELS if m.has_random_init)
 
-COHORTS_18: tuple[CohortSpec, ...] = (
+COHORTS: tuple[CohortSpec, ...] = (
     CohortSpec("FETAL_PLANES", "FETAL PLANES", 4632, 1062, 1062, 11),
     CohortSpec("HC18", "HC18", 999, 806, 806, 8),
     CohortSpec("UCL", "UCL", 424, 51, 424, 4),
@@ -68,9 +68,9 @@ COHORTS_18: tuple[CohortSpec, ...] = (
 
 
 class ModelRegistry:
-    """Mutable registry of models, pre-populated with PANEL_18 and extensible at runtime."""
+    """Mutable registry of models, pre-populated with `MODELS`."""
 
-    def __init__(self, models: tuple[ModelSpec, ...] = PANEL_18) -> None:
+    def __init__(self, models: tuple[ModelSpec, ...] = MODELS) -> None:
         self._models: dict[str, ModelSpec] = {m.name: m for m in models}
 
     def register(self, spec: ModelSpec, *, overwrite: bool = False) -> None:
@@ -80,12 +80,12 @@ class ModelRegistry:
         self._models[spec.name] = spec
 
     def get(self, name: str) -> ModelSpec:
-        """Return the ModelSpec for `name`."""
+        """Return the `ModelSpec` for `name`."""
         return self._models[name]
 
     @property
     def names(self) -> tuple[str, ...]:
-        """Return registered model names in insertion order."""
+        """Registered model names in insertion order."""
         return tuple(self._models.keys())
 
     def by_objective(self, objective: str) -> tuple[ModelSpec, ...]:
@@ -98,5 +98,5 @@ class ModelRegistry:
 
 
 def default_model_registry() -> ModelRegistry:
-    """Return a fresh ModelRegistry seeded with the 18 paper models."""
-    return ModelRegistry(PANEL_18)
+    """Return a fresh `ModelRegistry` seeded with `MODELS`."""
+    return ModelRegistry(MODELS)

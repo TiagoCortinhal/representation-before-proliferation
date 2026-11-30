@@ -9,23 +9,26 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
+from pathlib import Path
 
-from panel18 import COHORTS_18, PANEL_18, repo_root
+from representation_analysis.paper import COHORTS, MODELS
 
 
-def build_paper_tables_summary(paper_dir) -> dict[str, object]:
+def build_tables_summary(reference_dir: Path) -> dict[str, object]:
     """Collect model specs, cohort specs, and manifold quality metrics."""
-    mq = json.loads((paper_dir / "wv_manifold_quality.json").read_text())["results"]["today_raw"]
+    mq_data = json.loads((reference_dir / "manifold_quality.json").read_text())["results"]
+    raw_block = next(iter(mq_data.values()))
     return {
-        "table1_models": [m.__dict__ for m in PANEL_18],
-        "cohorts": [c.__dict__ for c in COHORTS_18],
-        "manifold_quality_today_raw": {
+        "models": [m.__dict__ for m in MODELS],
+        "cohorts": [c.__dict__ for c in COHORTS],
+        "manifold_quality": {
             c: {k: v for k, v in cv.items() if k != "coords_2d"}
-            for c, cv in mq["per_cohort"].items()
+            for c, cv in raw_block["per_cohort"].items()
         },
-        "common_groups_all_four_cohorts": mq["common_groups_all_four_cohorts"],
+        "common_groups_all_four_cohorts": raw_block["common_groups_all_four_cohorts"],
     }
 
 
@@ -34,15 +37,15 @@ def main() -> int:
     parser.add_argument("--with-manifolds", action="store_true", help="Regenerate manifold figures.")
     args = parser.parse_args()
 
-    root = repo_root()
-    paper_dir = root / "results" / "paper18"
-    summary = build_paper_tables_summary(paper_dir)
-    out_path = paper_dir / "paper_tables_summary.json"
+    root = Path(os.environ.get("REPR_ROOT", Path(__file__).resolve().parents[1]))
+    reference_dir = root / "results" / "reference"
+    summary = build_tables_summary(reference_dir)
+    out_path = reference_dir / "tables_summary.json"
     out_path.write_text(json.dumps(summary, indent=2) + "\n")
     print(f"Wrote {out_path}")
 
     if args.with_manifolds:
-        subprocess.run([sys.executable, str(root / "scripts" / "plot_trained18_manifolds.py")], check=True)
+        subprocess.run([sys.executable, str(root / "scripts" / "plot_manifolds.py")], check=True)
     return 0
 
 
