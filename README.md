@@ -2,7 +2,7 @@
 
 [![Paper](https://img.shields.io/badge/Paper-in%20preparation-orange.svg)](#citation)
 [![Data](https://img.shields.io/badge/Data-Google%20Drive-4285F4.svg?logo=googledrive&logoColor=white)](https://drive.google.com/drive/folders/10rlYivDffy8hC6PjB4Dyc47ncRaFjWps?usp=sharing)
-[![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://github.com/TiagoCortinhal/representation-before-proliferation/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 
