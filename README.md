@@ -26,7 +26,7 @@ pip install -e ".[encoders]"
 # Summary tables (Tables 3-5) from results/reference/
 python scripts/reproduce_tables.py
 
-# Cross-cohort MDS, DISTATIS consensus, and Shepard figures (Figures 2 and 4)
+# Cross-cohort MDS, DISTATIS consensus, and Shepard figures
 python scripts/plot_manifolds.py
 
 # Section summaries
