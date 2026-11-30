@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
 from .models import COHORTS, ModelRegistry, default_model_registry
+
+_ContrastFn = Callable[[str, str], bool]
 
 
 class ResultsLoader:
@@ -31,6 +33,51 @@ class ResultsLoader:
         """Load a JSON record from `results_dir`."""
         return json.loads((self.results_dir / filename).read_text())
 
+    def _contrast_predicates(self) -> dict[str, tuple[_ContrastFn, _ContrastFn]]:
+        us_domains = {"ultrasound", "fetal-ultrasound"}
+        nb_domains = {"natural", "biomedical"}
+        reg = self.model_registry
+        return {
+            "same_objective": (
+                lambda a, b: reg.get(a).objective == reg.get(b).objective,
+                lambda a, b: reg.get(a).objective != reg.get(b).objective,
+            ),
+            "same_data": (
+                lambda a, b: reg.get(a).domain == reg.get(b).domain,
+                lambda a, b: reg.get(a).domain != reg.get(b).domain,
+            ),
+            "us_vs_nat_bio": (
+                lambda a, b: reg.get(a).domain in us_domains and reg.get(b).domain in us_domains,
+                lambda a, b: reg.get(a).domain in nb_domains and reg.get(b).domain in nb_domains,
+            ),
+        }
+
+    @staticmethod
+    def _contrast_stats(
+        mat: np.ndarray,
+        models: list[str],
+        ing: _ContrastFn,
+        ref: _ContrastFn,
+        draws: list[np.ndarray],
+    ) -> dict[str, Any]:
+        n = len(models)
+        fg = [mat[i, j] for i in range(n) for j in range(i + 1, n) if ing(models[i], models[j])]
+        fr = [mat[i, j] for i in range(n) for j in range(i + 1, n) if ref(models[i], models[j])]
+        bs = []
+        for d in draws:
+            pairs = [(d[a], d[b]) for a in range(len(d)) for b in range(a + 1, len(d)) if d[a] != d[b]]
+            g = [mat[i, j] for i, j in pairs if ing(models[i], models[j])]
+            r = [mat[i, j] for i, j in pairs if ref(models[i], models[j])]
+            if g and r:
+                bs.append(float(np.mean(g) - np.mean(r)))
+        lo, hi = np.percentile(bs, [2.5, 97.5])
+        return {
+            "same": float(np.mean(fg)),
+            "different": float(np.mean(fr)),
+            "difference": float(np.mean(fg) - np.mean(fr)),
+            "ci95_models": [float(lo), float(hi)],
+        }
+
     def pretraining_contrasts(
         self,
         *,
@@ -39,49 +86,19 @@ class ResultsLoader:
         seed: int = 0,
     ) -> dict[str, dict[str, Any]]:
         """Reproduce group contrasts across cohorts with model-level bootstrap CIs."""
-        us_domains = {"ultrasound", "fetal-ultrasound"}
-        nb_domains = {"natural", "biomedical"}
         rng = np.random.default_rng(seed)
-        draws = [rng.integers(0, len(self.model_registry.names), len(self.model_registry.names)) for _ in range(bootstrap_draws)]
+        m = len(self.model_registry.names)
+        draws = [rng.integers(0, m, m) for _ in range(bootstrap_draws)]
+        predicates = self._contrast_predicates()
 
         out: dict[str, dict[str, Any]] = {}
         for c in COHORTS:
             rec = self.load_json(f"pair_matrices_{c.key}.json")
-            models = rec["models"]
             mat = np.asarray(rec["matrices"][measure]["calibrated"], dtype=float)
-            contrasts = {
-                "same_objective": (
-                    lambda a, b: self.model_registry.get(a).objective == self.model_registry.get(b).objective,
-                    lambda a, b: self.model_registry.get(a).objective != self.model_registry.get(b).objective,
-                ),
-                "same_data": (
-                    lambda a, b: self.model_registry.get(a).domain == self.model_registry.get(b).domain,
-                    lambda a, b: self.model_registry.get(a).domain != self.model_registry.get(b).domain,
-                ),
-                "us_vs_nat_bio": (
-                    lambda a, b: self.model_registry.get(a).domain in us_domains and self.model_registry.get(b).domain in us_domains,
-                    lambda a, b: self.model_registry.get(a).domain in nb_domains and self.model_registry.get(b).domain in nb_domains,
-                ),
+            out[c.key] = {
+                cname: self._contrast_stats(mat, rec["models"], ing, ref, draws)
+                for cname, (ing, ref) in predicates.items()
             }
-            out[c.key] = {}
-            for cname, (ing, ref) in contrasts.items():
-                fg = [mat[i, j] for i in range(len(models)) for j in range(i + 1, len(models)) if ing(models[i], models[j])]
-                fr = [mat[i, j] for i in range(len(models)) for j in range(i + 1, len(models)) if ref(models[i], models[j])]
-                obs = float(np.mean(fg) - np.mean(fr))
-                bs = []
-                for d in draws:
-                    pairs = [(d[a], d[b]) for a in range(len(d)) for b in range(a + 1, len(d)) if d[a] != d[b]]
-                    g = [mat[i, j] for i, j in pairs if ing(models[i], models[j])]
-                    r = [mat[i, j] for i, j in pairs if ref(models[i], models[j])]
-                    if g and r:
-                        bs.append(float(np.mean(g) - np.mean(r)))
-                lo, hi = np.percentile(bs, [2.5, 97.5])
-                out[c.key][cname] = {
-                    "same": float(np.mean(fg)),
-                    "different": float(np.mean(fr)),
-                    "difference": obs,
-                    "ci95_models": [float(lo), float(hi)],
-                }
         return out
 
     def calibration_summary(self) -> dict[str, dict[str, dict[str, float]]]:

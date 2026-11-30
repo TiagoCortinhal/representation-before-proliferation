@@ -11,6 +11,9 @@ from . import geometry
 from .geometry import (
     CohortManifoldResult,
     CohortSpec,
+    CrossCohortGeometry,
+    ManifoldLabelPlacer,
+    ManifoldPlotter,
     ManifoldStressDiagnostics,
     ModelManifoldAnalyzer,
     generate_manifold_suite,
@@ -19,6 +22,9 @@ from .geometry import (
 __all__ = [
     "CohortManifoldResult",
     "CohortSpec",
+    "CrossCohortGeometry",
+    "ManifoldLabelPlacer",
+    "ManifoldPlotter",
     "ManifoldStressDiagnostics",
     "ModelManifoldAnalyzer",
     "generate_manifold_suite",

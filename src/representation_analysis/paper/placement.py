@@ -74,6 +74,35 @@ class ModelPlacer:
         n_comp = min(self.pc_width, z.shape[0], z.shape[1])
         return PCA(n_components=n_comp, whiten=False, svd_solver="full").fit_transform(z)
 
+    def _build_context(self) -> dict[str, Any]:
+        context: dict[str, Any] = {
+            "k_mutual_knn": int(self.neighbourhood["k_mutual_knn"]),
+            "k_cknna": int(self.neighbourhood["k_cknna"]),
+        }
+        if self.has_deconf:
+            inp_150 = np.load(self.deconf_path).astype(np.float64)
+            context["input_features"] = inp_150
+            context["input_gram"] = centred_gram(inp_150)
+        return context
+
+    def _score_reference(
+        self,
+        cand_150: np.ndarray,
+        ref_name: str,
+        perms: list[np.ndarray],
+        context: dict[str, Any],
+    ) -> dict[str, Any]:
+        ref_150 = np.load(self.cohort_dir / "embeddings" / f"{ref_name}.view150.npy").astype(np.float64)
+        entry: dict[str, Any] = {"reference_model": ref_name}
+        for mname in self.metric_registry.names:
+            metric = self.metric_registry.get(mname)
+            if isinstance(metric, DeconfoundedCKAMetric) and not self.has_deconf:
+                continue
+            entry[mname] = self.calibrator.score_pair(
+                metric, cand_150, ref_150, permutations=perms, **context
+            )
+        return entry
+
     def place(
         self,
         new_embeddings: np.ndarray,
@@ -86,30 +115,12 @@ class ModelPlacer:
         n_sel = int(self.neighbourhood["n_selected"])
         rng = np.random.default_rng(self.calibrator.seed)
         perms = [rng.permutation(n_sel) for _ in range(self.calibrator.draws)]
+        context = self._build_context()
 
-        context: dict[str, Any] = {
-            "k_mutual_knn": int(self.neighbourhood["k_mutual_knn"]),
-            "k_cknna": int(self.neighbourhood["k_cknna"]),
-        }
-        if self.has_deconf:
-            inp_150 = np.load(self.deconf_path).astype(np.float64)
-            context["input_features"] = inp_150
-            context["input_gram"] = centred_gram(inp_150)
-
-        rows: list[dict[str, Any]] = []
-        for ref_name in self.model_registry.names:
-            ref_path = self.cohort_dir / "embeddings" / f"{ref_name}.view150.npy"
-            ref_150 = np.load(ref_path).astype(np.float64)
-            entry: dict[str, Any] = {"reference_model": ref_name}
-            for mname in self.metric_registry.names:
-                metric = self.metric_registry.get(mname)
-                if isinstance(metric, DeconfoundedCKAMetric) and not self.has_deconf:
-                    continue
-                entry[mname] = self.calibrator.score_pair(
-                    metric, cand_150, ref_150, permutations=perms, **context
-                )
-            rows.append(entry)
-
+        rows = [
+            self._score_reference(cand_150, ref_name, perms, context)
+            for ref_name in self.model_registry.names
+        ]
         if sort_by in self.metric_registry.names:
             rows.sort(key=lambda r: r[sort_by]["calibrated"], reverse=True)
 

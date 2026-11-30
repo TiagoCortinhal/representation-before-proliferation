@@ -11,12 +11,18 @@ from .manifold import ManifoldStressDiagnostics, ModelManifoldAnalyzer
 from .manifold_plots import (
     CohortManifoldResult,
     CohortSpec,
+    CrossCohortGeometry,
+    ManifoldLabelPlacer,
+    ManifoldPlotter,
     generate_manifold_suite,
 )
 
 __all__ = [
     "CohortManifoldResult",
     "CohortSpec",
+    "CrossCohortGeometry",
+    "ManifoldLabelPlacer",
+    "ManifoldPlotter",
     "ManifoldStressDiagnostics",
     "ModelManifoldAnalyzer",
     "generate_manifold_suite",

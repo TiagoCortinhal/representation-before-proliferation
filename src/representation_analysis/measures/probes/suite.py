@@ -214,51 +214,36 @@ class ProbeSuite:
             ),
         }
 
-    def scanner_shift(
-        self,
-        features: np.ndarray,
-        plane: np.ndarray,
-        scanner: np.ndarray,
-        patient: np.ndarray,
-    ) -> dict:
-        """Plane accuracy on held-out patients against unseen scanner."""
-        plane, scanner = np.asarray(plane), np.asarray(scanner)
-
+    def _patient_split_reference(
+        self, features: np.ndarray, plane: np.ndarray, scanner: np.ndarray, patient: np.ndarray
+    ) -> tuple[dict, dict]:
         pooled = np.empty_like(plane)
         per_fold = []
         for mask in self.folds(patient):
-            predicted = self.fit_linear(
-                features[~mask], plane[~mask]
-            ).predict(features[mask])
+            predicted = self.fit_linear(features[~mask], plane[~mask]).predict(features[mask])
             pooled[mask] = predicted
             per_fold.append(self.balanced_accuracy(plane[mask], predicted))
 
         reference_raw, planes_present = {}, {}
         for held in sorted(set(scanner.tolist())):
             rows = scanner == held
-            if not rows.any():
-                continue
-            reference_raw[held] = self.balanced_accuracy(
-                plane[rows], pooled[rows]
-            )
-            planes_present[held] = int(len(np.unique(plane[rows])))
+            if rows.any():
+                reference_raw[held] = self.balanced_accuracy(plane[rows], pooled[rows])
+                planes_present[held] = int(len(np.unique(plane[rows])))
         reference = {
-            "pooled_out_of_fold": self._plane_scales(
-                self.balanced_accuracy(plane, pooled)
-            ),
+            "pooled_out_of_fold": self._plane_scales(self.balanced_accuracy(plane, pooled)),
             "mean_over_folds": self._plane_scales(float(np.mean(per_fold))),
             "per_fold_raw": per_fold,
             "per_scanner_raw": reference_raw,
-            "per_scanner_corrected": {
-                name: self._plane_scales(value)["corrected"]
-                for name, value in reference_raw.items()
-            },
-            "mean_over_scanners": self._plane_scales(
-                float(np.mean(list(reference_raw.values())))
-            ),
+            "per_scanner_corrected": {n: self._plane_scales(v)["corrected"] for n, v in reference_raw.items()},
+            "mean_over_scanners": self._plane_scales(float(np.mean(list(reference_raw.values())))),
             "n_planes_present_per_scanner": planes_present,
         }
+        return reference, reference_raw
 
+    def _leave_one_scanner_out(
+        self, features: np.ndarray, plane: np.ndarray, scanner: np.ndarray
+    ) -> tuple[dict, dict]:
         unseen = np.empty_like(plane)
         covered = np.zeros(len(plane), dtype=bool)
         unseen_raw, sizes = {}, {}
@@ -266,70 +251,73 @@ class ProbeSuite:
             mask = scanner == held
             if mask.all() or not mask.any():
                 continue
-            predicted = self.fit_linear(
-                features[~mask], plane[~mask]
-            ).predict(features[mask])
+            predicted = self.fit_linear(features[~mask], plane[~mask]).predict(features[mask])
             unseen[mask] = predicted
             covered |= mask
             unseen_raw[held] = self.balanced_accuracy(plane[mask], predicted)
             sizes[held] = int(mask.sum())
         shift = {
-            "pooled_over_held_out_scanners": self._plane_scales(
-                self.balanced_accuracy(plane[covered], unseen[covered])
-            ),
-            "mean_over_held_out_scanners": self._plane_scales(
-                float(np.mean(list(unseen_raw.values())))
-            ),
+            "pooled_over_held_out_scanners": self._plane_scales(self.balanced_accuracy(plane[covered], unseen[covered])),
+            "mean_over_held_out_scanners": self._plane_scales(float(np.mean(list(unseen_raw.values())))),
             "per_held_out_scanner_raw": unseen_raw,
-            "per_held_out_scanner_corrected": {
-                name: self._plane_scales(value)["corrected"]
-                for name, value in unseen_raw.items()
-            },
+            "per_held_out_scanner_corrected": {n: self._plane_scales(v)["corrected"] for n, v in unseen_raw.items()},
             "n_rows_per_held_out_scanner": sizes,
         }
+        return shift, unseen_raw
+
+    def scanner_shift(
+        self,
+        features: np.ndarray,
+        plane: np.ndarray,
+        scanner: np.ndarray,
+        patient: np.ndarray,
+    ) -> dict:
+        """Plane accuracy on held-out patients versus unseen scanners."""
+        plane, scanner = np.asarray(plane), np.asarray(scanner)
+        reference, reference_raw = self._patient_split_reference(features, plane, scanner, patient)
+        shift, unseen_raw = self._leave_one_scanner_out(features, plane, scanner)
 
         def gap(left: str, right: str) -> dict:
-            return {
-                scale: reference[left][scale] - shift[right][scale]
-                for scale in ("raw", "corrected")
-            }
+            return {s: reference[left][s] - shift[right][s] for s in ("raw", "corrected")}
 
         decrease = {
-            "printed_pairing_pooled_minus_pooled": gap(
-                "pooled_out_of_fold", "pooled_over_held_out_scanners"
-            ),
-            "matched_mean_minus_mean": gap(
-                "mean_over_folds", "mean_over_held_out_scanners"
-            ),
-            "reference_pooled_minus_shift_mean": gap(
-                "pooled_out_of_fold", "mean_over_held_out_scanners"
-            ),
-            "per_scanner_matched_raw": {
-                held: reference_raw[held] - unseen_raw[held]
-                for held in unseen_raw
-                if held in reference_raw
-            },
-            "mean_per_scanner_matched": gap(
-                "mean_over_scanners", "mean_over_held_out_scanners"
-            ),
+            "printed_pairing_pooled_minus_pooled": gap("pooled_out_of_fold", "pooled_over_held_out_scanners"),
+            "matched_mean_minus_mean": gap("mean_over_folds", "mean_over_held_out_scanners"),
+            "reference_pooled_minus_shift_mean": gap("pooled_out_of_fold", "mean_over_held_out_scanners"),
+            "per_scanner_matched_raw": {h: reference_raw[h] - unseen_raw[h] for h in unseen_raw if h in reference_raw},
+            "mean_per_scanner_matched": gap("mean_over_scanners", "mean_over_held_out_scanners"),
         }
-        return {
-            "reference_patient_split": reference,
-            "unseen_scanner": shift,
-            "decrease": decrease,
-        }
+        return {"reference_patient_split": reference, "unseen_scanner": shift, "decrease": decrease}
 
     @staticmethod
     def neighbours(
         rows: np.ndarray, patient: np.ndarray, k: int = NEIGHBOUR_K
     ) -> tuple[np.ndarray, np.ndarray]:
-        """The k nearest frames of a DIFFERENT patient, and same-patient hit count."""
+        """The k nearest frames of a different patient, and same-patient hit count."""
         return _neighbours(rows, patient, k=k)
 
     @staticmethod
     def _vote(found: np.ndarray, values: np.ndarray) -> np.ndarray:
         """Majority label among neighbours with deterministic tie-break."""
         return _vote_neighbours(found, values)
+
+    def _factor_neighbourhood(self, found: np.ndarray, patient: np.ndarray, target: str, values: np.ndarray) -> dict:
+        classes = self.classes_of(target)
+        arr = np.asarray(values)
+        observed = float((arr[found] == arr[:, None]).mean())
+        chance = float(np.mean([(arr[patient != patient[r]] == arr[r]).mean() for r in range(0, len(arr), CHANCE_STRIDE)]))
+        voted = self._vote(found, arr)
+        balanced = self.balanced_accuracy(arr, voted)
+        return {
+            "knn_accuracy": float(np.mean(voted == arr)),
+            "knn_balanced": balanced,
+            "knn_corrected": float(self.probes.corrected(balanced, classes)),
+            "purity_observed": observed,
+            "purity_chance": chance,
+            "purity_excess": observed - chance,
+            "purity_corrected": (observed - chance) / (1.0 - chance) if chance < 1.0 else float("nan"),
+            "classes": classes,
+        }
 
     def neighbourhood(
         self,
@@ -338,42 +326,11 @@ class ProbeSuite:
         patient: np.ndarray,
         k: int = NEIGHBOUR_K,
     ) -> dict:
-        """kNN accuracy beside neighbourhood purity, for each declared factor."""
+        """kNN accuracy and neighbourhood purity for each factor."""
         patient = np.asarray(patient)
         found, same_patient = self.neighbours(rows, patient, k)
-        out = {
+        return {
             "k": int(k),
             "same_patient_in_top_k": float(same_patient.mean()),
-            "factors": {},
+            "factors": {t: self._factor_neighbourhood(found, patient, t, v) for t, v in labels.items()},
         }
-        for target, values in labels.items():
-            classes = self.classes_of(target)
-            values = np.asarray(values)
-            observed = float((values[found] == values[:, None]).mean())
-            chance = float(
-                np.mean(
-                    [
-                        (values[patient != patient[row]] == values[row]).mean()
-                        for row in range(0, len(values), CHANCE_STRIDE)
-                    ]
-                )
-            )
-            voted = self._vote(found, values)
-            balanced = self.balanced_accuracy(values, voted)
-            out["factors"][target] = {
-                "knn_accuracy": float(np.mean(voted == values)),
-                "knn_balanced": balanced,
-                "knn_corrected": float(
-                    self.probes.corrected(balanced, classes)
-                ),
-                "purity_observed": observed,
-                "purity_chance": chance,
-                "purity_excess": observed - chance,
-                "purity_corrected": (
-                    (observed - chance) / (1.0 - chance)
-                    if chance < 1.0
-                    else float("nan")
-                ),
-                "classes": classes,
-            }
-        return out
